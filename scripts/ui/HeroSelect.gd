@@ -13,7 +13,7 @@ const HERO_PATHS := [
 	"res://assets/resources/heroes/eldrin.tres"
 ]
 
-const MAP1_SCENE := "res://scenes/maps/Map1_Oakhaven.tscn"
+const INTRO_SCENE := "res://scenes/ui/IntroCinematic.tscn"
 
 @onready var header_label: Label = $SafeArea/RootVBox/TopBar/TitleLabel
 @onready var settings_btn: Button = $SafeArea/RootVBox/TopBar/SettingsBtn
@@ -105,4 +105,4 @@ func _on_difficulty_selected(index: int) -> void:
 	GameManager.set_difficulty(index as DifficultyConfig.Level)
 
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file(MAP1_SCENE)
+	get_tree().change_scene_to_file(INTRO_SCENE)

@@ -23,7 +23,7 @@ Milestone-driven checklist tracking everything completed and pending across all 
 - [x] `SafeAreaContainer.gd` + `TouchControls.gd` (responsive mobile virtual joystick & ergonomic action buttons)
 - [x] `HiddenWall.gd` destructible secret walls
 - [ ] `StateMachine.gd` dedicated refactor for complex animations & boss states
-- [ ] AudioManager (SFX & biome music)
+- [x] AudioManager (real CC0 SFX, wind/rain ambience, boss tension music + Reverb bus)
 
 ### 1.2 Hero Roster & Selection
 - [x] Create `.tres` `HeroStats` presets for all 7 heroes (Kaelen, Lyra, Seraphina, Thrain, Sylvan, Valeria, Eldrin)
@@ -31,10 +31,10 @@ Milestone-driven checklist tracking everything completed and pending across all 
 - [ ] Pixel-art sprite sheets & smear-frame animations for Kaelen and Lyra (Vertical Slice)
 
 ### 1.3 Cinematics, UI & First 3 Maps
-- [ ] Intro Cinematic (*Night of the Crimson Eclipse*) with EN/ES dialogue
+- [x] Intro Cinematic (*Night of the Crimson Eclipse*) with EN/ES dialogue
 - [x] **Map 1 — Ruins of Oakhaven** (playable layout + 2 hidden walls + Lore Scroll) + Boss: *Vorlag, Butcher of Ash* (2 phases)
-- [ ] **Map 2 — Echoing Catacombs** + Boss: *Necromancer Vaelen*
-- [ ] **Map 3 — Iron Bastion** + Boss: *General Ignis, Hand of Malakor*
+- [x] **Map 2 — Echoing Catacombs** + Boss: *Necromancer Vaelen*
+- [x] **Map 3 — Iron Bastion** + Boss: *General Ignis, Hand of Malakor*
 
 ---
 

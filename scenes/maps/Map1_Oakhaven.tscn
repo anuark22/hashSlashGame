@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/maps/Map1_Oakhaven.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/player/BaseHero.tscn" id="2_hero"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/interactables/LoreScroll.tscn" id="6_scroll"]
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="8_touch"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/PortalGate.tscn" id="9_portal"]
 
 [node name="Map1_Oakhaven" type="Node2D"]
 script = ExtResource("1_map")
@@ -43,6 +44,10 @@ position = Vector2(175, -125)
 
 [node name="BossVorlag" parent="." instance=ExtResource("4_boss")]
 position = Vector2(540, 0)
+
+[node name="PortalGate" parent="." instance=ExtResource("9_portal")]
+position = Vector2(640, 0)
+target_scene = "res://scenes/maps/Map2_Catacombs.tscn"
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]
 

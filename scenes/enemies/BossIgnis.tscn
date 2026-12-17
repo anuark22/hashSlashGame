@@ -1,0 +1,53 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/BossIgnis.gd" id="1_ignis"]
+[ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
+[ext_resource type="Script" path="res://scripts/components/HurtboxComponent.gd" id="3_hurt"]
+[ext_resource type="Script" path="res://scripts/components/HitboxComponent.gd" id="4_hit"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(20, 22)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(26, 32)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_atk"]
+radius = 28.0
+
+[node name="BossIgnis" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_ignis")
+
+[node name="FlameRing" type="Polygon2D" parent="."]
+visible = false
+color = Color(1, 0.35, 0.1, 0.35)
+polygon = PackedVector2Array(-74, 0, -52, -52, 0, -74, 52, -52, 74, 0, 52, 52, 0, 74, -52, 52)
+
+[node name="Polygon2D" type="Polygon2D" parent="."]
+color = Color(0.92, 0.28, 0.12, 1)
+polygon = PackedVector2Array(-11, -30, 11, -30, 13, 6, -13, 6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hp")
+
+[node name="HurtboxComponent" type="Area2D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("3_hurt")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent"]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_hurt")
+
+[node name="AttackHitbox" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("4_hit")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackHitbox"]
+shape = SubResource("CircleShape2D_atk")

@@ -23,10 +23,12 @@ func _ready() -> void:
 func _setup_players() -> void:
 	_music_player = AudioStreamPlayer.new()
 	_music_player.bus = &"Music"
+	_music_player.finished.connect(func(): _music_player.play())
 	add_child(_music_player)
 
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.bus = &"Ambience"
+	_ambience_player.finished.connect(func(): _ambience_player.play())
 	add_child(_ambience_player)
 
 	for i in range(SFX_POOL_SIZE):

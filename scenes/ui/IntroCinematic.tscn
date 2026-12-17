@@ -1,0 +1,70 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/IntroCinematic.gd" id="1_intro"]
+[ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
+
+[node name="IntroCinematic" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_intro")
+
+[node name="BG" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.07, 1)
+
+[node name="EclipseMoon" type="Polygon2D" parent="."]
+position = Vector2(320, 120)
+color = Color(0.75, 0.14, 0.18, 0.85)
+polygon = PackedVector2Array(-48, 0, -34, -34, 0, -48, 34, -34, 48, 0, 34, 34, 0, 48, -34, 34)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="StoryPanel" type="PanelContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/VBox/StoryPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="TextLabel" type="Label" parent="SafeArea/VBox/StoryPanel/Margin"]
+layout_mode = 2
+horizontal_alignment = 1
+autowrap_mode = 2
+text = "Story..."
+
+[node name="BottomRow" type="HBoxContainer" parent="SafeArea/VBox"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 8
+
+[node name="SkipBtn" type="Button" parent="SafeArea/VBox/BottomRow"]
+layout_mode = 2
+text = "Skip >>"
+
+[node name="NextBtn" type="Button" parent="SafeArea/VBox/BottomRow"]
+layout_mode = 2
+text = "Continue"

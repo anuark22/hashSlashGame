@@ -1,0 +1,41 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/BossVaelen.gd" id="1_vaelen"]
+[ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
+[ext_resource type="Script" path="res://scripts/components/HurtboxComponent.gd" id="3_hurt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(20, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(26, 32)
+
+[node name="BossVaelen" type="CharacterBody2D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_vaelen")
+
+[node name="PulseRing" type="Polygon2D" parent="."]
+visible = false
+color = Color(0.5, 0.2, 0.9, 0.35)
+polygon = PackedVector2Array(-82, 0, -58, -58, 0, -82, 58, -58, 82, 0, 58, 58, 0, 82, -58, 58)
+
+[node name="Polygon2D" type="Polygon2D" parent="."]
+color = Color(0.45, 0.25, 0.78, 1)
+polygon = PackedVector2Array(-10, -28, 10, -28, 14, 6, -14, 6)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hp")
+
+[node name="HurtboxComponent" type="Area2D" parent="." node_paths=PackedStringArray("health_component")]
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("3_hurt")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent"]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_hurt")
