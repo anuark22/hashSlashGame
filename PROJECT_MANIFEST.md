@@ -42,7 +42,7 @@ Get-Content "tests/audit_report.txt"
 
 ## 4. Implemented Gameplay Systems
 * **7 Playable Heroes:** Unique 4-ability kits in `scripts/player/BaseHero.gd` + `scripts/combat/Projectile.gd` + dash afterimages + simulated Z-axis jump.
-* **Enemies & Bosses:** `BaseEnemy`, `RangedEnemy`, `BossVorlag` (Map 1), `BossVaelen` (Map 2), `BossIgnis` (Map 3), `BossMalakor` (Map 4 Final Boss -> `VictoryScreen.tscn`).
+* **10-Map Campaign (`2400px` traversal + dormant Bosses until `x >= 1660`):** `Map1_Oakhaven` (Vorlag) → `Map2_WhisperingMire` (Morwen) → `Map3_Catacombs` (Vaelen) → `Map4_SunkenCrypts` (Korgath) → `Map5_EmeraldBlight` (Thornmaw) → `Map6_ClockworkAbbey` (Chronos-Husk) → `Map7_MagmaForges` (Gorgar) → `Map8_Bastion` (Ignis) → `Map9_AshenRamparts` (Lady Vespera) → `Map10_Citadel` (Malakor) → `VictoryScreen.tscn`.
 * **Progression & Loot:** Per-map Quests (`WeaponData` rewards), percentage-based `EquipmentData` drops (`LootDrop.tscn`), Hades-style 3-card `BoonSelect.tscn`, persistent Soul Upgrades (`UpgradeShop.tscn` saved to `user://save.cfg`), floating `DamageNumber.tscn`, `HiddenWall.tscn`, `SpikeHazard.tscn`, `PortalGate.tscn`, `GameOver.tscn`.
 * **Architecture & Polish:** `TitleScreen.tscn` (Continue/New Game), `CheckpointShrine.tscn` (auto-save to `user://run_save.cfg`), ornate circular mobile icon `TouchControls.tscn`, lush Map 1 forest/houses/fireflies, `StateMachine.gd`, `ObjectPool.gd`, `ArenaBounds.tscn`, `TorchProp.tscn`, animated `hero_sheet.png`, and `docs/EXPORT_GUIDE.md`.
 * **Documentation:** `README.md`, `docs/GDD.md`, `docs/TODO_BACKLOG.md`, `docs/EXPORT_GUIDE.md`, `assets/audio/README_AUDIO.md`.

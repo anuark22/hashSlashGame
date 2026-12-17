@@ -104,7 +104,7 @@ func _test_upgrades() -> void:
 	GameManager._save_data()
 
 func _test_save_and_checkpoint() -> void:
-	GameManager.save_checkpoint("res://scenes/maps/Map2_Catacombs.tscn", Vector2(120, 40))
+	GameManager.save_checkpoint("res://scenes/maps/Map3_Catacombs.tscn", Vector2(120, 40))
 	_assert(GameManager.has_saved_run(), "Auto-save checkpoint persists run state")
 	GameManager.clear_run_save()
 	_assert(not GameManager.has_saved_run(), "Clear run save resets Continue flag")
@@ -152,9 +152,15 @@ func _test_scene_instantiation() -> void:
 		"res://scenes/ui/HeroSelect.tscn",
 		"res://scenes/ui/IntroCinematic.tscn",
 		"res://scenes/maps/Map1_Oakhaven.tscn",
-		"res://scenes/maps/Map2_Catacombs.tscn",
-		"res://scenes/maps/Map3_Bastion.tscn",
-		"res://scenes/maps/Map4_Citadel.tscn",
+		"res://scenes/maps/Map2_WhisperingMire.tscn",
+		"res://scenes/maps/Map3_Catacombs.tscn",
+		"res://scenes/maps/Map4_SunkenCrypts.tscn",
+		"res://scenes/maps/Map5_EmeraldBlight.tscn",
+		"res://scenes/maps/Map6_ClockworkAbbey.tscn",
+		"res://scenes/maps/Map7_MagmaForges.tscn",
+		"res://scenes/maps/Map8_Bastion.tscn",
+		"res://scenes/maps/Map9_AshenRamparts.tscn",
+		"res://scenes/maps/Map10_Citadel.tscn",
 		"res://scenes/player/BaseHero.tscn",
 		"res://scenes/enemies/BaseEnemy.tscn",
 		"res://scenes/enemies/RangedEnemy.tscn",
@@ -162,6 +168,7 @@ func _test_scene_instantiation() -> void:
 		"res://scenes/enemies/BossVaelen.tscn",
 		"res://scenes/enemies/BossIgnis.tscn",
 		"res://scenes/enemies/BossMalakor.tscn",
+		"res://scenes/enemies/FantasyBoss.tscn",
 		"res://scenes/ui/HUD.tscn",
 		"res://scenes/ui/TouchControls.tscn",
 		"res://scenes/ui/SettingsMenu.tscn",

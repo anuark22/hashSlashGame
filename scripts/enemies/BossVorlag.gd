@@ -15,6 +15,7 @@ signal boss_defeated()
 @onready var telegraph_ring: Polygon2D = $TelegraphRing
 
 var _phase_2: bool = false
+var is_awakened: bool = false
 var _action_timer: float = 2.0
 var _is_spinning: bool = false
 var _spin_timer: float = 0.0
@@ -31,7 +32,12 @@ func _ready() -> void:
 	telegraph_ring.visible = false
 	health_component.health_changed.connect(_on_boss_health_changed)
 
+func awaken() -> void:
+	is_awakened = true
+
 func _physics_process(delta: float) -> void:
+	if not is_awakened:
+		return
 	super._physics_process(delta)
 	if _target == null:
 		return

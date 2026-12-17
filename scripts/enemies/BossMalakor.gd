@@ -15,6 +15,7 @@ const MINION_SCENE := preload("res://scenes/enemies/BaseEnemy.tscn")
 @onready var eclipse_ring: Polygon2D = $EclipseRing
 
 var _phase: int = 1
+var is_awakened: bool = false
 var _timer: float = 1.6
 var _telegraph_timer: float = 0.0
 
@@ -29,7 +30,12 @@ func _ready() -> void:
 	sprite_poly.modulate = Color(0.85, 0.12, 0.25)
 	health_component.health_changed.connect(_on_malakor_hp)
 
+func awaken() -> void:
+	is_awakened = true
+
 func _physics_process(delta: float) -> void:
+	if not is_awakened:
+		return
 	super._physics_process(delta)
 	if _target == null:
 		return

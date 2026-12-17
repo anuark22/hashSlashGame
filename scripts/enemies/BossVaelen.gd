@@ -15,6 +15,7 @@ const MINION_SCENE := preload("res://scenes/enemies/BaseEnemy.tscn")
 
 var _action_timer: float = 2.0
 var _telegraph_timer: float = 0.0
+var is_awakened: bool = false
 var _phase_2: bool = false
 
 func _ready() -> void:
@@ -27,7 +28,12 @@ func _ready() -> void:
 	sprite_poly.modulate = Color(0.65, 0.45, 0.95)
 	health_component.health_changed.connect(_on_vaelen_hp)
 
+func awaken() -> void:
+	is_awakened = true
+
 func _physics_process(delta: float) -> void:
+	if not is_awakened:
+		return
 	super._physics_process(delta)
 	if _target == null:
 		return

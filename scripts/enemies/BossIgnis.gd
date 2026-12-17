@@ -14,6 +14,7 @@ signal boss_defeated()
 @onready var flame_ring: Polygon2D = $FlameRing
 
 var _phase_2: bool = false
+var is_awakened: bool = false
 var _action_timer: float = 1.6
 var _dash_timer: float = 0.0
 var _dash_dir: Vector2 = Vector2.ZERO
@@ -31,7 +32,12 @@ func _ready() -> void:
 	sprite_poly.modulate = Color(1.0, 0.4, 0.25)
 	health_component.health_changed.connect(_on_ignis_hp)
 
+func awaken() -> void:
+	is_awakened = true
+
 func _physics_process(delta: float) -> void:
+	if not is_awakened:
+		return
 	if _dash_timer > 0.0:
 		_dash_timer -= delta
 		velocity = _dash_dir * 290.0

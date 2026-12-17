@@ -63,9 +63,15 @@
 [PASS] Scene & script valid: HeroSelect.tscn
 [PASS] Scene & script valid: IntroCinematic.tscn
 [PASS] Scene & script valid: Map1_Oakhaven.tscn
-[PASS] Scene & script valid: Map2_Catacombs.tscn
-[PASS] Scene & script valid: Map3_Bastion.tscn
-[PASS] Scene & script valid: Map4_Citadel.tscn
+[PASS] Scene & script valid: Map2_WhisperingMire.tscn
+[PASS] Scene & script valid: Map3_Catacombs.tscn
+[PASS] Scene & script valid: Map4_SunkenCrypts.tscn
+[PASS] Scene & script valid: Map5_EmeraldBlight.tscn
+[PASS] Scene & script valid: Map6_ClockworkAbbey.tscn
+[PASS] Scene & script valid: Map7_MagmaForges.tscn
+[PASS] Scene & script valid: Map8_Bastion.tscn
+[PASS] Scene & script valid: Map9_AshenRamparts.tscn
+[PASS] Scene & script valid: Map10_Citadel.tscn
 [PASS] Scene & script valid: BaseHero.tscn
 [PASS] Scene & script valid: BaseEnemy.tscn
 [PASS] Scene & script valid: RangedEnemy.tscn
@@ -73,6 +79,7 @@
 [PASS] Scene & script valid: BossVaelen.tscn
 [PASS] Scene & script valid: BossIgnis.tscn
 [PASS] Scene & script valid: BossMalakor.tscn
+[PASS] Scene & script valid: FantasyBoss.tscn
 [PASS] Scene & script valid: HUD.tscn
 [PASS] Scene & script valid: TouchControls.tscn
 [PASS] Scene & script valid: SettingsMenu.tscn
@@ -88,4 +95,4 @@
 [PASS] Scene & script valid: TorchProp.tscn
 [PASS] Scene & script valid: CheckpointShrine.tscn
 [PASS] Scene & script valid: Projectile.tscn
-=== RESULT: 89 PASSED, 0 FAILED ===
+=== RESULT: 96 PASSED, 0 FAILED ===

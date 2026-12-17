@@ -1,0 +1,227 @@
+[gd_scene load_steps=24 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/CampaignMap.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://scenes/player/BaseHero.tscn" id="2_hero"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/BaseEnemy.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/FantasyBoss.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/HiddenWall.tscn" id="5_wall"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/LoreScroll.tscn" id="6_scroll"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="8_touch"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/PortalGate.tscn" id="9_portal"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/RangedEnemy.tscn" id="10_ranged"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tilesets/floor_oakhaven.png" id="11_floor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/LongArenaBounds.tscn" id="12_bounds"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/TorchProp.tscn" id="13_torch"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/CheckpointShrine.tscn" id="14_chk"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/SpikeHazard.tscn" id="15_spike"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/tree_oak.png" id="16_tree"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/house_medieval.png" id="17_house"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/rock_moss.png" id="18_rock"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/pillar_stone.png" id="19_pillar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/crystal_arcane.png" id="20_crystal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/obsidian_obelisk.png" id="21_obelisk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tilesets/path_cobble.png" id="22_path"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/boss_thornmaw.png" id="23_btex"]
+
+[node name="Map5_EmeraldBlight" type="Node2D"]
+y_sort_enabled = true
+script = ExtResource("1_map")
+intro_key = "MAP5_BLIGHT_INTRO"
+quest_key = "QUEST_MAP5_BLIGHT"
+weapon_id = "sylvan_gale"
+weapon_key = "WPN_ELDER_EDGE"
+weapon_atk = 17.0
+weapon_crit = 0.11
+boss_name_key = "BOSS_THORNMAW_NAME"
+boss_lore_key = "BOSS_THORNMAW_LORE"
+boss_trigger_x = 1660.0
+is_final_map = false
+ambience_path = "res://assets/audio/ambience/forest_oakhaven.mp3"
+music_path = "res://assets/audio/music/forest_flute.ogg"
+
+[node name="Ground" type="Polygon2D" parent="."]
+z_index = -10
+texture_repeat = 2
+texture = ExtResource("11_floor")
+polygon = PackedVector2Array(-500, -260, 2500, -260, 2500, 260, -500, 260)
+
+[node name="CobbleRoad" type="Polygon2D" parent="."]
+z_index = -9
+texture_repeat = 2
+texture = ExtResource("22_path")
+polygon = PackedVector2Array(-450, -30, 2350, -30, 2350, 34, -450, 34)
+
+[node name="LongArenaBounds" parent="." instance=ExtResource("12_bounds")]
+
+[node name="Props" type="Node2D" parent="."]
+y_sort_enabled = true
+[node name="Tree0" type="Sprite2D" parent="Props"]
+position = Vector2(-340, -145)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree1" type="Sprite2D" parent="Props"]
+position = Vector2(-120, -150)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree2" type="Sprite2D" parent="Props"]
+position = Vector2(140, 135)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree3" type="Sprite2D" parent="Props"]
+position = Vector2(420, -155)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree4" type="Sprite2D" parent="Props"]
+position = Vector2(680, 140)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree5" type="Sprite2D" parent="Props"]
+position = Vector2(950, -150)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree6" type="Sprite2D" parent="Props"]
+position = Vector2(1240, 145)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree7" type="Sprite2D" parent="Props"]
+position = Vector2(1520, -145)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree8" type="Sprite2D" parent="Props"]
+position = Vector2(1850, -150)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="Tree9" type="Sprite2D" parent="Props"]
+position = Vector2(2250, 135)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_tree")
+[node name="House0" type="Sprite2D" parent="Props"]
+position = Vector2(-220, -115)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("17_house")
+[node name="House1" type="Sprite2D" parent="Props"]
+position = Vector2(580, -120)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("17_house")
+[node name="House2" type="Sprite2D" parent="Props"]
+position = Vector2(1360, 120)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("17_house")
+[node name="Rock0" type="Sprite2D" parent="Props"]
+position = Vector2(180, 80)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+[node name="Rock1" type="Sprite2D" parent="Props"]
+position = Vector2(740, -85)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+[node name="Rock2" type="Sprite2D" parent="Props"]
+position = Vector2(1280, 75)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+[node name="Rock3" type="Sprite2D" parent="Props"]
+position = Vector2(1920, 105)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+
+[node name="Torch1" parent="." instance=ExtResource("13_torch")]
+position = Vector2(-180, -60)
+
+[node name="Torch2" parent="." instance=ExtResource("13_torch")]
+position = Vector2(680, -70)
+
+[node name="Torch3" parent="." instance=ExtResource("13_torch")]
+position = Vector2(1600, -75)
+
+[node name="Torch4" parent="." instance=ExtResource("13_torch")]
+position = Vector2(2050, -95)
+
+[node name="AtmosphereParticles" type="CPUParticles2D" parent="."]
+z_index = 5
+position = Vector2(950, 0)
+amount = 95
+lifetime = 3.6
+emission_shape = 3
+emission_rect_extents = Vector2(1450, 230)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, -5)
+initial_velocity_min = 6.0
+initial_velocity_max = 18.0
+scale_amount_min = 1.6
+scale_amount_max = 3.0
+color = Color(0.55, 0.95, 0.35, 0.75)
+
+[node name="SecretAlcove" type="Polygon2D" parent="."]
+z_index = -8
+color = Color(0.16, 0.13, 0.2, 1)
+polygon = PackedVector2Array(1080, -175, 1180, -175, 1180, -90, 1080, -90)
+
+[node name="BaseHero" parent="." instance=ExtResource("2_hero")]
+position = Vector2(-240, 0)
+
+[node name="Wave1_Melee1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(180, -35)
+
+[node name="Wave1_Melee2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(240, 40)
+
+[node name="Wave1_Ranged" parent="." instance=ExtResource("10_ranged")]
+position = Vector2(340, -55)
+
+[node name="Spike1" parent="." instance=ExtResource("15_spike")]
+position = Vector2(490, 0)
+
+[node name="Wave2_Melee1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(720, -40)
+
+[node name="Wave2_Melee2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(790, 45)
+
+[node name="Wave2_Ranged" parent="." instance=ExtResource("10_ranged")]
+position = Vector2(880, -60)
+
+[node name="Spike2" parent="." instance=ExtResource("15_spike")]
+position = Vector2(1010, 10)
+
+[node name="HiddenWall1" parent="." instance=ExtResource("5_wall")]
+position = Vector2(1075, -130)
+
+[node name="LoreScroll" parent="." instance=ExtResource("6_scroll")]
+position = Vector2(1130, -130)
+
+[node name="Wave3_Melee1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(1280, -30)
+
+[node name="Wave3_Ranged" parent="." instance=ExtResource("10_ranged")]
+position = Vector2(1380, 50)
+
+[node name="Spike3" parent="." instance=ExtResource("15_spike")]
+position = Vector2(1500, 0)
+
+[node name="CheckpointShrine" parent="." instance=ExtResource("14_chk")]
+position = Vector2(1590, -50)
+
+[node name="Boss" parent="." instance=ExtResource("4_boss")]
+position = Vector2(2120, 0)
+base_max_hp = 530.0
+base_damage = 25.0
+base_speed = 65.0
+ring_color = Color(0.4, 0.9, 0.25, 0.35)
+proj_color = Color(0.9, 0.75, 0.25, 1)
+can_summon = false
+
+[node name="Polygon2D" parent="Boss" index="1"]
+texture = ExtResource("23_btex")
+
+[node name="PortalGate" parent="." instance=ExtResource("9_portal")]
+position = Vector2(2300, 0)
+target_scene = "res://scenes/maps/Map6_ClockworkAbbey.tscn"
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="TouchLayer" type="CanvasLayer" parent="."]
+layer = 11
+
+[node name="TouchControls" parent="TouchLayer" instance=ExtResource("8_touch")]
