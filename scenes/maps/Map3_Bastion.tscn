@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scripts/maps/Map3_Bastion.gd" id="1_map"]
 [ext_resource type="PackedScene" path="res://scenes/player/BaseHero.tscn" id="2_hero"]
@@ -10,12 +10,15 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="8_touch"]
 [ext_resource type="PackedScene" path="res://scenes/interactables/PortalGate.tscn" id="9_portal"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/RangedEnemy.tscn" id="10_ranged"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tilesets/floor_bastion.png" id="11_floor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/SpikeHazard.tscn" id="12_spike"]
 
 [node name="Map3_Bastion" type="Node2D"]
 script = ExtResource("1_map")
 
 [node name="Ground" type="Polygon2D" parent="."]
-color = Color(0.12, 0.12, 0.15, 1)
+texture_repeat = 2
+texture = ExtResource("11_floor")
 polygon = PackedVector2Array(-540, -260, 960, -260, 960, 260, -540, 260)
 
 [node name="StormRain" type="CPUParticles2D" parent="."]
@@ -51,6 +54,12 @@ position = Vector2(260, 10)
 
 [node name="Crossbow1" parent="." instance=ExtResource("10_ranged")]
 position = Vector2(200, 70)
+
+[node name="SpikeTrap1" parent="." instance=ExtResource("12_spike")]
+position = Vector2(150, 0)
+
+[node name="SpikeTrap2" parent="." instance=ExtResource("12_spike")]
+position = Vector2(360, 20)
 
 [node name="HiddenWall1" parent="." instance=ExtResource("5_wall")]
 position = Vector2(235, -125)

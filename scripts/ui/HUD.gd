@@ -19,6 +19,7 @@ extends CanvasLayer
 @onready var banner_label: Label = $SafeArea/RootVBox/BannerLabel
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var boon_select: BoonSelect = $BoonSelect
+@onready var game_over: GameOver = $GameOver
 
 var _bound_hero: BaseHero = null
 var _boss_name_key: String = ""
@@ -44,6 +45,7 @@ func bind_hero(hero: BaseHero) -> void:
 	_bound_hero = hero
 	_update_hero_label()
 	hero.health_component.health_changed.connect(_on_health_changed)
+	hero.health_component.died.connect(func(): game_over.show_game_over())
 	hero.combo_system.combo_changed.connect(_on_combo_changed)
 	hero.combo_system.ultimate_charge_changed.connect(_on_ult_changed)
 	GameManager.souls_changed.connect(_on_souls_changed)

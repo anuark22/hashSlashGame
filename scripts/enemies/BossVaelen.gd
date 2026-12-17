@@ -24,7 +24,7 @@ func _ready() -> void:
 	soul_reward = 160
 	super._ready()
 	pulse_ring.visible = false
-	sprite_poly.color = Color(0.45, 0.25, 0.78)
+	sprite_poly.modulate = Color(0.65, 0.45, 0.95)
 	health_component.health_changed.connect(_on_vaelen_hp)
 
 func _physics_process(delta: float) -> void:
@@ -69,7 +69,7 @@ func _summon_minion() -> void:
 func _on_vaelen_hp(current: float, maximum: float) -> void:
 	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
 		_phase_2 = true
-		sprite_poly.color = Color(0.65, 0.2, 0.95)
+		sprite_poly.modulate = Color(0.85, 0.35, 1.0)
 
 func _on_died() -> void:
 	boss_defeated.emit()

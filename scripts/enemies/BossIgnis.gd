@@ -28,7 +28,7 @@ func _ready() -> void:
 	super._ready()
 	attack_shape.disabled = true
 	flame_ring.visible = false
-	sprite_poly.color = Color(0.92, 0.28, 0.12)
+	sprite_poly.modulate = Color(1.0, 0.4, 0.25)
 	health_component.health_changed.connect(_on_ignis_hp)
 
 func _physics_process(delta: float) -> void:
@@ -86,7 +86,7 @@ func _on_ignis_hp(current: float, maximum: float) -> void:
 	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
 		_phase_2 = true
 		base_speed = 115.0
-		sprite_poly.color = Color(1.0, 0.48, 0.1)
+		sprite_poly.modulate = Color(1.0, 0.65, 0.2)
 
 func _on_died() -> void:
 	boss_defeated.emit()

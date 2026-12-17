@@ -14,7 +14,7 @@ const LOOT_SCENE := preload("res://scenes/interactables/LootDrop.tscn")
 
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
-@onready var sprite_poly: Polygon2D = $Polygon2D
+@onready var sprite_poly: CanvasItem = $Polygon2D
 
 var _target: Node2D = null
 var _knockback_velocity: Vector2 = Vector2.ZERO
@@ -34,7 +34,7 @@ func _physics_process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
-			sprite_poly.color = Color(0.35, 0.85, 0.45)
+			sprite_poly.modulate = Color(1.0, 1.0, 1.0)
 
 	if _knockback_velocity.length() > 5.0:
 		velocity = _knockback_velocity
@@ -50,7 +50,7 @@ func _physics_process(delta: float) -> void:
 
 func _on_hit_received(attack_data: Dictionary) -> void:
 	_flash_timer = 0.10
-	sprite_poly.color = Color(1.0, 1.0, 1.0)
+	sprite_poly.modulate = Color(3.0, 3.0, 3.0)
 	var push_dir := (global_position - (attack_data.origin as Vector2)).normalized()
 	_knockback_velocity = push_dir * float(attack_data.knockback)
 

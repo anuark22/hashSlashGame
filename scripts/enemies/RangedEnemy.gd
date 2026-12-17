@@ -17,13 +17,12 @@ func _ready() -> void:
 	base_speed = 55.0
 	soul_reward = 14
 	super._ready()
-	sprite_poly.color = Color(0.75, 0.72, 0.85)
 
 func _physics_process(delta: float) -> void:
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
-			sprite_poly.color = Color(0.75, 0.72, 0.85)
+			sprite_poly.modulate = Color(1.0, 1.0, 1.0)
 
 	if _knockback_velocity.length() > 5.0:
 		velocity = _knockback_velocity

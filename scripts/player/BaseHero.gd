@@ -17,7 +17,7 @@ const PROJECTILE_SCENE := preload("res://scenes/combat/Projectile.tscn")
 @export var skill_1_cooldown: float = 3.5
 
 @onready var visual_root: Node2D = $VisualRoot
-@onready var body_poly: Polygon2D = $VisualRoot/BodyPlaceholder
+@onready var body_poly: Sprite2D = $VisualRoot/BodyPlaceholder
 @onready var slash_arc: Polygon2D = $VisualRoot/SlashArc
 @onready var shadow_poly: Polygon2D = $Shadow
 @onready var health_component: HealthComponent = $HealthComponent
@@ -47,7 +47,7 @@ func _ready() -> void:
 	if stats != null:
 		health_component.setup(stats.max_hp, stats.defense)
 		combo_system.charge_required = stats.ultimate_charge_required
-		body_poly.color = stats.accent_color
+		body_poly.modulate = stats.accent_color
 		attack_hitbox.damage = stats.attack
 		attack_hitbox.crit_chance = stats.crit_chance
 
@@ -275,11 +275,11 @@ func _spawn_projectile(dir: Vector2, dmg: float, color: Color, spd: float, pierc
 	proj.setup(dir, dmg, _get_total_crit(), color, spd, pierce)
 
 func _spawn_afterimage() -> void:
-	var ghost := Polygon2D.new()
-	ghost.polygon = body_poly.polygon
-	ghost.color = Color(body_poly.color.r, body_poly.color.g, body_poly.color.b, 0.45)
-	ghost.global_position = visual_root.global_position
-	ghost.scale = visual_root.scale
+	var ghost := Sprite2D.new()
+	ghost.texture = body_poly.texture
+	ghost.position = visual_root.global_position + body_poly.position
+	ghost.scale = Vector2(visual_root.scale.x * body_poly.scale.x, body_poly.scale.y)
+	ghost.modulate = Color(body_poly.modulate.r, body_poly.modulate.g, body_poly.modulate.b, 0.45)
 	get_parent().add_child(ghost)
 	var tw := ghost.create_tween()
 	tw.tween_property(ghost, "modulate:a", 0.0, 0.22)

@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="3_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/BoonSelect.tscn" id="4_boon"]
+[ext_resource type="PackedScene" path="res://scenes/ui/GameOver.tscn" id="5_gameover"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -131,3 +132,5 @@ show_percentage = false
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
 
 [node name="BoonSelect" parent="." instance=ExtResource("4_boon")]
+
+[node name="GameOver" parent="." instance=ExtResource("5_gameover")]
