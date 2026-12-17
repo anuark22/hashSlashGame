@@ -62,7 +62,7 @@ func _on_died() -> void:
 func _try_spawn_loot() -> void:
 	var chance := 1.0 if is_boss_enemy else drop_chance
 	if randf() <= chance:
-		var luck := GameManager.difficulty.reward_mult if GameManager.difficulty else 1.0
+		var luck := (GameManager.difficulty.reward_mult if GameManager.difficulty else 1.0) + float(GameManager.perm_upgrades.get("fortune", 0)) * 0.10
 		var item := EquipmentData.roll_random_drop(is_boss_enemy, luck)
 		var drop := LOOT_SCENE.instantiate() as LootDrop
 		drop.global_position = global_position

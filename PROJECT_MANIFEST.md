@@ -43,5 +43,5 @@ Get-Content "tests/audit_report.txt"
 ## 4. Implemented Gameplay Systems
 * **7 Playable Heroes:** Unique 4-ability kits in `scripts/player/BaseHero.gd` + `scripts/combat/Projectile.gd` + dash afterimages + simulated Z-axis jump.
 * **Enemies & Bosses:** `BaseEnemy`, `RangedEnemy`, `BossVorlag` (Map 1), `BossVaelen` (Map 2), `BossIgnis` (Map 3).
-* **Progression & Loot:** Per-map Quests (`WeaponData` rewards), percentage-based `EquipmentData` drops (`LootDrop.tscn`), Hades-style 3-card `BoonSelect.tscn`, floating `DamageNumber.tscn`, `HiddenWall.tscn`, `SpikeHazard.tscn`, `PortalGate.tscn`, `GameOver.tscn`.
+* **Progression & Loot:** Per-map Quests (`WeaponData` rewards), percentage-based `EquipmentData` drops (`LootDrop.tscn`), Hades-style 3-card `BoonSelect.tscn`, persistent Soul Upgrades (`UpgradeShop.tscn` saved to `user://save.cfg`), floating `DamageNumber.tscn`, `HiddenWall.tscn`, `SpikeHazard.tscn`, `PortalGate.tscn`, `GameOver.tscn`.
 * **Documentation:** `README.md`, `docs/GDD.md`, `docs/TODO_BACKLOG.md`, `assets/audio/README_AUDIO.md`.

@@ -42,7 +42,7 @@ Milestone-driven checklist tracking everything completed and pending across all 
 - [ ] Implement remaining 5 heroes' unique skills & animations (Seraphina, Thrain, Sylvan, Valeria, Eldrin)
 - [x] In-run **Relics / Boons** selection system (pick 1 of 3 Hades-style blessings)
 - [ ] Implement full **Difficulty Tiers** (*Apprentice, Warrior, Veteran, Abyss*)
-- [ ] **Sanctuary Hub** (talk to heroes, read unlocked lore scrolls, permanent upgrades)
+- [x] **Sanctuary Upgrades Shop** (spend Souls on permanent Vitality, Might, Swiftness, Fortune ranks saved to `user://save.cfg`)
 
 ---
 

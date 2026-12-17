@@ -15,6 +15,7 @@ func _ready() -> void:
 	_test_difficulty_presets()
 	_test_equipment_and_loot()
 	_test_boons()
+	_test_upgrades()
 	_test_audio_assets()
 	_test_scene_instantiation()
 
@@ -86,6 +87,17 @@ func _test_boons() -> void:
 	_assert(GameManager.active_boons.size() == 1, "GameManager registers active boon")
 	GameManager.reset_run_state()
 
+func _test_upgrades() -> void:
+	var prev_souls := GameManager.souls
+	var prev_rank := int(GameManager.perm_upgrades.get("might", 0))
+	GameManager.souls = 100
+	GameManager.perm_upgrades["might"] = 0
+	var bought := GameManager.try_buy_upgrade("might")
+	_assert(bought and int(GameManager.perm_upgrades["might"]) == 1 and GameManager.souls == 75, "Sanctuary permanent upgrade purchase & Soul deduction works")
+	GameManager.souls = prev_souls
+	GameManager.perm_upgrades["might"] = prev_rank
+	GameManager._save_data()
+
 func _test_audio_assets() -> void:
 	var paths := [
 		"res://assets/audio/ambience/forest_oakhaven.mp3",
@@ -121,6 +133,7 @@ func _test_scene_instantiation() -> void:
 		"res://scenes/ui/SettingsMenu.tscn",
 		"res://scenes/ui/BoonSelect.tscn",
 		"res://scenes/ui/GameOver.tscn",
+		"res://scenes/ui/UpgradeShop.tscn",
 		"res://scenes/interactables/HiddenWall.tscn",
 		"res://scenes/interactables/LoreScroll.tscn",
 		"res://scenes/interactables/PortalGate.tscn",

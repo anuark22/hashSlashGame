@@ -288,7 +288,7 @@ func _spawn_afterimage() -> void:
 func _apply_equipment_stats() -> void:
 	if stats == null:
 		return
-	var bonus_hp := 0.0
+	var bonus_hp := float(GameManager.perm_upgrades.get("vitality", 0)) * 15.0
 	var bonus_def := 0.0
 	if GameManager.equipped_armor:
 		bonus_hp += GameManager.equipped_armor.bonus_hp
@@ -305,7 +305,7 @@ func _apply_equipment_stats() -> void:
 	health_component.health_changed.emit(health_component.current_hp, health_component.max_hp)
 
 func _get_total_attack() -> float:
-	var base_atk := stats.attack if stats else 20.0
+	var base_atk := (stats.attack if stats else 20.0) + float(GameManager.perm_upgrades.get("might", 0)) * 3.0
 	if GameManager.equipped_weapon:
 		base_atk += GameManager.equipped_weapon.bonus_attack
 	if GameManager.equipped_accessory:
@@ -326,7 +326,7 @@ func _get_total_crit() -> float:
 	return clampf(base_crit, 0.0, 1.0)
 
 func _get_total_speed() -> float:
-	var base_spd := stats.move_speed if stats else 150.0
+	var base_spd := (stats.move_speed if stats else 150.0) + float(GameManager.perm_upgrades.get("swiftness", 0)) * 10.0
 	if GameManager.equipped_accessory:
 		base_spd += GameManager.equipped_accessory.bonus_spd
 	var pct := 1.0

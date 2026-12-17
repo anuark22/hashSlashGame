@@ -23,6 +23,7 @@
 [PASS] GameManager equips loot
 [PASS] Boon pool has >= 6 blessings
 [PASS] GameManager registers active boon
+[PASS] Sanctuary permanent upgrade purchase & Soul deduction works
 [PASS] AudioStream loads: forest_oakhaven.mp3
 [PASS] AudioStream loads: dungeon_catacombs.ogg
 [PASS] AudioStream loads: rain_bastion.ogg
@@ -49,10 +50,11 @@
 [PASS] Scene & script valid: SettingsMenu.tscn
 [PASS] Scene & script valid: BoonSelect.tscn
 [PASS] Scene & script valid: GameOver.tscn
+[PASS] Scene & script valid: UpgradeShop.tscn
 [PASS] Scene & script valid: HiddenWall.tscn
 [PASS] Scene & script valid: LoreScroll.tscn
 [PASS] Scene & script valid: PortalGate.tscn
 [PASS] Scene & script valid: LootDrop.tscn
 [PASS] Scene & script valid: SpikeHazard.tscn
 [PASS] Scene & script valid: Projectile.tscn
-=== RESULT: 56 PASSED, 0 FAILED ===
+=== RESULT: 58 PASSED, 0 FAILED ===

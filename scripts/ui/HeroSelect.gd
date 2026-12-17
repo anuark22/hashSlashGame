@@ -16,7 +16,9 @@ const HERO_PATHS := [
 const INTRO_SCENE := "res://scenes/ui/IntroCinematic.tscn"
 
 @onready var header_label: Label = $SafeArea/RootVBox/TopBar/TitleLabel
+@onready var upgrades_btn: Button = $SafeArea/RootVBox/TopBar/UpgradesBtn
 @onready var settings_btn: Button = $SafeArea/RootVBox/TopBar/SettingsBtn
+@onready var upgrade_shop: UpgradeShop = $UpgradeShop
 @onready var hero_list: VBoxContainer = $SafeArea/RootVBox/Content/HeroListScroll/HeroList
 @onready var hero_preview_color: ColorRect = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/ColorSwatch
 @onready var hero_name_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/NameBox/NameLabel
@@ -35,6 +37,7 @@ func _ready() -> void:
 	_load_heroes()
 	_populate_hero_buttons()
 	settings_btn.pressed.connect(func(): settings_menu.open_menu())
+	upgrades_btn.pressed.connect(func(): upgrade_shop.open_shop())
 	play_btn.pressed.connect(_on_play_pressed)
 	diff_option.item_selected.connect(_on_difficulty_selected)
 	LocalizationManager.language_changed.connect(_refresh_all_texts)
@@ -87,6 +90,7 @@ func _update_hero_details() -> void:
 
 func _refresh_all_texts(_locale: String) -> void:
 	header_label.text = tr("UI_SELECT_HERO")
+	upgrades_btn.text = tr("UI_UPGRADES")
 	settings_btn.text = tr("UI_SETTINGS")
 	diff_label.text = tr("UI_DIFFICULTY")
 	play_btn.text = tr("UI_PLAY")

@@ -9,6 +9,10 @@ signal souls_changed(new_amount: int)
 signal weapon_equipped(weapon: WeaponData)
 signal equipment_changed()
 signal loot_notification(message: String)
+signal upgrades_changed()
+
+const SAVE_PATH := "user://save.cfg"
+const MAX_UPGRADE_RANK := 5
 
 var selected_hero: HeroStats
 var difficulty: DifficultyConfig
@@ -17,6 +21,12 @@ var equipped_armor: EquipmentData = null
 var equipped_accessory: EquipmentData = null
 var active_boons: Array[BoonData] = []
 var souls: int = 0
+var perm_upgrades: Dictionary = {
+	"vitality": 0,
+	"might": 0,
+	"swiftness": 0,
+	"fortune": 0
+}
 
 ## Virtual touch input vector updated by TouchControls on mobile
 var touch_move_vector: Vector2 = Vector2.ZERO
@@ -25,6 +35,7 @@ var is_mobile_ui_visible: bool = true
 func _ready() -> void:
 	difficulty = DifficultyConfig.create_preset(DifficultyConfig.Level.WARRIOR)
 	selected_hero = _create_default_kaelen()
+	_load_save_data()
 	# Show touch controls on mobile OS or when testing touch
 	is_mobile_ui_visible = OS.has_feature("mobile") or DisplayServer.is_touchscreen_available() or true
 
@@ -39,6 +50,40 @@ func set_hero(stats: HeroStats) -> void:
 func add_souls(amount: int) -> void:
 	souls += int(round(amount * difficulty.reward_mult))
 	souls_changed.emit(souls)
+	_save_data()
+
+func get_upgrade_cost(key: String) -> int:
+	var rank := int(perm_upgrades.get(key, 0))
+	return 25 + rank * 25
+
+func try_buy_upgrade(key: String) -> bool:
+	var rank := int(perm_upgrades.get(key, 0))
+	if rank >= MAX_UPGRADE_RANK:
+		return false
+	var cost := get_upgrade_cost(key)
+	if souls < cost:
+		return false
+	souls -= cost
+	perm_upgrades[key] = rank + 1
+	souls_changed.emit(souls)
+	upgrades_changed.emit()
+	_save_data()
+	return true
+
+func _load_save_data() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		souls = int(cfg.get_value("meta", "souls", 0))
+		for k in perm_upgrades.keys():
+			perm_upgrades[k] = int(cfg.get_value("upgrades", k, 0))
+
+func _save_data() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("meta", "souls", souls)
+	for k in perm_upgrades.keys():
+		cfg.set_value("upgrades", k, perm_upgrades[k])
+	cfg.save(SAVE_PATH)
 
 func equip_weapon(weapon: WeaponData) -> void:
 	equipped_weapon = weapon

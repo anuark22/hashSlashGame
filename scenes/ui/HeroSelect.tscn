@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HeroSelect.gd" id="1_select"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="3_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/UpgradeShop.tscn" id="4_shop"]
 
 [node name="HeroSelect" type="Control"]
 layout_mode = 3
@@ -37,11 +38,16 @@ theme_override_constants/separation = 8
 
 [node name="TopBar" type="HBoxContainer" parent="SafeArea/RootVBox"]
 layout_mode = 2
+theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="SafeArea/RootVBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "CHOOSE YOUR HERO"
+
+[node name="UpgradesBtn" type="Button" parent="SafeArea/RootVBox/TopBar"]
+layout_mode = 2
+text = "Sanctuary Upgrades"
 
 [node name="SettingsBtn" type="Button" parent="SafeArea/RootVBox/TopBar"]
 layout_mode = 2
@@ -129,3 +135,5 @@ layout_mode = 2
 text = "DESCEND"
 
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
+
+[node name="UpgradeShop" parent="." instance=ExtResource("4_shop")]
