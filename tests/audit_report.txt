@@ -1,0 +1,58 @@
+=== ASHES OF VAELORIA — AUDIT & TEST SUITE ===
+[PASS] Hero preset valid: kaelen
+[PASS] Hero localized title & lore: kaelen
+[PASS] Hero preset valid: lyra
+[PASS] Hero localized title & lore: lyra
+[PASS] Hero preset valid: seraphina
+[PASS] Hero localized title & lore: seraphina
+[PASS] Hero preset valid: thrain
+[PASS] Hero localized title & lore: thrain
+[PASS] Hero preset valid: sylvan
+[PASS] Hero localized title & lore: sylvan
+[PASS] Hero preset valid: valeria
+[PASS] Hero localized title & lore: valeria
+[PASS] Hero preset valid: eldrin
+[PASS] Hero localized title & lore: eldrin
+[PASS] Localization switches EN <-> ES cleanly
+[PASS] Difficulty HP scaling is monotonic
+[PASS] Loot drop #0 has positive power
+[PASS] Loot drop #1 has positive power
+[PASS] Loot drop #2 has positive power
+[PASS] Loot table produces Weapon, Armor, and Accessory
+[PASS] Boss drop is at least Rare
+[PASS] GameManager equips loot
+[PASS] Boon pool has >= 6 blessings
+[PASS] GameManager registers active boon
+[PASS] AudioStream loads: forest_oakhaven.mp3
+[PASS] AudioStream loads: dungeon_catacombs.ogg
+[PASS] AudioStream loads: rain_bastion.ogg
+[PASS] AudioStream loads: forest_flute.ogg
+[PASS] AudioStream loads: boss_tension.ogg
+[PASS] AudioStream loads: sword_slash.ogg
+[PASS] AudioStream loads: impact_heavy.ogg
+[PASS] AudioStream loads: explosion_blast.ogg
+[PASS] AudioStream loads: dash_whoosh.ogg
+[PASS] AudioStream loads: wall_break.ogg
+[PASS] Scene & script valid: HeroSelect.tscn
+[PASS] Scene & script valid: IntroCinematic.tscn
+[PASS] Scene & script valid: Map1_Oakhaven.tscn
+[PASS] Scene & script valid: Map2_Catacombs.tscn
+[PASS] Scene & script valid: Map3_Bastion.tscn
+[PASS] Scene & script valid: BaseHero.tscn
+[PASS] Scene & script valid: BaseEnemy.tscn
+[PASS] Scene & script valid: RangedEnemy.tscn
+[PASS] Scene & script valid: BossVorlag.tscn
+[PASS] Scene & script valid: BossVaelen.tscn
+[PASS] Scene & script valid: BossIgnis.tscn
+[PASS] Scene & script valid: HUD.tscn
+[PASS] Scene & script valid: TouchControls.tscn
+[PASS] Scene & script valid: SettingsMenu.tscn
+[PASS] Scene & script valid: BoonSelect.tscn
+[PASS] Scene & script valid: GameOver.tscn
+[PASS] Scene & script valid: HiddenWall.tscn
+[PASS] Scene & script valid: LoreScroll.tscn
+[PASS] Scene & script valid: PortalGate.tscn
+[PASS] Scene & script valid: LootDrop.tscn
+[PASS] Scene & script valid: SpikeHazard.tscn
+[PASS] Scene & script valid: Projectile.tscn
+=== RESULT: 56 PASSED, 0 FAILED ===

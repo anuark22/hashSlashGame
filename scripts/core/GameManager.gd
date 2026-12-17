@@ -58,8 +58,8 @@ func try_equip_loot(item: EquipmentData) -> void:
 				equipped = true
 		EquipmentData.Slot.WEAPON:
 			var cur_atk := equipped_weapon.bonus_attack if equipped_weapon else 0.0
-			if item.bonus_attack > cur_atk:
-				equipped_weapon = WeaponData.create_weapon("drop_blade", item.name_key, item.bonus_attack, item.bonus_crit)
+			if item.bonus_atk > cur_atk:
+				equipped_weapon = WeaponData.create_weapon("drop_blade", item.name_key, item.bonus_atk, item.bonus_crit)
 				weapon_equipped.emit(equipped_weapon)
 				equipped = true
 

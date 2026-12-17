@@ -1,0 +1,136 @@
+extends Node
+
+## Automated Test & Audit Suite for Ashes of Vaeloria.
+## Run headless:
+## Godot --headless --path "." --scene "res://tests/AuditRunner.tscn"
+
+var _passed: int = 0
+var _failed: int = 0
+var _lines: PackedStringArray = []
+
+func _ready() -> void:
+	_log("=== ASHES OF VAELORIA — AUDIT & TEST SUITE ===")
+	_test_hero_presets()
+	_test_localization()
+	_test_difficulty_presets()
+	_test_equipment_and_loot()
+	_test_boons()
+	_test_audio_assets()
+	_test_scene_instantiation()
+
+	_log("=== RESULT: %d PASSED, %d FAILED ===" % [_passed, _failed])
+	var f := FileAccess.open("res://tests/audit_report.txt", FileAccess.WRITE)
+	if f:
+		f.store_string("\n".join(_lines) + "\n")
+	get_tree().quit(0 if _failed == 0 else 1)
+
+func _log(msg: String) -> void:
+	_lines.append(msg)
+	print(msg)
+
+func _assert(cond: bool, label: String) -> void:
+	if cond:
+		_passed += 1
+		_log("[PASS] " + label)
+	else:
+		_failed += 1
+		_log("[FAIL] " + label)
+		printerr("[FAIL] ", label)
+
+func _test_hero_presets() -> void:
+	var hero_files := ["kaelen", "lyra", "seraphina", "thrain", "sylvan", "valeria", "eldrin"]
+	for hid in hero_files:
+		var path := "res://assets/resources/heroes/%s.tres" % hid
+		var res := load(path) as HeroStats
+		_assert(res != null and res.max_hp > 0 and res.attack > 0, "Hero preset valid: %s" % hid)
+		if res:
+			_assert(tr(res.title) != res.title and tr(res.backstory) != res.backstory, "Hero localized title & lore: %s" % hid)
+
+func _test_localization() -> void:
+	LocalizationManager.apply_language("en")
+	var en_souls := tr("HUD_SOULS")
+	var en_go := tr("UI_GAME_OVER")
+	LocalizationManager.apply_language("es")
+	var es_souls := tr("HUD_SOULS")
+	var es_go := tr("UI_GAME_OVER")
+	_assert(en_souls != es_souls and en_go != es_go, "Localization switches EN <-> ES cleanly")
+	LocalizationManager.apply_language("auto")
+
+func _test_difficulty_presets() -> void:
+	var app := DifficultyConfig.create_preset(DifficultyConfig.Level.APPRENTICE)
+	var war := DifficultyConfig.create_preset(DifficultyConfig.Level.WARRIOR)
+	var vet := DifficultyConfig.create_preset(DifficultyConfig.Level.VETERAN)
+	var aby := DifficultyConfig.create_preset(DifficultyConfig.Level.ABYSS)
+	_assert(app.enemy_hp_mult < war.enemy_hp_mult and war.enemy_hp_mult < vet.enemy_hp_mult and vet.enemy_hp_mult < aby.enemy_hp_mult, "Difficulty HP scaling is monotonic")
+
+func _test_equipment_and_loot() -> void:
+	GameManager.reset_run_state()
+	var seen_slots := {}
+	for i in range(60):
+		var drop := EquipmentData.roll_random_drop(false, 1.0)
+		seen_slots[drop.slot] = true
+		_assert(drop.get_power_score() > 0.0, "Loot drop #%d has positive power" % i) if i < 3 else null
+	_assert(seen_slots.size() == 3, "Loot table produces Weapon, Armor, and Accessory")
+
+	var boss_drop := EquipmentData.roll_random_drop(true, 1.0)
+	_assert(int(boss_drop.rarity) >= int(EquipmentData.Rarity.RARE), "Boss drop is at least Rare")
+
+	GameManager.try_equip_loot(boss_drop)
+	_assert(GameManager.equipped_weapon != null or GameManager.equipped_armor != null or GameManager.equipped_accessory != null, "GameManager equips loot")
+	GameManager.reset_run_state()
+
+func _test_boons() -> void:
+	var boons := BoonData.get_all_boons()
+	_assert(boons.size() >= 6, "Boon pool has >= 6 blessings")
+	GameManager.add_boon(boons[0])
+	_assert(GameManager.active_boons.size() == 1, "GameManager registers active boon")
+	GameManager.reset_run_state()
+
+func _test_audio_assets() -> void:
+	var paths := [
+		"res://assets/audio/ambience/forest_oakhaven.mp3",
+		"res://assets/audio/ambience/dungeon_catacombs.ogg",
+		"res://assets/audio/ambience/rain_bastion.ogg",
+		"res://assets/audio/music/forest_flute.ogg",
+		"res://assets/audio/music/boss_tension.ogg",
+		"res://assets/audio/sfx/sword_slash.ogg",
+		"res://assets/audio/sfx/impact_heavy.ogg",
+		"res://assets/audio/sfx/explosion_blast.ogg",
+		"res://assets/audio/sfx/dash_whoosh.ogg",
+		"res://assets/audio/sfx/wall_break.ogg"
+	]
+	for p in paths:
+		var stream := load(p) as AudioStream
+		_assert(stream != null, "AudioStream loads: %s" % p.get_file())
+
+func _test_scene_instantiation() -> void:
+	var scenes := [
+		"res://scenes/ui/HeroSelect.tscn",
+		"res://scenes/ui/IntroCinematic.tscn",
+		"res://scenes/maps/Map1_Oakhaven.tscn",
+		"res://scenes/maps/Map2_Catacombs.tscn",
+		"res://scenes/maps/Map3_Bastion.tscn",
+		"res://scenes/player/BaseHero.tscn",
+		"res://scenes/enemies/BaseEnemy.tscn",
+		"res://scenes/enemies/RangedEnemy.tscn",
+		"res://scenes/enemies/BossVorlag.tscn",
+		"res://scenes/enemies/BossVaelen.tscn",
+		"res://scenes/enemies/BossIgnis.tscn",
+		"res://scenes/ui/HUD.tscn",
+		"res://scenes/ui/TouchControls.tscn",
+		"res://scenes/ui/SettingsMenu.tscn",
+		"res://scenes/ui/BoonSelect.tscn",
+		"res://scenes/ui/GameOver.tscn",
+		"res://scenes/interactables/HiddenWall.tscn",
+		"res://scenes/interactables/LoreScroll.tscn",
+		"res://scenes/interactables/PortalGate.tscn",
+		"res://scenes/interactables/LootDrop.tscn",
+		"res://scenes/interactables/SpikeHazard.tscn",
+		"res://scenes/combat/Projectile.tscn"
+	]
+	for s in scenes:
+		var packed := load(s) as PackedScene
+		var inst := packed.instantiate() if packed else null
+		_assert(inst != null and inst.get_script() != null, "Scene & script valid: %s" % s.get_file())
+		if inst:
+			inst.free()
