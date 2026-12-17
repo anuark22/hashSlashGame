@@ -1,0 +1,56 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/BaseHero.gd" id="1_hero"]
+[ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
+[ext_resource type="Script" path="res://scripts/components/ComboSystem.gd" id="3_combo"]
+[ext_resource type="Script" path="res://scripts/components/HitboxComponent.gd" id="4_hitbox"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(14, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_atk"]
+size = Vector2(28, 22)
+
+[node name="BaseHero" type="CharacterBody2D" groups=["player"]]
+collision_layer = 2
+collision_mask = 1
+script = ExtResource("1_hero")
+
+[node name="Shadow" type="Polygon2D" parent="."]
+color = Color(0, 0, 0, 0.4)
+polygon = PackedVector2Array(-8, 4, 8, 4, 10, 7, -10, 7)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="VisualRoot" type="Node2D" parent="."]
+
+[node name="BodyPlaceholder" type="Polygon2D" parent="VisualRoot"]
+color = Color(0.9, 0.22, 0.27, 1)
+polygon = PackedVector2Array(-7, -20, 7, -20, 7, 4, -7, 4)
+
+[node name="SlashArc" type="Polygon2D" parent="VisualRoot"]
+visible = false
+position = Vector2(14, -8)
+color = Color(1, 1, 1, 0.85)
+polygon = PackedVector2Array(-4, -14, 14, -10, 18, 0, 14, 10, -4, 14, 4, 0)
+
+[node name="AttackHitbox" type="Area2D" parent="VisualRoot"]
+collision_layer = 8
+collision_mask = 16
+script = ExtResource("4_hitbox")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="VisualRoot/AttackHitbox"]
+position = Vector2(18, -6)
+shape = SubResource("RectangleShape2D_atk")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="HealthComponent" type="Node" parent="."]
+script = ExtResource("2_hp")
+
+[node name="ComboSystem" type="Node" parent="."]
+script = ExtResource("3_combo")

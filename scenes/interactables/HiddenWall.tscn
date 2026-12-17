@@ -1,0 +1,35 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/HiddenWall.gd" id="1_wall"]
+[ext_resource type="Script" path="res://scripts/components/HurtboxComponent.gd" id="2_hurt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_solid"]
+size = Vector2(24, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hurt"]
+size = Vector2(28, 44)
+
+[node name="HiddenWall" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_wall")
+
+[node name="Polygon2D" type="Polygon2D" parent="."]
+color = Color(0.32, 0.28, 0.36, 1)
+polygon = PackedVector2Array(-12, -20, 12, -20, 12, 20, -12, 20)
+
+[node name="CrackHint" type="Line2D" parent="."]
+points = PackedVector2Array(-4, -14, 2, -2, -3, 8, 4, 16)
+width = 1.5
+default_color = Color(0.14, 0.11, 0.18, 0.9)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_solid")
+
+[node name="HurtboxComponent" type="Area2D" parent="."]
+collision_layer = 16
+collision_mask = 8
+script = ExtResource("2_hurt")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HurtboxComponent"]
+shape = SubResource("RectangleShape2D_hurt")

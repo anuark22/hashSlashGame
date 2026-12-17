@@ -1,0 +1,62 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
+
+[node name="HUD" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_hud")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_safe")
+
+[node name="TopBar" type="HBoxContainer" parent="SafeArea"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="LeftStats" type="VBoxContainer" parent="SafeArea/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="HeroName" type="Label" parent="SafeArea/TopBar/LeftStats"]
+layout_mode = 2
+text = "Kaelen — Caballero de la Ceniza"
+
+[node name="HPBar" type="ProgressBar" parent="SafeArea/TopBar/LeftStats"]
+custom_minimum_size = Vector2(140, 10)
+layout_mode = 2
+size_flags_horizontal = 0
+value = 100.0
+show_percentage = false
+
+[node name="UltBar" type="ProgressBar" parent="SafeArea/TopBar/LeftStats"]
+custom_minimum_size = Vector2(120, 7)
+layout_mode = 2
+size_flags_horizontal = 0
+value = 0.0
+show_percentage = false
+
+[node name="RightStats" type="VBoxContainer" parent="SafeArea/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+alignment = 2
+mouse_filter = 2
+
+[node name="SoulsLabel" type="Label" parent="SafeArea/TopBar/RightStats"]
+layout_mode = 2
+horizontal_alignment = 2
+text = "Almas: 0"
+
+[node name="ComboLabel" type="Label" parent="SafeArea/TopBar/RightStats"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 2
+text = "0 HIT COMBO!"

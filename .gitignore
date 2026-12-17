@@ -1,0 +1,27 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Godot-specific ignores
+*.translation
+export_presets.cfg
+
+# Mono / C# (if ever used)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Build / Export artifacts
+builds/
+*.apk
+*.aab
+*.ipa
+*.exe
+*.pck
+*.zip
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
