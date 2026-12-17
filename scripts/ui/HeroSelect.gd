@@ -105,4 +105,5 @@ func _on_difficulty_selected(index: int) -> void:
 	GameManager.set_difficulty(index as DifficultyConfig.Level)
 
 func _on_play_pressed() -> void:
+	GameManager.reset_run_state()
 	get_tree().change_scene_to_file(INTRO_SCENE)

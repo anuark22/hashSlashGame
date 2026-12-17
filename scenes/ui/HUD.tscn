@@ -50,6 +50,16 @@ size_flags_horizontal = 0
 value = 0.0
 show_percentage = false
 
+[node name="QuestLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+visible = false
+layout_mode = 2
+text = "Quest"
+
+[node name="WeaponLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+visible = false
+layout_mode = 2
+text = "Weapon"
+
 [node name="RightStats" type="VBoxContainer" parent="SafeArea/RootVBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3

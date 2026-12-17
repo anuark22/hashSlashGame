@@ -15,8 +15,10 @@ var _line_index: int = 0
 func _ready() -> void:
 	next_btn.pressed.connect(_on_next)
 	skip_btn.pressed.connect(_finish)
-	if ResourceLoader.exists("res://assets/audio/ambience/wind_oakhaven.ogg"):
-		AudioManager.play_ambience(load("res://assets/audio/ambience/wind_oakhaven.ogg"))
+	if ResourceLoader.exists("res://assets/audio/ambience/forest_oakhaven.mp3"):
+		AudioManager.play_ambience(load("res://assets/audio/ambience/forest_oakhaven.mp3"))
+	if ResourceLoader.exists("res://assets/audio/music/forest_flute.ogg"):
+		AudioManager.play_music(load("res://assets/audio/music/forest_flute.ogg"))
 	_show_line()
 
 func _show_line() -> void:

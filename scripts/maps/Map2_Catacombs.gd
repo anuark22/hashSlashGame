@@ -1,6 +1,8 @@
 extends Node2D
 
 ## Map 2: The Echoing Catacombs.
+## Features eerie dungeon ambience, side quest for Soulreaver Edge (+12 ATK),
+## and Boss 2: Necromancer Vaelen.
 
 @onready var hero: BaseHero = $BaseHero
 @onready var hud: HUD = $HUD
@@ -10,15 +12,20 @@ extends Node2D
 
 func _ready() -> void:
 	hud.bind_hero(hero)
+	hud.set_quest("QUEST_MAP2")
 	hud.show_banner("MAP2_INTRO", 3.5)
 	hud.bind_boss("BOSS_VAELEN_NAME", boss.health_component)
 	boss.boss_defeated.connect(_on_boss_defeated)
-	lore_scroll.collected.connect(func(): hud.show_banner("UI_LORE_FOUND", 2.5))
+	lore_scroll.collected.connect(_on_quest_completed)
 
-	if ResourceLoader.exists("res://assets/audio/ambience/wind_oakhaven.ogg"):
-		AudioManager.play_ambience(load("res://assets/audio/ambience/wind_oakhaven.ogg"))
+	if ResourceLoader.exists("res://assets/audio/ambience/dungeon_catacombs.ogg"):
+		AudioManager.play_ambience(load("res://assets/audio/ambience/dungeon_catacombs.ogg"))
 	if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
 		AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"))
+
+func _on_quest_completed() -> void:
+	var reward := WeaponData.create_weapon("soulreaver", "WPN_SOULREAVER", 12.0, 0.08)
+	hud.complete_quest(reward)
 
 func _on_boss_defeated() -> void:
 	hud.show_banner("UI_PORTAL_OPEN", 4.0)

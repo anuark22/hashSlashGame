@@ -13,7 +13,7 @@ var _ambience_player: AudioStreamPlayer
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
 
-var music_volume: float = 0.85
+var music_volume: float = 0.55
 var sfx_volume: float = 1.0
 
 func _ready() -> void:
@@ -46,7 +46,7 @@ func play_music(stream: AudioStream, fade_sec: float = 1.0) -> void:
 	_music_player.volume_db = -30.0
 	_music_player.play()
 	var tw := create_tween()
-	tw.tween_property(_music_player, "volume_db", linear_to_db(maxf(music_volume, 0.001)), fade_sec)
+	tw.tween_property(_music_player, "volume_db", -12.0, fade_sec)
 
 func play_ambience(stream: AudioStream, fade_sec: float = 1.5) -> void:
 	if stream == null:
@@ -54,10 +54,10 @@ func play_ambience(stream: AudioStream, fade_sec: float = 1.5) -> void:
 	if _ambience_player.stream == stream and _ambience_player.playing:
 		return
 	_ambience_player.stream = stream
-	_ambience_player.volume_db = -32.0
+	_ambience_player.volume_db = -36.0
 	_ambience_player.play()
 	var tw := create_tween()
-	tw.tween_property(_ambience_player, "volume_db", -6.0, fade_sec)
+	tw.tween_property(_ambience_player, "volume_db", -15.0, fade_sec)
 
 func play_sfx(stream: AudioStream, pitch_jitter: float = 0.08, volume_db: float = 0.0) -> void:
 	if stream == null:
@@ -75,7 +75,7 @@ func play_sfx_path(res_path: String, pitch_jitter: float = 0.08, volume_db: floa
 
 func set_music_volume(linear: float) -> void:
 	music_volume = clampf(linear, 0.0, 1.0)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), linear_to_db(maxf(music_volume, 0.0001)))
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Music"), linear_to_db(maxf(music_volume, 0.0001)) - 8.0)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), music_volume <= 0.01)
 	_save_volumes()
 
@@ -83,7 +83,7 @@ func set_sfx_volume(linear: float) -> void:
 	sfx_volume = clampf(linear, 0.0, 1.0)
 	var db := linear_to_db(maxf(sfx_volume, 0.0001))
 	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"SFX"), db)
-	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Ambience"), db - 4.0)
+	AudioServer.set_bus_volume_db(AudioServer.get_bus_index(&"Ambience"), db - 12.0)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"SFX"), sfx_volume <= 0.01)
 	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Ambience"), sfx_volume <= 0.01)
 	_save_volumes()
@@ -91,7 +91,7 @@ func set_sfx_volume(linear: float) -> void:
 func _load_volumes() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(SETTINGS_PATH) == OK:
-		music_volume = float(cfg.get_value("audio", "music", 0.85))
+		music_volume = float(cfg.get_value("audio", "music", 0.55))
 		sfx_volume = float(cfg.get_value("audio", "sfx", 1.0))
 	set_music_volume(music_volume)
 	set_sfx_volume(sfx_volume)

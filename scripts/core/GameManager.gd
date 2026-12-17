@@ -6,9 +6,11 @@ extends Node
 signal hero_changed(hero_stats: HeroStats)
 signal difficulty_changed(config: DifficultyConfig)
 signal souls_changed(new_amount: int)
+signal weapon_equipped(weapon: WeaponData)
 
 var selected_hero: HeroStats
 var difficulty: DifficultyConfig
+var equipped_weapon: WeaponData = null
 var souls: int = 0
 
 ## Virtual touch input vector updated by TouchControls on mobile
@@ -32,6 +34,13 @@ func set_hero(stats: HeroStats) -> void:
 func add_souls(amount: int) -> void:
 	souls += int(round(amount * difficulty.reward_mult))
 	souls_changed.emit(souls)
+
+func equip_weapon(weapon: WeaponData) -> void:
+	equipped_weapon = weapon
+	weapon_equipped.emit(weapon)
+
+func reset_run_state() -> void:
+	equipped_weapon = null
 
 func _create_default_kaelen() -> HeroStats:
 	var stats := HeroStats.new()

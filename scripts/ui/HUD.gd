@@ -6,6 +6,8 @@ extends CanvasLayer
 @onready var hero_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/HeroName
 @onready var hp_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/HPBar
 @onready var ult_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/UltBar
+@onready var quest_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/QuestLabel
+@onready var weapon_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/WeaponLabel
 @onready var boss_box: VBoxContainer = $SafeArea/RootVBox/BossBox
 @onready var boss_label: Label = $SafeArea/RootVBox/BossBox/BossName
 @onready var boss_hp_bar: ProgressBar = $SafeArea/RootVBox/BossBox/BossHPBar
@@ -18,6 +20,7 @@ extends CanvasLayer
 
 var _bound_hero: BaseHero = null
 var _boss_name_key: String = ""
+var _quest_key: String = ""
 var _last_combo: int = 0
 var _banner_timer: float = 0.0
 
@@ -42,11 +45,35 @@ func bind_hero(hero: BaseHero) -> void:
 	hero.combo_system.combo_changed.connect(_on_combo_changed)
 	hero.combo_system.ultimate_charge_changed.connect(_on_ult_changed)
 	GameManager.souls_changed.connect(_on_souls_changed)
+	GameManager.weapon_equipped.connect(func(_w): _update_weapon_label())
 
 	_on_health_changed(hero.health_component.current_hp, hero.health_component.max_hp)
 	_on_ult_changed(hero.combo_system.ultimate_charge, hero.combo_system.charge_required)
 	_on_combo_changed(0)
 	_on_souls_changed(GameManager.souls)
+	_update_weapon_label()
+
+func set_quest(quest_key: String) -> void:
+	_quest_key = quest_key
+	quest_label.visible = not quest_key.is_empty()
+	quest_label.text = tr(quest_key)
+
+func complete_quest(weapon: WeaponData) -> void:
+	quest_label.visible = false
+	GameManager.equip_weapon(weapon)
+	show_raw_banner(tr("QUEST_DONE_BANNER") % [tr(weapon.name_key), int(weapon.bonus_attack)], 4.0)
+
+func show_raw_banner(raw_text: String, duration: float = 3.2) -> void:
+	banner_label.text = raw_text
+	banner_label.visible = true
+	_banner_timer = duration
+
+func _update_weapon_label() -> void:
+	if GameManager.equipped_weapon:
+		weapon_label.visible = true
+		weapon_label.text = tr("HUD_WEAPON") % [tr(GameManager.equipped_weapon.name_key), int(GameManager.equipped_weapon.bonus_attack)]
+	else:
+		weapon_label.visible = false
 
 func bind_boss(name_key: String, health: HealthComponent) -> void:
 	_boss_name_key = name_key
@@ -72,6 +99,9 @@ func _on_language_changed(_locale: String) -> void:
 	_update_hero_label()
 	if not _boss_name_key.is_empty():
 		boss_label.text = tr(_boss_name_key)
+	if not _quest_key.is_empty() and quest_label.visible:
+		quest_label.text = tr(_quest_key)
+	_update_weapon_label()
 	_on_souls_changed(GameManager.souls)
 	_on_combo_changed(_last_combo)
 

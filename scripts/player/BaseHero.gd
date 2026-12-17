@@ -142,10 +142,11 @@ func _perform_basic_attack() -> void:
 	_combo_reset_timer = 0.75
 	_attack_timer = 0.16
 
-	var base_atk := stats.attack if stats else 20.0
+	var base_atk := _get_total_attack()
 	var buff_mult := 1.35 if _ultimate_buff_timer > 0.0 else 1.0
 	var combo_mult := 1.0 + (_combo_step - 1) * 0.20
 	attack_hitbox.damage = base_atk * combo_mult * buff_mult
+	attack_hitbox.crit_chance = _get_total_crit()
 	attack_hitbox.is_heavy_attack = (_combo_step == 3)
 
 	slash_arc.color = Color(1.0, 0.55, 0.2, 0.9) if _ultimate_buff_timer > 0.0 else Color(1.0, 1.0, 1.0, 0.85)
@@ -153,11 +154,24 @@ func _perform_basic_attack() -> void:
 	attack_shape.disabled = false
 	AudioManager.play_sfx_path("res://assets/audio/sfx/sword_slash.ogg", 0.12, -1.0)
 
+func _get_total_attack() -> float:
+	var base_atk := stats.attack if stats else 20.0
+	if GameManager.equipped_weapon:
+		base_atk += GameManager.equipped_weapon.bonus_attack
+	return base_atk
+
+func _get_total_crit() -> float:
+	var base_crit := stats.crit_chance if stats else 0.10
+	if GameManager.equipped_weapon:
+		base_crit += GameManager.equipped_weapon.bonus_crit
+	return clampf(base_crit, 0.0, 1.0)
+
 func _perform_skill_1() -> void:
 	_skill_1_cd_timer = skill_1_cooldown
 	_attack_timer = 0.22
-	var base_atk := stats.attack if stats else 20.0
+	var base_atk := _get_total_attack()
 	attack_hitbox.damage = base_atk * 1.85
+	attack_hitbox.crit_chance = _get_total_crit()
 	attack_hitbox.is_heavy_attack = true
 	slash_arc.color = Color(0.95, 0.25, 0.25, 0.95)
 	slash_arc.visible = true
@@ -169,8 +183,9 @@ func _perform_ultimate() -> void:
 		return
 	_ultimate_buff_timer = 6.0
 	_attack_timer = 0.28
-	var base_atk := stats.attack if stats else 20.0
+	var base_atk := _get_total_attack()
 	attack_hitbox.damage = base_atk * 3.0
+	attack_hitbox.crit_chance = _get_total_crit()
 	attack_hitbox.is_heavy_attack = true
 	slash_arc.color = Color(1.0, 0.85, 0.15, 1.0)
 	slash_arc.visible = true
