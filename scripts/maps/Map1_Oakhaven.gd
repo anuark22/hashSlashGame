@@ -22,6 +22,7 @@ func _ready() -> void:
 		AudioManager.play_ambience(load("res://assets/audio/ambience/forest_oakhaven.mp3"))
 	if ResourceLoader.exists("res://assets/audio/music/forest_flute.ogg"):
 		AudioManager.play_music(load("res://assets/audio/music/forest_flute.ogg"))
+	GameManager.save_checkpoint(scene_file_path, hero.global_position)
 
 func _on_quest_completed() -> void:
 	var reward := WeaponData.create_weapon("ashen_fang", "WPN_ASHEN_FANG", 6.0, 0.05)

@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactables/CheckpointShrine.gd" id="1_chk"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_chk"]
+radius = 22.0
+
+[node name="CheckpointShrine" type="Area2D"]
+collision_layer = 32
+collision_mask = 2
+script = ExtResource("1_chk")
+
+[node name="Pedestal" type="Polygon2D" parent="."]
+color = Color(0.38, 0.36, 0.44, 1)
+polygon = PackedVector2Array(-10, -4, 10, -4, 12, 8, -12, 8)
+
+[node name="Orb" type="Polygon2D" parent="."]
+position = Vector2(0, -14)
+color = Color(0.45, 0.85, 1, 0.95)
+polygon = PackedVector2Array(0, -8, 8, 0, 0, 8, -8, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_chk")

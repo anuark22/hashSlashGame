@@ -22,6 +22,7 @@ func _ready() -> void:
 		AudioManager.play_ambience(load("res://assets/audio/ambience/rain_bastion.ogg"))
 	if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
 		AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"))
+	GameManager.save_checkpoint(scene_file_path, hero.global_position)
 
 func _on_quest_completed() -> void:
 	var reward := WeaponData.create_weapon("ignisbane", "WPN_IGNISBANE", 18.0, 0.12)

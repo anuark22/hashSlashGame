@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_equipment_and_loot()
 	_test_boons()
 	_test_upgrades()
+	_test_save_and_checkpoint()
 	_test_state_machine_and_pool()
 	_test_audio_assets()
 	_test_scene_instantiation()
@@ -99,6 +100,12 @@ func _test_upgrades() -> void:
 	GameManager.perm_upgrades["might"] = prev_rank
 	GameManager._save_data()
 
+func _test_save_and_checkpoint() -> void:
+	GameManager.save_checkpoint("res://scenes/maps/Map2_Catacombs.tscn", Vector2(120, 40))
+	_assert(GameManager.has_saved_run(), "Auto-save checkpoint persists run state")
+	GameManager.clear_run_save()
+	_assert(not GameManager.has_saved_run(), "Clear run save resets Continue flag")
+
 func _test_state_machine_and_pool() -> void:
 	var sm := StateMachine.new()
 	var s1 := State.new(); s1.name = "Idle"
@@ -138,6 +145,7 @@ func _test_audio_assets() -> void:
 
 func _test_scene_instantiation() -> void:
 	var scenes := [
+		"res://scenes/ui/TitleScreen.tscn",
 		"res://scenes/ui/HeroSelect.tscn",
 		"res://scenes/ui/IntroCinematic.tscn",
 		"res://scenes/maps/Map1_Oakhaven.tscn",
@@ -164,6 +172,7 @@ func _test_scene_instantiation() -> void:
 		"res://scenes/interactables/LootDrop.tscn",
 		"res://scenes/interactables/SpikeHazard.tscn",
 		"res://scenes/interactables/TorchProp.tscn",
+		"res://scenes/interactables/CheckpointShrine.tscn",
 		"res://scenes/combat/Projectile.tscn"
 	]
 	for s in scenes:

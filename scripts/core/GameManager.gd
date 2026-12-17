@@ -12,6 +12,7 @@ signal loot_notification(message: String)
 signal upgrades_changed()
 
 const SAVE_PATH := "user://save.cfg"
+const RUN_SAVE_PATH := "user://run_save.cfg"
 const MAX_UPGRADE_RANK := 5
 
 var selected_hero: HeroStats
@@ -20,6 +21,8 @@ var equipped_weapon: WeaponData = null
 var equipped_armor: EquipmentData = null
 var equipped_accessory: EquipmentData = null
 var active_boons: Array[BoonData] = []
+var pending_spawn_pos: Vector2 = Vector2.ZERO
+var use_pending_spawn: bool = false
 var souls: int = 0
 var perm_upgrades: Dictionary = {
 	"vitality": 0,
@@ -125,6 +128,85 @@ func reset_run_state() -> void:
 	equipped_armor = null
 	equipped_accessory = null
 	active_boons.clear()
+	use_pending_spawn = false
+	clear_run_save()
+
+func has_saved_run() -> bool:
+	var cfg := ConfigFile.new()
+	return cfg.load(RUN_SAVE_PATH) == OK and bool(cfg.get_value("run", "active", false))
+
+func clear_run_save() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("run", "active", false)
+	cfg.save(RUN_SAVE_PATH)
+
+func save_checkpoint(map_scene: String, pos: Vector2) -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("run", "active", true)
+	cfg.set_value("run", "map_scene", map_scene)
+	cfg.set_value("run", "pos", pos)
+	cfg.set_value("run", "hero_id", selected_hero.hero_id if selected_hero else "kaelen")
+	cfg.set_value("run", "difficulty", int(difficulty.level) if difficulty else 1)
+	if equipped_weapon:
+		cfg.set_value("weapon", "key", equipped_weapon.name_key)
+		cfg.set_value("weapon", "atk", equipped_weapon.bonus_attack)
+		cfg.set_value("weapon", "crit", equipped_weapon.bonus_crit)
+	_save_equip_slot(cfg, "armor", equipped_armor)
+	_save_equip_slot(cfg, "accessory", equipped_accessory)
+	var boon_ids: Array[String] = []
+	for b in active_boons:
+		boon_ids.append(b.boon_id)
+	cfg.set_value("run", "boons", boon_ids)
+	cfg.save(RUN_SAVE_PATH)
+
+func continue_saved_run() -> bool:
+	var cfg := ConfigFile.new()
+	if cfg.load(RUN_SAVE_PATH) != OK or not bool(cfg.get_value("run", "active", false)):
+		return false
+	reset_run_state()
+	var hid := str(cfg.get_value("run", "hero_id", "kaelen"))
+	var h_res := load("res://assets/resources/heroes/%s.tres" % hid) as HeroStats
+	if h_res:
+		selected_hero = h_res
+	set_difficulty(int(cfg.get_value("run", "difficulty", 1)) as DifficultyConfig.Level)
+	if cfg.has_section("weapon"):
+		equipped_weapon = WeaponData.create_weapon("saved", str(cfg.get_value("weapon", "key", "WPN_ASHEN_FANG")), float(cfg.get_value("weapon", "atk", 0.0)), float(cfg.get_value("weapon", "crit", 0.0)))
+	equipped_armor = _load_equip_slot(cfg, "armor", EquipmentData.Slot.ARMOR)
+	equipped_accessory = _load_equip_slot(cfg, "accessory", EquipmentData.Slot.ACCESSORY)
+	var saved_boons: Array = cfg.get_value("run", "boons", [])
+	for b in BoonData.get_all_boons():
+		if b.boon_id in saved_boons:
+			active_boons.append(b)
+	pending_spawn_pos = cfg.get_value("run", "pos", Vector2(-180, 0))
+	use_pending_spawn = true
+	var scene_path := str(cfg.get_value("run", "map_scene", "res://scenes/maps/Map1_Oakhaven.tscn"))
+	get_tree().change_scene_to_file(scene_path)
+	return true
+
+func _save_equip_slot(cfg: ConfigFile, sec: String, eq: EquipmentData) -> void:
+	if eq == null:
+		return
+	cfg.set_value(sec, "rarity", int(eq.rarity))
+	cfg.set_value(sec, "key", eq.name_key)
+	cfg.set_value(sec, "hp", eq.bonus_hp)
+	cfg.set_value(sec, "atk", eq.bonus_atk)
+	cfg.set_value(sec, "def", eq.bonus_def)
+	cfg.set_value(sec, "spd", eq.bonus_spd)
+	cfg.set_value(sec, "crit", eq.bonus_crit)
+
+func _load_equip_slot(cfg: ConfigFile, sec: String, slot_type: EquipmentData.Slot) -> EquipmentData:
+	if not cfg.has_section(sec):
+		return null
+	var eq := EquipmentData.new()
+	eq.slot = slot_type
+	eq.rarity = int(cfg.get_value(sec, "rarity", 0)) as EquipmentData.Rarity
+	eq.name_key = str(cfg.get_value(sec, "key", "EQ_ARMOR_PLATE"))
+	eq.bonus_hp = float(cfg.get_value(sec, "hp", 0.0))
+	eq.bonus_atk = float(cfg.get_value(sec, "atk", 0.0))
+	eq.bonus_def = float(cfg.get_value(sec, "def", 0.0))
+	eq.bonus_spd = float(cfg.get_value(sec, "spd", 0.0))
+	eq.bonus_crit = float(cfg.get_value(sec, "crit", 0.0))
+	return eq
 
 func _create_default_kaelen() -> HeroStats:
 	var stats := HeroStats.new()

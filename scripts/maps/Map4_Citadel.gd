@@ -20,6 +20,7 @@ func _ready() -> void:
 		AudioManager.play_ambience(load("res://assets/audio/ambience/dungeon_catacombs.ogg"))
 	if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
 		AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"))
+	GameManager.save_checkpoint(scene_file_path, hero.global_position)
 
 func _on_quest_completed() -> void:
 	var reward := WeaponData.create_weapon("dawnbreaker", "WPN_GODSLAYER", 26.0, 0.16)

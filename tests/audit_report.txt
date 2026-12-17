@@ -24,6 +24,8 @@
 [PASS] Boon pool has >= 6 blessings
 [PASS] GameManager registers active boon
 [PASS] Sanctuary permanent upgrade purchase & Soul deduction works
+[PASS] Auto-save checkpoint persists run state
+[PASS] Clear run save resets Continue flag
 [PASS] StateMachine transitions cleanly
 [PASS] ObjectPool acquire/release works
 [PASS] AudioStream loads: forest_oakhaven.mp3
@@ -36,6 +38,7 @@
 [PASS] AudioStream loads: explosion_blast.ogg
 [PASS] AudioStream loads: dash_whoosh.ogg
 [PASS] AudioStream loads: wall_break.ogg
+[PASS] Scene & script valid: TitleScreen.tscn
 [PASS] Scene & script valid: HeroSelect.tscn
 [PASS] Scene & script valid: IntroCinematic.tscn
 [PASS] Scene & script valid: Map1_Oakhaven.tscn
@@ -62,5 +65,6 @@
 [PASS] Scene & script valid: LootDrop.tscn
 [PASS] Scene & script valid: SpikeHazard.tscn
 [PASS] Scene & script valid: TorchProp.tscn
+[PASS] Scene & script valid: CheckpointShrine.tscn
 [PASS] Scene & script valid: Projectile.tscn
-=== RESULT: 64 PASSED, 0 FAILED ===
+=== RESULT: 68 PASSED, 0 FAILED ===

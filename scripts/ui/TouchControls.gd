@@ -2,18 +2,18 @@ class_name TouchControls
 extends Control
 
 ## Responsive mobile touch controls for landscape screens (16:9 to 20:9).
-## Left zone: dynamic/virtual joystick. Right zone: ergonomic action buttons.
+## Features ornate circular icon buttons with press animations & cooldown dimming.
 
 @export var joystick_radius: float = 28.0
 
 @onready var joystick_base: Control = $SafeArea/HBox/LeftZone/JoystickBase
 @onready var joystick_knob: Control = $SafeArea/HBox/LeftZone/JoystickBase/Knob
 
-@onready var btn_attack: Button = $SafeArea/HBox/RightZone/ActionArc/BtnAttack
-@onready var btn_skill1: Button = $SafeArea/HBox/RightZone/ActionArc/BtnSkill1
-@onready var btn_dash: Button = $SafeArea/HBox/RightZone/ActionArc/BtnDash
-@onready var btn_jump: Button = $SafeArea/HBox/RightZone/ActionArc/BtnJump
-@onready var btn_ultimate: Button = $SafeArea/HBox/RightZone/ActionArc/BtnUltimate
+@onready var btn_attack: TextureButton = $SafeArea/HBox/RightZone/ActionArc/BtnAttack
+@onready var btn_skill1: TextureButton = $SafeArea/HBox/RightZone/ActionArc/BtnSkill1
+@onready var btn_dash: TextureButton = $SafeArea/HBox/RightZone/ActionArc/BtnDash
+@onready var btn_jump: TextureButton = $SafeArea/HBox/RightZone/ActionArc/BtnJump
+@onready var btn_ultimate: TextureButton = $SafeArea/HBox/RightZone/ActionArc/BtnUltimate
 
 var _joy_touch_index: int = -1
 var _joy_origin: Vector2 = Vector2.ZERO
@@ -26,19 +26,37 @@ func _ready() -> void:
 	_bind_action_button(btn_dash, "dash")
 	_bind_action_button(btn_jump, "jump")
 	_bind_action_button(btn_ultimate, "ultimate")
-	LocalizationManager.language_changed.connect(_refresh_button_labels)
-	_refresh_button_labels("")
 
-func _refresh_button_labels(_locale: String) -> void:
-	btn_attack.text = tr("BTN_ATK")
-	btn_skill1.text = tr("BTN_SK1")
-	btn_dash.text = tr("BTN_DASH")
-	btn_jump.text = tr("BTN_JUMP")
-	btn_ultimate.text = tr("BTN_ULT")
+	await get_tree().process_frame
+	var players := get_tree().get_nodes_in_group("player")
+	if not players.is_empty() and players[0] is BaseHero:
+		var hero := players[0] as BaseHero
+		hero.skill_cooldown_updated.connect(_on_cooldown_updated)
+		hero.combo_system.ultimate_charge_changed.connect(_on_ult_charge_changed)
+		_on_ult_charge_changed(hero.combo_system.ultimate_charge, hero.combo_system.charge_required)
 
-func _bind_action_button(btn: Button, action_name: String) -> void:
-	btn.button_down.connect(func(): Input.action_press(action_name))
-	btn.button_up.connect(func(): Input.action_release(action_name))
+func _bind_action_button(btn: TextureButton, action_name: String) -> void:
+	btn.pivot_offset = btn.size * 0.5
+	btn.button_down.connect(func():
+		Input.action_press(action_name)
+		var tw := btn.create_tween()
+		tw.tween_property(btn, "scale", Vector2(0.86, 0.86), 0.06)
+	)
+	btn.button_up.connect(func():
+		Input.action_release(action_name)
+		var tw := btn.create_tween()
+		tw.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.08)
+	)
+
+func _on_cooldown_updated(skill_name: String, remaining: float, _total: float) -> void:
+	if skill_name == "skill_1":
+		btn_skill1.modulate.a = 0.42 if remaining > 0.0 else 1.0
+	elif skill_name == "dash":
+		btn_dash.modulate.a = 0.42 if remaining > 0.0 else 1.0
+
+func _on_ult_charge_changed(current: float, required: float) -> void:
+	var ready := current >= required
+	btn_ultimate.modulate = Color(1.2, 1.1, 0.7, 1.0) if ready else Color(0.7, 0.7, 0.7, 0.45)
 
 func _input(event: InputEvent) -> void:
 	if not visible:

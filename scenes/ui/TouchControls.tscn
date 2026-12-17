@@ -1,7 +1,12 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/TouchControls.gd" id="1_touch"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_attack.png" id="3_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_skill.png" id="4_sk1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_dash.png" id="5_dsh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_jump.png" id="6_jmp"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_ult.png" id="7_ult"]
 
 [node name="TouchControls" type="Control"]
 layout_mode = 3
@@ -29,7 +34,7 @@ size_flags_vertical = 8
 mouse_filter = 2
 
 [node name="LeftZone" type="Control" parent="SafeArea/HBox"]
-custom_minimum_size = Vector2(110, 90)
+custom_minimum_size = Vector2(110, 96)
 layout_mode = 2
 size_flags_horizontal = 2
 mouse_filter = 2
@@ -40,21 +45,21 @@ anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 10.0
-offset_top = -74.0
-offset_right = 74.0
+offset_top = -78.0
+offset_right = 78.0
 offset_bottom = -10.0
 grow_vertical = 0
 mouse_filter = 2
-color = Color(1, 1, 1, 0.16)
+color = Color(1, 1, 1, 0.14)
 
 [node name="Knob" type="ColorRect" parent="SafeArea/HBox/LeftZone/JoystickBase"]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 44.0
-offset_bottom = 44.0
+offset_left = 22.0
+offset_top = 22.0
+offset_right = 46.0
+offset_bottom = 46.0
 mouse_filter = 2
-color = Color(1, 1, 1, 0.45)
+color = Color(0.9, 0.82, 0.55, 0.55)
 
 [node name="Spacer" type="Control" parent="SafeArea/HBox"]
 layout_mode = 2
@@ -62,7 +67,7 @@ size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="RightZone" type="Control" parent="SafeArea/HBox"]
-custom_minimum_size = Vector2(140, 100)
+custom_minimum_size = Vector2(150, 115)
 layout_mode = 2
 size_flags_horizontal = 8
 mouse_filter = 2
@@ -74,48 +79,53 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -136.0
-offset_top = -96.0
+offset_left = -148.0
+offset_top = -112.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="BtnAttack" type="Button" parent="SafeArea/HBox/RightZone/ActionArc"]
+[node name="BtnAttack" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
 layout_mode = 0
-offset_left = 84.0
-offset_top = 46.0
-offset_right = 128.0
-offset_bottom = 90.0
-text = "ATK"
-
-[node name="BtnSkill1" type="Button" parent="SafeArea/HBox/RightZone/ActionArc"]
-layout_mode = 0
-offset_left = 40.0
+offset_left = 92.0
 offset_top = 56.0
-offset_right = 78.0
-offset_bottom = 90.0
-text = "SK1"
+offset_right = 140.0
+offset_bottom = 104.0
+texture_normal = ExtResource("3_atk")
+stretch_mode = 5
 
-[node name="BtnDash" type="Button" parent="SafeArea/HBox/RightZone/ActionArc"]
+[node name="BtnSkill1" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
 layout_mode = 0
 offset_left = 44.0
-offset_top = 16.0
+offset_top = 68.0
 offset_right = 82.0
-offset_bottom = 50.0
-text = "DSH"
+offset_bottom = 106.0
+texture_normal = ExtResource("4_sk1")
+stretch_mode = 5
 
-[node name="BtnJump" type="Button" parent="SafeArea/HBox/RightZone/ActionArc"]
+[node name="BtnDash" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
 layout_mode = 0
-offset_left = 88.0
-offset_top = 6.0
-offset_right = 126.0
-offset_bottom = 40.0
-text = "JMP"
+offset_left = 48.0
+offset_top = 24.0
+offset_right = 86.0
+offset_bottom = 62.0
+texture_normal = ExtResource("5_dsh")
+stretch_mode = 5
 
-[node name="BtnUltimate" type="Button" parent="SafeArea/HBox/RightZone/ActionArc"]
+[node name="BtnJump" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
 layout_mode = 0
-offset_left = 2.0
-offset_top = 26.0
-offset_right = 38.0
-offset_bottom = 60.0
-text = "ULT"
+offset_left = 96.0
+offset_top = 10.0
+offset_right = 134.0
+offset_bottom = 48.0
+texture_normal = ExtResource("6_jmp")
+stretch_mode = 5
+
+[node name="BtnUltimate" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 42.0
+offset_right = 42.0
+offset_bottom = 80.0
+texture_normal = ExtResource("7_ult")
+stretch_mode = 5

@@ -43,6 +43,9 @@ var _shake_strength: float = 0.0
 var _anim_timer: float = 0.0
 
 func _ready() -> void:
+	if GameManager.use_pending_spawn:
+		global_position = GameManager.pending_spawn_pos
+		GameManager.use_pending_spawn = false
 	if stats == null and GameManager.selected_hero != null:
 		stats = GameManager.selected_hero
 	if stats != null:
