@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HeroStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/HeroStats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+hero_id = "valeria"
+display_name = "Valeria"
+title = "HERO_VALERIA_TITLE"
+role = "ROLE_BERSERKER"
+max_hp = 135.0
+attack = 23.0
+defense = 11.0
+move_speed = 180.0
+crit_chance = 0.15
+ultimate_charge_required = 100.0
+accent_color = Color(0.78, 0.14, 0.28, 1)
+backstory = "HERO_VALERIA_LORE"

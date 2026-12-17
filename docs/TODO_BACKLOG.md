@@ -26,13 +26,13 @@ Milestone-driven checklist tracking everything completed and pending across all 
 - [ ] AudioManager (SFX & biome music)
 
 ### 1.2 Hero Roster & Selection
-- [ ] Create `.tres` `HeroStats` presets for all 7 heroes (Kaelen, Lyra, Seraphina, Thrain, Sylvan, Valeria, Eldrin)
-- [ ] Build **Hero Selection Screen** (stats preview, animated sprite, tragic backstory in EN/ES)
+- [x] Create `.tres` `HeroStats` presets for all 7 heroes (Kaelen, Lyra, Seraphina, Thrain, Sylvan, Valeria, Eldrin)
+- [x] Build **Hero Selection Screen** (stats preview, tragic backstory & difficulty in EN/ES)
 - [ ] Pixel-art sprite sheets & smear-frame animations for Kaelen and Lyra (Vertical Slice)
 
 ### 1.3 Cinematics, UI & First 3 Maps
 - [ ] Intro Cinematic (*Night of the Crimson Eclipse*) with EN/ES dialogue
-- [ ] **Map 1 — Ruins of Oakhaven** + Boss: *Vorlag, Butcher of Ash*
+- [x] **Map 1 — Ruins of Oakhaven** (playable layout + 2 hidden walls + Lore Scroll) + Boss: *Vorlag, Butcher of Ash* (2 phases)
 - [ ] **Map 2 — Echoing Catacombs** + Boss: *Necromancer Vaelen*
 - [ ] **Map 3 — Iron Bastion** + Boss: *General Ignis, Hand of Malakor*
 

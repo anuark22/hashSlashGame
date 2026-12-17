@@ -1,0 +1,108 @@
+class_name HeroSelect
+extends Control
+
+## Responsive Hero & Difficulty Selection screen for 16:9 to 20:9 displays.
+
+const HERO_PATHS := [
+	"res://assets/resources/heroes/kaelen.tres",
+	"res://assets/resources/heroes/lyra.tres",
+	"res://assets/resources/heroes/seraphina.tres",
+	"res://assets/resources/heroes/thrain.tres",
+	"res://assets/resources/heroes/sylvan.tres",
+	"res://assets/resources/heroes/valeria.tres",
+	"res://assets/resources/heroes/eldrin.tres"
+]
+
+const MAP1_SCENE := "res://scenes/maps/Map1_Oakhaven.tscn"
+
+@onready var header_label: Label = $SafeArea/RootVBox/TopBar/TitleLabel
+@onready var settings_btn: Button = $SafeArea/RootVBox/TopBar/SettingsBtn
+@onready var hero_list: VBoxContainer = $SafeArea/RootVBox/Content/HeroListScroll/HeroList
+@onready var hero_preview_color: ColorRect = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/ColorSwatch
+@onready var hero_name_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/NameBox/NameLabel
+@onready var hero_role_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/NameBox/RoleLabel
+@onready var stats_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/StatsLabel
+@onready var lore_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/LoreLabel
+@onready var diff_label: Label = $SafeArea/RootVBox/BottomBar/DiffLabel
+@onready var diff_option: OptionButton = $SafeArea/RootVBox/BottomBar/DiffOption
+@onready var play_btn: Button = $SafeArea/RootVBox/BottomBar/PlayBtn
+@onready var settings_menu: SettingsMenu = $SettingsMenu
+
+var _heroes: Array[HeroStats] = []
+var _selected_index: int = 0
+
+func _ready() -> void:
+	_load_heroes()
+	_populate_hero_buttons()
+	settings_btn.pressed.connect(func(): settings_menu.open_menu())
+	play_btn.pressed.connect(_on_play_pressed)
+	diff_option.item_selected.connect(_on_difficulty_selected)
+	LocalizationManager.language_changed.connect(_refresh_all_texts)
+
+	_select_hero(0)
+	_refresh_all_texts("")
+
+func _load_heroes() -> void:
+	_heroes.clear()
+	for path in HERO_PATHS:
+		var res := load(path) as HeroStats
+		if res:
+			_heroes.append(res)
+
+func _populate_hero_buttons() -> void:
+	for child in hero_list.get_children():
+		child.queue_free()
+
+	for i in range(_heroes.size()):
+		var h := _heroes[i]
+		var btn := Button.new()
+		btn.text = h.display_name
+		btn.custom_minimum_size = Vector2(96, 26)
+		btn.pressed.connect(_select_hero.bind(i))
+		hero_list.add_child(btn)
+
+func _select_hero(index: int) -> void:
+	if index < 0 or index >= _heroes.size():
+		return
+	_selected_index = index
+	var h := _heroes[index]
+	GameManager.set_hero(h)
+	_update_hero_details()
+
+func _update_hero_details() -> void:
+	if _heroes.is_empty():
+		return
+	var h := _heroes[_selected_index]
+	hero_preview_color.color = h.accent_color
+	hero_name_label.text = "%s — %s" % [h.display_name, tr(h.title)]
+	hero_role_label.text = tr(h.role)
+	stats_label.text = "%s: %d  |  %s: %d  |  %s: %d  |  %s: %d  |  %s: %d%%" % [
+		tr("STAT_HP"), int(h.max_hp),
+		tr("STAT_ATK"), int(h.attack),
+		tr("STAT_DEF"), int(h.defense),
+		tr("STAT_SPD"), int(h.move_speed),
+		tr("STAT_CRIT"), int(round(h.crit_chance * 100.0))
+	]
+	lore_label.text = tr(h.backstory)
+
+func _refresh_all_texts(_locale: String) -> void:
+	header_label.text = tr("UI_SELECT_HERO")
+	settings_btn.text = tr("UI_SETTINGS")
+	diff_label.text = tr("UI_DIFFICULTY")
+	play_btn.text = tr("UI_PLAY")
+
+	var prev_diff := GameManager.difficulty.level if GameManager.difficulty else DifficultyConfig.Level.WARRIOR
+	diff_option.clear()
+	diff_option.add_item(tr("DIFF_APPRENTICE"), DifficultyConfig.Level.APPRENTICE)
+	diff_option.add_item(tr("DIFF_WARRIOR"), DifficultyConfig.Level.WARRIOR)
+	diff_option.add_item(tr("DIFF_VETERAN"), DifficultyConfig.Level.VETERAN)
+	diff_option.add_item(tr("DIFF_ABYSS"), DifficultyConfig.Level.ABYSS)
+	diff_option.selected = int(prev_diff)
+
+	_update_hero_details()
+
+func _on_difficulty_selected(index: int) -> void:
+	GameManager.set_difficulty(index as DifficultyConfig.Level)
+
+func _on_play_pressed() -> void:
+	get_tree().change_scene_to_file(MAP1_SCENE)

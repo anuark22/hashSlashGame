@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HeroStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/HeroStats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+hero_id = "kaelen"
+display_name = "Kaelen"
+title = "HERO_KAELEN_TITLE"
+role = "ROLE_VANGUARD"
+max_hp = 160.0
+attack = 20.0
+defense = 18.0
+move_speed = 150.0
+crit_chance = 0.1
+ultimate_charge_required = 100.0
+accent_color = Color(0.9, 0.22, 0.27, 1)
+backstory = "HERO_KAELEN_LORE"

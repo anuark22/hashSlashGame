@@ -32,17 +32,35 @@ layout_mode = 2
 text = "Kaelen"
 
 [node name="HPBar" type="ProgressBar" parent="SafeArea/TopBar/LeftStats"]
-custom_minimum_size = Vector2(140, 10)
+custom_minimum_size = Vector2(130, 10)
 layout_mode = 2
 size_flags_horizontal = 0
 value = 100.0
 show_percentage = false
 
 [node name="UltBar" type="ProgressBar" parent="SafeArea/TopBar/LeftStats"]
-custom_minimum_size = Vector2(120, 7)
+custom_minimum_size = Vector2(110, 7)
 layout_mode = 2
 size_flags_horizontal = 0
 value = 0.0
+show_percentage = false
+
+[node name="BossBox" type="VBoxContainer" parent="SafeArea/TopBar"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="BossName" type="Label" parent="SafeArea/TopBar/BossBox"]
+layout_mode = 2
+horizontal_alignment = 1
+text = "Boss"
+
+[node name="BossHPBar" type="ProgressBar" parent="SafeArea/TopBar/BossBox"]
+custom_minimum_size = Vector2(150, 10)
+layout_mode = 2
+size_flags_horizontal = 4
+value = 100.0
 show_percentage = false
 
 [node name="RightStats" type="VBoxContainer" parent="SafeArea/TopBar"]
@@ -51,9 +69,17 @@ size_flags_horizontal = 3
 alignment = 2
 mouse_filter = 2
 
-[node name="SettingsBtn" type="Button" parent="SafeArea/TopBar/RightStats"]
+[node name="BtnRow" type="HBoxContainer" parent="SafeArea/TopBar/RightStats"]
 layout_mode = 2
-size_flags_horizontal = 8
+alignment = 2
+mouse_filter = 2
+
+[node name="MenuBtn" type="Button" parent="SafeArea/TopBar/RightStats/BtnRow"]
+layout_mode = 2
+text = "Menu"
+
+[node name="SettingsBtn" type="Button" parent="SafeArea/TopBar/RightStats/BtnRow"]
+layout_mode = 2
 text = "Settings"
 
 [node name="SoulsLabel" type="Label" parent="SafeArea/TopBar/RightStats"]
@@ -66,5 +92,12 @@ visible = false
 layout_mode = 2
 horizontal_alignment = 2
 text = "0 HIT COMBO!"
+
+[node name="BannerLabel" type="Label" parent="SafeArea"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+horizontal_alignment = 1
+text = "Banner"
 
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]

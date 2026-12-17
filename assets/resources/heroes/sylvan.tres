@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HeroStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/HeroStats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+hero_id = "sylvan"
+display_name = "Sylvan"
+title = "HERO_SYLVAN_TITLE"
+role = "ROLE_RANGER"
+max_hp = 105.0
+attack = 19.0
+defense = 9.0
+move_speed = 190.0
+crit_chance = 0.2
+ultimate_charge_required = 100.0
+accent_color = Color(0.26, 0.78, 0.4, 1)
+backstory = "HERO_SYLVAN_LORE"

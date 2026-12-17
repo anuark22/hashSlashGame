@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HeroStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/HeroStats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+hero_id = "eldrin"
+display_name = "Eldrin"
+title = "HERO_ELDRIN_TITLE"
+role = "ROLE_MONK"
+max_hp = 120.0
+attack = 18.0
+defense = 13.0
+move_speed = 200.0
+crit_chance = 0.18
+ultimate_charge_required = 100.0
+accent_color = Color(0.95, 0.8, 0.28, 1)
+backstory = "HERO_ELDRIN_LORE"

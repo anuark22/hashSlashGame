@@ -1,0 +1,52 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/Map1_Oakhaven.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://scenes/player/BaseHero.tscn" id="2_hero"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/BaseEnemy.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/BossVorlag.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/HiddenWall.tscn" id="5_wall"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/LoreScroll.tscn" id="6_scroll"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="8_touch"]
+
+[node name="Map1_Oakhaven" type="Node2D"]
+script = ExtResource("1_map")
+
+[node name="Ground" type="Polygon2D" parent="."]
+color = Color(0.11, 0.14, 0.12, 1)
+polygon = PackedVector2Array(-260, -170, 760, -170, 760, 170, -260, 170)
+
+[node name="SecretAlcove" type="Polygon2D" parent="."]
+color = Color(0.17, 0.14, 0.2, 1)
+polygon = PackedVector2Array(130, -165, 220, -165, 220, -90, 130, -90)
+
+[node name="BaseHero" parent="." instance=ExtResource("2_hero")]
+position = Vector2(-180, 0)
+
+[node name="Raider1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(-20, -35)
+
+[node name="Raider2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(30, 40)
+
+[node name="Raider3" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(210, -10)
+
+[node name="HiddenWall1" parent="." instance=ExtResource("5_wall")]
+position = Vector2(125, -125)
+
+[node name="HiddenWall2" parent="." instance=ExtResource("5_wall")]
+position = Vector2(320, 60)
+
+[node name="LoreScroll" parent="." instance=ExtResource("6_scroll")]
+position = Vector2(175, -125)
+
+[node name="BossVorlag" parent="." instance=ExtResource("4_boss")]
+position = Vector2(540, 0)
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="TouchLayer" type="CanvasLayer" parent="."]
+layer = 11
+
+[node name="TouchControls" parent="TouchLayer" instance=ExtResource("8_touch")]

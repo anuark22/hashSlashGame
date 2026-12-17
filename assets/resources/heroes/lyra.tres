@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HeroStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/resources/HeroStats.gd" id="1_stats"]
+
+[resource]
+script = ExtResource("1_stats")
+hero_id = "lyra"
+display_name = "Lyra"
+title = "HERO_LYRA_TITLE"
+role = "ROLE_ASSASSIN"
+max_hp = 95.0
+attack = 16.0
+defense = 7.0
+move_speed = 210.0
+crit_chance = 0.25
+ultimate_charge_required = 100.0
+accent_color = Color(0.55, 0.35, 0.85, 1)
+backstory = "HERO_LYRA_LORE"

@@ -1,0 +1,90 @@
+class_name BossVorlag
+extends BaseEnemy
+
+## Boss 1: Vorlag, Butcher of Ash.
+## Phase 1: Chases player + telegraphed Seismic Shockwave (jumpable!).
+## Phase 2 (<50% HP): Ash Whirlwind spin + faster cooldowns.
+
+signal boss_defeated()
+
+@export var shockwave_cooldown: float = 4.0
+@export var shockwave_radius: float = 68.0
+
+@onready var attack_hitbox: HitboxComponent = $AttackHitbox
+@onready var attack_shape: CollisionShape2D = $AttackHitbox/CollisionShape2D
+@onready var telegraph_ring: Polygon2D = $TelegraphRing
+
+var _phase_2: bool = false
+var _action_timer: float = 2.0
+var _is_spinning: bool = false
+var _spin_timer: float = 0.0
+var _telegraph_timer: float = 0.0
+
+func _ready() -> void:
+	base_max_hp = 380.0
+	base_damage = 22.0
+	base_speed = 62.0
+	soul_reward = 120
+	super._ready()
+	attack_shape.disabled = true
+	telegraph_ring.visible = false
+	health_component.health_changed.connect(_on_boss_health_changed)
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	if _target == null:
+		return
+
+	if _is_spinning:
+		_spin_timer -= delta
+		rotation += 14.0 * delta
+		if _spin_timer <= 0.0:
+			_is_spinning = false
+			rotation = 0.0
+			attack_shape.disabled = true
+		return
+
+	if _telegraph_timer > 0.0:
+		_telegraph_timer -= delta
+		if _telegraph_timer <= 0.0:
+			_detonate_shockwave()
+		return
+
+	_action_timer -= delta
+	if _action_timer <= 0.0:
+		if _phase_2 and randf() < 0.5:
+			_start_whirlwind()
+		else:
+			_start_shockwave_telegraph()
+		_action_timer = shockwave_cooldown * (0.7 if _phase_2 else 1.0)
+
+func _start_shockwave_telegraph() -> void:
+	_telegraph_timer = 0.65
+	telegraph_ring.visible = true
+
+func _detonate_shockwave() -> void:
+	telegraph_ring.visible = false
+	if _target == null:
+		return
+	var dist := global_position.distance_to(_target.global_position)
+	var target_z := (_target as BaseHero).z_height if _target is BaseHero else 0.0
+	# Player can jump over the ground shockwave!
+	if dist <= shockwave_radius and target_z < 12.0:
+		var dmg_mult := GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0
+		(_target as BaseHero).health_component.take_damage(base_damage * dmg_mult, false)
+
+func _start_whirlwind() -> void:
+	_is_spinning = true
+	_spin_timer = 2.0
+	attack_hitbox.damage = base_damage * 0.75 * (GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0)
+	attack_shape.disabled = false
+
+func _on_boss_health_changed(current: float, maximum: float) -> void:
+	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
+		_phase_2 = true
+		base_speed = 85.0
+		sprite_poly.color = Color(0.95, 0.35, 0.15)
+
+func _on_died() -> void:
+	boss_defeated.emit()
+	super._on_died()

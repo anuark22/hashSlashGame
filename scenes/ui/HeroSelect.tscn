@@ -1,0 +1,131 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/HeroSelect.gd" id="1_select"]
+[ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="3_settings"]
+
+[node name="HeroSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_select")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.08, 0.07, 0.11, 1)
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("2_safe")
+
+[node name="RootVBox" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TopBar" type="HBoxContainer" parent="SafeArea/RootVBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="SafeArea/RootVBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CHOOSE YOUR HERO"
+
+[node name="SettingsBtn" type="Button" parent="SafeArea/RootVBox/TopBar"]
+layout_mode = 2
+text = "Settings"
+
+[node name="Content" type="HBoxContainer" parent="SafeArea/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="HeroListScroll" type="ScrollContainer" parent="SafeArea/RootVBox/Content"]
+custom_minimum_size = Vector2(115, 0)
+layout_mode = 2
+
+[node name="HeroList" type="VBoxContainer" parent="SafeArea/RootVBox/Content/HeroListScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="DetailsPanel" type="PanelContainer" parent="SafeArea/RootVBox/Content"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="SafeArea/RootVBox/Content/DetailsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HeroHeader" type="HBoxContainer" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ColorSwatch" type="ColorRect" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+color = Color(0.9, 0.22, 0.27, 1)
+
+[node name="NameBox" type="VBoxContainer" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="NameLabel" type="Label" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/NameBox"]
+layout_mode = 2
+text = "Kaelen"
+
+[node name="RoleLabel" type="Label" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/NameBox"]
+layout_mode = 2
+text = "Vanguard"
+
+[node name="StatsLabel" type="Label" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox"]
+layout_mode = 2
+autowrap_mode = 2
+text = "HP: 160 | ATK: 20 | DEF: 18 | SPD: 150 | CRIT: 10%"
+
+[node name="LoreLabel" type="Label" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+autowrap_mode = 2
+text = "Backstory..."
+
+[node name="BottomBar" type="HBoxContainer" parent="SafeArea/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="DiffLabel" type="Label" parent="SafeArea/RootVBox/BottomBar"]
+layout_mode = 2
+text = "Difficulty"
+
+[node name="DiffOption" type="OptionButton" parent="SafeArea/RootVBox/BottomBar"]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="SafeArea/RootVBox/BottomBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayBtn" type="Button" parent="SafeArea/RootVBox/BottomBar"]
+custom_minimum_size = Vector2(100, 28)
+layout_mode = 2
+text = "DESCEND"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
