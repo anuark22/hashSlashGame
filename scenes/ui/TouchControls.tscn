@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/TouchControls.gd" id="1_touch"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
@@ -7,6 +7,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_dash.png" id="5_dsh"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_jump.png" id="6_jmp"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_ult.png" id="7_ult"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/joy_ring.png" id="8_ring"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/joy_knob.png" id="9_knob"]
 
 [node name="TouchControls" type="Control"]
 layout_mode = 3
@@ -39,7 +41,7 @@ layout_mode = 2
 size_flags_horizontal = 2
 mouse_filter = 2
 
-[node name="JoystickBase" type="ColorRect" parent="SafeArea/HBox/LeftZone"]
+[node name="JoystickBase" type="TextureRect" parent="SafeArea/HBox/LeftZone"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -50,16 +52,18 @@ offset_right = 78.0
 offset_bottom = -10.0
 grow_vertical = 0
 mouse_filter = 2
-color = Color(1, 1, 1, 0.14)
+texture = ExtResource("8_ring")
+stretch_mode = 5
 
-[node name="Knob" type="ColorRect" parent="SafeArea/HBox/LeftZone/JoystickBase"]
+[node name="Knob" type="TextureRect" parent="SafeArea/HBox/LeftZone/JoystickBase"]
 layout_mode = 0
-offset_left = 22.0
-offset_top = 22.0
-offset_right = 46.0
-offset_bottom = 46.0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 48.0
+offset_bottom = 48.0
 mouse_filter = 2
-color = Color(0.9, 0.82, 0.55, 0.55)
+texture = ExtResource("9_knob")
+stretch_mode = 5
 
 [node name="Spacer" type="Control" parent="SafeArea/HBox"]
 layout_mode = 2

@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/enemies/BossVorlag.gd" id="1_boss"]
 [ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
 [ext_resource type="Script" path="res://scripts/components/HurtboxComponent.gd" id="3_hurt"]
 [ext_resource type="Script" path="res://scripts/components/HitboxComponent.gd" id="4_hit"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/boss_vorlag.png" id="5_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(24, 22)
@@ -24,9 +25,10 @@ visible = false
 color = Color(0.95, 0.2, 0.15, 0.32)
 polygon = PackedVector2Array(-68, 0, -48, -48, 0, -68, 48, -48, 68, 0, 48, 48, 0, 68, -48, 48)
 
-[node name="Polygon2D" type="Polygon2D" parent="."]
-color = Color(0.72, 0.2, 0.16, 1)
-polygon = PackedVector2Array(-14, -30, 14, -30, 16, 8, -16, 8)
+[node name="Polygon2D" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+scale = Vector2(1.25, 1.25)
+texture = ExtResource("5_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

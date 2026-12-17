@@ -3,12 +3,13 @@ extends CanvasLayer
 
 ## Responsive HUD displaying Hero HP, Ultimate/Fury, Combo, Souls, Boss HP, and Banners.
 
-@onready var hero_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/HeroName
-@onready var hp_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/HPBar
-@onready var ult_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/UltBar
-@onready var quest_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/QuestLabel
-@onready var weapon_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/WeaponLabel
-@onready var gear_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/GearLabel
+@onready var hero_portrait: TextureRect = $SafeArea/RootVBox/TopBar/LeftStats/PortraitFrame/HeroPortrait
+@onready var hero_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/BarsCol/HeroName
+@onready var hp_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/BarsCol/HPBar
+@onready var ult_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/BarsCol/UltBar
+@onready var quest_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/BarsCol/QuestLabel
+@onready var weapon_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/BarsCol/WeaponLabel
+@onready var gear_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/BarsCol/GearLabel
 @onready var boss_box: VBoxContainer = $SafeArea/RootVBox/BossBox
 @onready var boss_label: Label = $SafeArea/RootVBox/BossBox/BossName
 @onready var boss_hp_bar: ProgressBar = $SafeArea/RootVBox/BossBox/BossHPBar
@@ -108,6 +109,9 @@ func show_boon_choices() -> void:
 func _update_hero_label() -> void:
 	if _bound_hero and _bound_hero.stats:
 		hero_label.text = "%s — %s" % [_bound_hero.stats.display_name, tr(_bound_hero.stats.title)]
+		var p_path := "res://assets/sprites/portraits/%s.jpg" % _bound_hero.stats.hero_id
+		if ResourceLoader.exists(p_path):
+			hero_portrait.texture = load(p_path) as Texture2D
 
 func _on_language_changed(_locale: String) -> void:
 	settings_btn.text = tr("UI_SETTINGS")

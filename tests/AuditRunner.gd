@@ -48,6 +48,9 @@ func _test_hero_presets() -> void:
 		_assert(res != null and res.max_hp > 0 and res.attack > 0, "Hero preset valid: %s" % hid)
 		if res:
 			_assert(tr(res.title) != res.title and tr(res.backstory) != res.backstory, "Hero localized title & lore: %s" % hid)
+		_assert(load("res://assets/sprites/portraits/%s.jpg" % hid) != null, "Hero portrait loads: %s" % hid)
+		_assert(load("res://assets/sprites/heroes/sheet_%s.png" % hid) != null, "Hero sprite sheet loads: %s" % hid)
+		_assert(load("res://assets/sprites/weapons/wpn_%s.png" % hid) != null, "Hero weapon sprite loads: %s" % hid)
 
 func _test_localization() -> void:
 	LocalizationManager.apply_language("en")

@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/BaseHero.gd" id="1_hero"]
 [ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
 [ext_resource type="Script" path="res://scripts/components/ComboSystem.gd" id="3_combo"]
 [ext_resource type="Script" path="res://scripts/components/HitboxComponent.gd" id="4_hitbox"]
-[ext_resource type="Texture2D" path="res://assets/sprites/heroes/hero_sheet.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroes/sheet_kaelen.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/weapons/wpn_kaelen.png" id="6_wpn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 12)
@@ -28,10 +29,17 @@ shape = SubResource("RectangleShape2D_body")
 [node name="VisualRoot" type="Node2D" parent="."]
 
 [node name="BodyPlaceholder" type="Sprite2D" parent="VisualRoot"]
-position = Vector2(0, -8)
-scale = Vector2(1.25, 1.25)
+position = Vector2(0, -11)
+scale = Vector2(1.2, 1.2)
 texture = ExtResource("5_tex")
 hframes = 8
+
+[node name="WeaponPivot" type="Node2D" parent="VisualRoot"]
+position = Vector2(6, -10)
+
+[node name="WeaponSprite" type="Sprite2D" parent="VisualRoot/WeaponPivot"]
+position = Vector2(8, -6)
+texture = ExtResource("6_wpn")
 
 [node name="SlashArc" type="Polygon2D" parent="VisualRoot"]
 visible = false

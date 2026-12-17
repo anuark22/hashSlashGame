@@ -18,6 +18,8 @@ const PROJECTILE_SCENE := preload("res://scenes/combat/Projectile.tscn")
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var body_poly: Sprite2D = $VisualRoot/BodyPlaceholder
+@onready var weapon_pivot: Node2D = $VisualRoot/WeaponPivot
+@onready var weapon_sprite: Sprite2D = $VisualRoot/WeaponPivot/WeaponSprite
 @onready var slash_arc: Polygon2D = $VisualRoot/SlashArc
 @onready var shadow_poly: Polygon2D = $Shadow
 @onready var health_component: HealthComponent = $HealthComponent
@@ -51,7 +53,12 @@ func _ready() -> void:
 	if stats != null:
 		health_component.setup(stats.max_hp, stats.defense)
 		combo_system.charge_required = stats.ultimate_charge_required
-		body_poly.modulate = stats.accent_color
+		var sheet_path := "res://assets/sprites/heroes/sheet_%s.png" % stats.hero_id
+		if ResourceLoader.exists(sheet_path):
+			body_poly.texture = load(sheet_path) as Texture2D
+		var wpn_path := "res://assets/sprites/weapons/wpn_%s.png" % stats.hero_id
+		if ResourceLoader.exists(wpn_path):
+			weapon_sprite.texture = load(wpn_path) as Texture2D
 		attack_hitbox.damage = stats.attack
 		attack_hitbox.crit_chance = stats.crit_chance
 
@@ -191,6 +198,7 @@ func _perform_basic_attack() -> void:
 	var final_atk := base_atk * combo_mult * buff_mult
 
 	AudioManager.play_sfx_path("res://assets/audio/sfx/sword_slash.ogg", 0.12, -1.0)
+	_swing_weapon()
 
 	# Ranged basic attackers: Seraphina & Sylvan
 	if hid == "seraphina":
@@ -273,12 +281,19 @@ func _perform_ultimate() -> void:
 
 func _trigger_melee_burst(dmg: float, arc_color: Color) -> void:
 	_attack_timer = 0.25
+	_swing_weapon()
 	attack_hitbox.damage = dmg
 	attack_hitbox.crit_chance = _get_total_crit()
 	attack_hitbox.is_heavy_attack = true
 	slash_arc.color = arc_color
 	slash_arc.visible = true
 	attack_shape.disabled = false
+
+func _swing_weapon() -> void:
+	weapon_pivot.rotation = -1.15
+	var tw := weapon_pivot.create_tween()
+	tw.tween_property(weapon_pivot, "rotation", 1.15, 0.14)
+	tw.tween_property(weapon_pivot, "rotation", 0.0, 0.12)
 
 func _spawn_projectile(dir: Vector2, dmg: float, color: Color, spd: float, pierce: int) -> void:
 	var proj := PROJECTILE_SCENE.instantiate() as Projectile

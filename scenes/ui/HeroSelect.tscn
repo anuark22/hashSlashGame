@@ -84,12 +84,16 @@ theme_override_constants/separation = 6
 
 [node name="HeroHeader" type="HBoxContainer" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="ColorSwatch" type="ColorRect" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader"]
-custom_minimum_size = Vector2(28, 28)
+[node name="PortraitFrame" type="PanelContainer" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader"]
 layout_mode = 2
-color = Color(0.9, 0.22, 0.27, 1)
+
+[node name="PortraitTex" type="TextureRect" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/PortraitFrame"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
 
 [node name="NameBox" type="VBoxContainer" parent="SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader"]
 layout_mode = 2

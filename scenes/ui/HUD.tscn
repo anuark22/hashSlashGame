@@ -28,41 +28,58 @@ layout_mode = 2
 size_flags_vertical = 0
 mouse_filter = 2
 
-[node name="LeftStats" type="VBoxContainer" parent="SafeArea/RootVBox/TopBar"]
+[node name="LeftStats" type="HBoxContainer" parent="SafeArea/RootVBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 6
+mouse_filter = 2
+
+[node name="PortraitFrame" type="PanelContainer" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="HeroPortrait" type="TextureRect" parent="SafeArea/RootVBox/TopBar/LeftStats/PortraitFrame"]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="BarsCol" type="VBoxContainer" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+layout_mode = 2
 theme_override_constants/separation = 3
 mouse_filter = 2
 
-[node name="HeroName" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+[node name="HeroName" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats/BarsCol"]
 layout_mode = 2
 text = "Kaelen"
 
-[node name="HPBar" type="ProgressBar" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+[node name="HPBar" type="ProgressBar" parent="SafeArea/RootVBox/TopBar/LeftStats/BarsCol"]
 custom_minimum_size = Vector2(140, 8)
 layout_mode = 2
 size_flags_horizontal = 0
 value = 100.0
 show_percentage = false
 
-[node name="UltBar" type="ProgressBar" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+[node name="UltBar" type="ProgressBar" parent="SafeArea/RootVBox/TopBar/LeftStats/BarsCol"]
 custom_minimum_size = Vector2(115, 6)
 layout_mode = 2
 size_flags_horizontal = 0
 value = 0.0
 show_percentage = false
 
-[node name="QuestLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+[node name="QuestLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats/BarsCol"]
 visible = false
 layout_mode = 2
 text = "Quest"
 
-[node name="WeaponLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+[node name="WeaponLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats/BarsCol"]
 visible = false
 layout_mode = 2
 text = "Weapon"
 
-[node name="GearLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+[node name="GearLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats/BarsCol"]
 visible = false
 layout_mode = 2
 text = "Gear"

@@ -20,7 +20,7 @@ const INTRO_SCENE := "res://scenes/ui/IntroCinematic.tscn"
 @onready var settings_btn: Button = $SafeArea/RootVBox/TopBar/SettingsBtn
 @onready var upgrade_shop: UpgradeShop = $UpgradeShop
 @onready var hero_list: VBoxContainer = $SafeArea/RootVBox/Content/HeroListScroll/HeroList
-@onready var hero_preview_color: ColorRect = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/ColorSwatch
+@onready var hero_portrait: TextureRect = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/PortraitFrame/PortraitTex
 @onready var hero_name_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/NameBox/NameLabel
 @onready var hero_role_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/HeroHeader/NameBox/RoleLabel
 @onready var stats_label: Label = $SafeArea/RootVBox/Content/DetailsPanel/Margin/VBox/StatsLabel
@@ -76,7 +76,9 @@ func _update_hero_details() -> void:
 	if _heroes.is_empty():
 		return
 	var h := _heroes[_selected_index]
-	hero_preview_color.color = h.accent_color
+	var p_path := "res://assets/sprites/portraits/%s.jpg" % h.hero_id
+	if ResourceLoader.exists(p_path):
+		hero_portrait.texture = load(p_path) as Texture2D
 	hero_name_label.text = "%s — %s" % [h.display_name, tr(h.title)]
 	hero_role_label.text = tr(h.role)
 	stats_label.text = "%s: %d  |  %s: %d  |  %s: %d  |  %s: %d  |  %s: %d%%" % [

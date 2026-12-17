@@ -1,18 +1,39 @@
 === ASHES OF VAELORIA — AUDIT & TEST SUITE ===
 [PASS] Hero preset valid: kaelen
 [PASS] Hero localized title & lore: kaelen
+[PASS] Hero portrait loads: kaelen
+[PASS] Hero sprite sheet loads: kaelen
+[PASS] Hero weapon sprite loads: kaelen
 [PASS] Hero preset valid: lyra
 [PASS] Hero localized title & lore: lyra
+[PASS] Hero portrait loads: lyra
+[PASS] Hero sprite sheet loads: lyra
+[PASS] Hero weapon sprite loads: lyra
 [PASS] Hero preset valid: seraphina
 [PASS] Hero localized title & lore: seraphina
+[PASS] Hero portrait loads: seraphina
+[PASS] Hero sprite sheet loads: seraphina
+[PASS] Hero weapon sprite loads: seraphina
 [PASS] Hero preset valid: thrain
 [PASS] Hero localized title & lore: thrain
+[PASS] Hero portrait loads: thrain
+[PASS] Hero sprite sheet loads: thrain
+[PASS] Hero weapon sprite loads: thrain
 [PASS] Hero preset valid: sylvan
 [PASS] Hero localized title & lore: sylvan
+[PASS] Hero portrait loads: sylvan
+[PASS] Hero sprite sheet loads: sylvan
+[PASS] Hero weapon sprite loads: sylvan
 [PASS] Hero preset valid: valeria
 [PASS] Hero localized title & lore: valeria
+[PASS] Hero portrait loads: valeria
+[PASS] Hero sprite sheet loads: valeria
+[PASS] Hero weapon sprite loads: valeria
 [PASS] Hero preset valid: eldrin
 [PASS] Hero localized title & lore: eldrin
+[PASS] Hero portrait loads: eldrin
+[PASS] Hero sprite sheet loads: eldrin
+[PASS] Hero weapon sprite loads: eldrin
 [PASS] Localization switches EN <-> ES cleanly
 [PASS] Difficulty HP scaling is monotonic
 [PASS] Loot drop #0 has positive power
@@ -67,4 +88,4 @@
 [PASS] Scene & script valid: TorchProp.tscn
 [PASS] Scene & script valid: CheckpointShrine.tscn
 [PASS] Scene & script valid: Projectile.tscn
-=== RESULT: 68 PASSED, 0 FAILED ===
+=== RESULT: 89 PASSED, 0 FAILED ===
