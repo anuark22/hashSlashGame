@@ -23,7 +23,12 @@ config/icon="res://icon.svg"
 [autoload]
 
 LocalizationManager="*res://scripts/core/LocalizationManager.gd"
+AudioManager="*res://scripts/core/AudioManager.gd"
 GameManager="*res://scripts/core/GameManager.gd"
+
+[audio]
+
+buses/default_bus_layout="res://default_bus_layout.tres"
 
 [display]
 

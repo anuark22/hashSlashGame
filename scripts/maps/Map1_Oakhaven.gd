@@ -15,3 +15,8 @@ func _ready() -> void:
 	hud.bind_boss("BOSS_VORLAG_NAME", boss.health_component)
 	boss.boss_defeated.connect(func(): hud.show_banner("UI_BOSS_DEFEATED", 4.0))
 	lore_scroll.collected.connect(func(): hud.show_banner("UI_LORE_FOUND", 2.5))
+
+	if ResourceLoader.exists("res://assets/audio/ambience/wind_oakhaven.ogg"):
+		AudioManager.play_ambience(load("res://assets/audio/ambience/wind_oakhaven.ogg"))
+	if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
+		AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"))

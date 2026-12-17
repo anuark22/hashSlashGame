@@ -1,12 +1,16 @@
 class_name SettingsMenu
 extends Control
 
-## In-game Settings overlay allowing live language switching (Auto/EN/ES)
-## and toggling mobile Touch Controls.
+## In-game Settings overlay allowing live language switching (Auto/EN/ES),
+## Music/SFX volume sliders, and toggling mobile Touch Controls.
 
 @onready var title_label: Label = $CenterContainer/Panel/Margin/VBox/TitleLabel
 @onready var lang_label: Label = $CenterContainer/Panel/Margin/VBox/LangRow/LangLabel
 @onready var lang_option: OptionButton = $CenterContainer/Panel/Margin/VBox/LangRow/LangOption
+@onready var music_label: Label = $CenterContainer/Panel/Margin/VBox/MusicRow/MusicLabel
+@onready var music_slider: HSlider = $CenterContainer/Panel/Margin/VBox/MusicRow/MusicSlider
+@onready var sfx_label: Label = $CenterContainer/Panel/Margin/VBox/SfxRow/SfxLabel
+@onready var sfx_slider: HSlider = $CenterContainer/Panel/Margin/VBox/SfxRow/SfxSlider
 @onready var touch_check: CheckButton = $CenterContainer/Panel/Margin/VBox/TouchCheck
 @onready var close_btn: Button = $CenterContainer/Panel/Margin/VBox/CloseBtn
 
@@ -15,6 +19,8 @@ const MODES := ["auto", "en", "es"]
 func _ready() -> void:
 	visible = false
 	lang_option.item_selected.connect(_on_language_selected)
+	music_slider.value_changed.connect(func(val: float): AudioManager.set_music_volume(val))
+	sfx_slider.value_changed.connect(func(val: float): AudioManager.set_sfx_volume(val))
 	touch_check.toggled.connect(_on_touch_toggled)
 	close_btn.pressed.connect(close_menu)
 	LocalizationManager.language_changed.connect(_refresh_texts)
@@ -32,11 +38,15 @@ func _sync_controls() -> void:
 	var idx := MODES.find(LocalizationManager.current_mode)
 	if idx >= 0:
 		lang_option.selected = idx
+	music_slider.value = AudioManager.music_volume
+	sfx_slider.value = AudioManager.sfx_volume
 	touch_check.button_pressed = GameManager.is_mobile_ui_visible
 
 func _refresh_texts(_locale: String) -> void:
 	title_label.text = tr("UI_SETTINGS")
 	lang_label.text = tr("UI_LANGUAGE")
+	music_label.text = tr("UI_MUSIC_VOL")
+	sfx_label.text = tr("UI_SFX_VOL")
 	touch_check.text = tr("UI_TOUCH_CONTROLS")
 	close_btn.text = tr("UI_CLOSE")
 

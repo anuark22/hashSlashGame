@@ -29,7 +29,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(220, 120)
+custom_minimum_size = Vector2(240, 150)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="CenterContainer/Panel"]
@@ -41,7 +41,7 @@ theme_override_constants/margin_bottom = 10
 
 [node name="VBox" type="VBoxContainer" parent="CenterContainer/Panel/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 7
 
 [node name="TitleLabel" type="Label" parent="CenterContainer/Panel/Margin/VBox"]
 layout_mode = 2
@@ -58,6 +58,36 @@ text = "Language"
 
 [node name="LangOption" type="OptionButton" parent="CenterContainer/Panel/Margin/VBox/LangRow"]
 layout_mode = 2
+
+[node name="MusicRow" type="HBoxContainer" parent="CenterContainer/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="MusicLabel" type="Label" parent="CenterContainer/Panel/Margin/VBox/MusicRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Music"
+
+[node name="MusicSlider" type="HSlider" parent="CenterContainer/Panel/Margin/VBox/MusicRow"]
+custom_minimum_size = Vector2(95, 16)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="SfxRow" type="HBoxContainer" parent="CenterContainer/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="SfxLabel" type="Label" parent="CenterContainer/Panel/Margin/VBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SFX & Wind"
+
+[node name="SfxSlider" type="HSlider" parent="CenterContainer/Panel/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(95, 16)
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+value = 1.0
 
 [node name="TouchCheck" type="CheckButton" parent="CenterContainer/Panel/Margin/VBox"]
 layout_mode = 2

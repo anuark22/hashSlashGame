@@ -64,6 +64,7 @@ func _start_shockwave_telegraph() -> void:
 
 func _detonate_shockwave() -> void:
 	telegraph_ring.visible = false
+	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.wav", 0.06, 2.0)
 	if _target == null:
 		return
 	var dist := global_position.distance_to(_target.global_position)

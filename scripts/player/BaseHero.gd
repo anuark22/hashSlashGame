@@ -135,6 +135,7 @@ func _perform_dash() -> void:
 	_dash_timer = dash_duration
 	_dash_cd_timer = dash_cooldown
 	health_component.is_invulnerable = true
+	AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.wav", 0.10, -2.0)
 
 func _perform_basic_attack() -> void:
 	_combo_step = (_combo_step % 3) + 1
@@ -150,6 +151,7 @@ func _perform_basic_attack() -> void:
 	slash_arc.color = Color(1.0, 0.55, 0.2, 0.9) if _ultimate_buff_timer > 0.0 else Color(1.0, 1.0, 1.0, 0.85)
 	slash_arc.visible = true
 	attack_shape.disabled = false
+	AudioManager.play_sfx_path("res://assets/audio/sfx/sword_slash.wav", 0.12, -1.0)
 
 func _perform_skill_1() -> void:
 	_skill_1_cd_timer = skill_1_cooldown
@@ -160,6 +162,7 @@ func _perform_skill_1() -> void:
 	slash_arc.color = Color(0.95, 0.25, 0.25, 0.95)
 	slash_arc.visible = true
 	attack_shape.disabled = false
+	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.wav", 0.08, 0.0)
 
 func _perform_ultimate() -> void:
 	if not combo_system.consume_ultimate():
@@ -172,6 +175,7 @@ func _perform_ultimate() -> void:
 	slash_arc.color = Color(1.0, 0.85, 0.15, 1.0)
 	slash_arc.visible = true
 	attack_shape.disabled = false
+	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.wav", 0.05, 1.5)
 
 func _on_attack_hit_landed(_target: Node2D, _final_damage: float, _is_crit: bool) -> void:
 	combo_system.register_hit()
