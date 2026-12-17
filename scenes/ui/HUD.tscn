@@ -60,6 +60,11 @@ visible = false
 layout_mode = 2
 text = "Weapon"
 
+[node name="GearLabel" type="Label" parent="SafeArea/RootVBox/TopBar/LeftStats"]
+visible = false
+layout_mode = 2
+text = "Gear"
+
 [node name="RightStats" type="VBoxContainer" parent="SafeArea/RootVBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3

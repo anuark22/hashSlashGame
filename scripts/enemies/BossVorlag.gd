@@ -25,6 +25,7 @@ func _ready() -> void:
 	base_damage = 22.0
 	base_speed = 62.0
 	soul_reward = 120
+	is_boss_enemy = true
 	super._ready()
 	attack_shape.disabled = true
 	telegraph_ring.visible = false

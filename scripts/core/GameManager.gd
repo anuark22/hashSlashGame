@@ -7,10 +7,14 @@ signal hero_changed(hero_stats: HeroStats)
 signal difficulty_changed(config: DifficultyConfig)
 signal souls_changed(new_amount: int)
 signal weapon_equipped(weapon: WeaponData)
+signal equipment_changed()
+signal loot_notification(message: String)
 
 var selected_hero: HeroStats
 var difficulty: DifficultyConfig
 var equipped_weapon: WeaponData = null
+var equipped_armor: EquipmentData = null
+var equipped_accessory: EquipmentData = null
 var souls: int = 0
 
 ## Virtual touch input vector updated by TouchControls on mobile
@@ -38,9 +42,38 @@ func add_souls(amount: int) -> void:
 func equip_weapon(weapon: WeaponData) -> void:
 	equipped_weapon = weapon
 	weapon_equipped.emit(weapon)
+	equipment_changed.emit()
+
+func try_equip_loot(item: EquipmentData) -> void:
+	var equipped := false
+	match item.slot:
+		EquipmentData.Slot.ARMOR:
+			if equipped_armor == null or item.get_power_score() > equipped_armor.get_power_score():
+				equipped_armor = item
+				equipped = true
+		EquipmentData.Slot.ACCESSORY:
+			if equipped_accessory == null or item.get_power_score() > equipped_accessory.get_power_score():
+				equipped_accessory = item
+				equipped = true
+		EquipmentData.Slot.WEAPON:
+			var cur_atk := equipped_weapon.bonus_attack if equipped_weapon else 0.0
+			if item.bonus_attack > cur_atk:
+				equipped_weapon = WeaponData.create_weapon("drop_blade", item.name_key, item.bonus_attack, item.bonus_crit)
+				weapon_equipped.emit(equipped_weapon)
+				equipped = true
+
+	if equipped:
+		equipment_changed.emit()
+		loot_notification.emit(tr("LOOT_EQUIPPED") % [tr(item.get_rarity_key()), tr(item.name_key)])
+	else:
+		var salvage_souls := 10 + int(item.rarity) * 12
+		add_souls(salvage_souls)
+		loot_notification.emit(tr("LOOT_SALVAGED") % [tr(item.name_key), salvage_souls])
 
 func reset_run_state() -> void:
 	equipped_weapon = null
+	equipped_armor = null
+	equipped_accessory = null
 
 func _create_default_kaelen() -> HeroStats:
 	var stats := HeroStats.new()

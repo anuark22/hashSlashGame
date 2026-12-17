@@ -22,6 +22,7 @@ func _ready() -> void:
 	base_damage = 20.0
 	base_speed = 48.0
 	soul_reward = 160
+	is_boss_enemy = true
 	super._ready()
 	pulse_ring.visible = false
 	sprite_poly.color = Color(0.45, 0.25, 0.78)

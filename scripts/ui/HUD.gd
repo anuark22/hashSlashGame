@@ -8,6 +8,7 @@ extends CanvasLayer
 @onready var ult_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/UltBar
 @onready var quest_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/QuestLabel
 @onready var weapon_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/WeaponLabel
+@onready var gear_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/GearLabel
 @onready var boss_box: VBoxContainer = $SafeArea/RootVBox/BossBox
 @onready var boss_label: Label = $SafeArea/RootVBox/BossBox/BossName
 @onready var boss_hp_bar: ProgressBar = $SafeArea/RootVBox/BossBox/BossHPBar
@@ -45,7 +46,8 @@ func bind_hero(hero: BaseHero) -> void:
 	hero.combo_system.combo_changed.connect(_on_combo_changed)
 	hero.combo_system.ultimate_charge_changed.connect(_on_ult_changed)
 	GameManager.souls_changed.connect(_on_souls_changed)
-	GameManager.weapon_equipped.connect(func(_w): _update_weapon_label())
+	GameManager.equipment_changed.connect(_update_weapon_label)
+	GameManager.loot_notification.connect(func(msg: String): show_raw_banner(msg, 3.0))
 
 	_on_health_changed(hero.health_component.current_hp, hero.health_component.max_hp)
 	_on_ult_changed(hero.combo_system.ultimate_charge, hero.combo_system.charge_required)
@@ -74,6 +76,14 @@ func _update_weapon_label() -> void:
 		weapon_label.text = tr("HUD_WEAPON") % [tr(GameManager.equipped_weapon.name_key), int(GameManager.equipped_weapon.bonus_attack)]
 	else:
 		weapon_label.visible = false
+
+	var arm_def := int(GameManager.equipped_armor.bonus_def) if GameManager.equipped_armor else 0
+	var acc_crit := int(round(GameManager.equipped_accessory.bonus_crit * 100.0)) if GameManager.equipped_accessory else 0
+	if arm_def > 0 or acc_crit > 0:
+		gear_label.visible = true
+		gear_label.text = tr("HUD_GEAR") % [arm_def, acc_crit]
+	else:
+		gear_label.visible = false
 
 func bind_boss(name_key: String, health: HealthComponent) -> void:
 	_boss_name_key = name_key

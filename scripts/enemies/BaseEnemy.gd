@@ -3,10 +3,14 @@ extends CharacterBody2D
 
 ## Base enemy controller with difficulty scaling, knockback, and hit flash.
 
+const LOOT_SCENE := preload("res://scenes/interactables/LootDrop.tscn")
+
 @export var base_max_hp: float = 80.0
 @export var base_damage: float = 12.0
 @export var base_speed: float = 70.0
 @export var soul_reward: int = 10
+@export var drop_chance: float = 0.35
+@export var is_boss_enemy: bool = false
 
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
@@ -52,4 +56,15 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 
 func _on_died() -> void:
 	GameManager.add_souls(soul_reward)
+	_try_spawn_loot()
 	queue_free()
+
+func _try_spawn_loot() -> void:
+	var chance := 1.0 if is_boss_enemy else drop_chance
+	if randf() <= chance:
+		var luck := GameManager.difficulty.reward_mult if GameManager.difficulty else 1.0
+		var item := EquipmentData.roll_random_drop(is_boss_enemy, luck)
+		var drop := LOOT_SCENE.instantiate() as LootDrop
+		drop.global_position = global_position
+		drop.setup(item)
+		get_parent().call_deferred("add_child", drop)

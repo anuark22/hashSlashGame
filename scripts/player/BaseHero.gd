@@ -49,6 +49,8 @@ func _ready() -> void:
 	slash_arc.visible = false
 	attack_hitbox.hit_landed.connect(_on_attack_hit_landed)
 	health_component.died.connect(_on_died)
+	GameManager.equipment_changed.connect(_apply_equipment_stats)
+	_apply_equipment_stats()
 
 func _physics_process(delta: float) -> void:
 	_update_timers(delta)
@@ -111,7 +113,7 @@ func _handle_movement(_delta: float) -> void:
 
 	if input_dir != Vector2.ZERO:
 		facing_dir = input_dir.normalized()
-		var speed := stats.move_speed if stats else 150.0
+		var speed := _get_total_speed()
 		if _attack_timer > 0.0:
 			speed *= 0.45
 		velocity = facing_dir * speed
@@ -154,17 +156,44 @@ func _perform_basic_attack() -> void:
 	attack_shape.disabled = false
 	AudioManager.play_sfx_path("res://assets/audio/sfx/sword_slash.ogg", 0.12, -1.0)
 
+func _apply_equipment_stats() -> void:
+	if stats == null:
+		return
+	var bonus_hp := 0.0
+	var bonus_def := 0.0
+	if GameManager.equipped_armor:
+		bonus_hp += GameManager.equipped_armor.bonus_hp
+		bonus_def += GameManager.equipped_armor.bonus_def
+	if GameManager.equipped_accessory:
+		bonus_hp += GameManager.equipped_accessory.bonus_hp
+		bonus_def += GameManager.equipped_accessory.bonus_def
+	var prev_ratio := health_component.current_hp / maxf(health_component.max_hp, 1.0)
+	health_component.max_hp = stats.max_hp + bonus_hp
+	health_component.defense = stats.defense + bonus_def
+	health_component.current_hp = clampf(health_component.max_hp * prev_ratio, 1.0, health_component.max_hp)
+	health_component.health_changed.emit(health_component.current_hp, health_component.max_hp)
+
 func _get_total_attack() -> float:
 	var base_atk := stats.attack if stats else 20.0
 	if GameManager.equipped_weapon:
 		base_atk += GameManager.equipped_weapon.bonus_attack
+	if GameManager.equipped_accessory:
+		base_atk += GameManager.equipped_accessory.bonus_atk
 	return base_atk
 
 func _get_total_crit() -> float:
 	var base_crit := stats.crit_chance if stats else 0.10
 	if GameManager.equipped_weapon:
 		base_crit += GameManager.equipped_weapon.bonus_crit
+	if GameManager.equipped_accessory:
+		base_crit += GameManager.equipped_accessory.bonus_crit
 	return clampf(base_crit, 0.0, 1.0)
+
+func _get_total_speed() -> float:
+	var base_spd := stats.move_speed if stats else 150.0
+	if GameManager.equipped_accessory:
+		base_spd += GameManager.equipped_accessory.bonus_spd
+	return base_spd
 
 func _perform_skill_1() -> void:
 	_skill_1_cd_timer = skill_1_cooldown
