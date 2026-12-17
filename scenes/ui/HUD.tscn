@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
+[ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="3_settings"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -28,7 +29,7 @@ mouse_filter = 2
 
 [node name="HeroName" type="Label" parent="SafeArea/TopBar/LeftStats"]
 layout_mode = 2
-text = "Kaelen — Caballero de la Ceniza"
+text = "Kaelen"
 
 [node name="HPBar" type="ProgressBar" parent="SafeArea/TopBar/LeftStats"]
 custom_minimum_size = Vector2(140, 10)
@@ -50,13 +51,20 @@ size_flags_horizontal = 3
 alignment = 2
 mouse_filter = 2
 
+[node name="SettingsBtn" type="Button" parent="SafeArea/TopBar/RightStats"]
+layout_mode = 2
+size_flags_horizontal = 8
+text = "Settings"
+
 [node name="SoulsLabel" type="Label" parent="SafeArea/TopBar/RightStats"]
 layout_mode = 2
 horizontal_alignment = 2
-text = "Almas: 0"
+text = "Souls: 0"
 
 [node name="ComboLabel" type="Label" parent="SafeArea/TopBar/RightStats"]
 visible = false
 layout_mode = 2
 horizontal_alignment = 2
 text = "0 HIT COMBO!"
+
+[node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]

@@ -19,12 +19,22 @@ var _joy_touch_index: int = -1
 var _joy_origin: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
+	add_to_group("touch_controls")
 	visible = GameManager.is_mobile_ui_visible
 	_bind_action_button(btn_attack, "attack")
 	_bind_action_button(btn_skill1, "skill_1")
 	_bind_action_button(btn_dash, "dash")
 	_bind_action_button(btn_jump, "jump")
 	_bind_action_button(btn_ultimate, "ultimate")
+	LocalizationManager.language_changed.connect(_refresh_button_labels)
+	_refresh_button_labels("")
+
+func _refresh_button_labels(_locale: String) -> void:
+	btn_attack.text = tr("BTN_ATK")
+	btn_skill1.text = tr("BTN_SK1")
+	btn_dash.text = tr("BTN_DASH")
+	btn_jump.text = tr("BTN_JUMP")
+	btn_ultimate.text = tr("BTN_ULT")
 
 func _bind_action_button(btn: Button, action_name: String) -> void:
 	btn.button_down.connect(func(): Input.action_press(action_name))

@@ -37,7 +37,7 @@ func _create_default_kaelen() -> HeroStats:
 	var stats := HeroStats.new()
 	stats.hero_id = "kaelen"
 	stats.display_name = "Kaelen"
-	stats.title = "Caballero de la Ceniza"
+	stats.title = "HERO_KAELEN_TITLE"
 	stats.role = "Vanguardia"
 	stats.max_hp = 160.0
 	stats.attack = 20.0

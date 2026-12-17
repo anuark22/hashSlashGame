@@ -1,0 +1,57 @@
+class_name SettingsMenu
+extends Control
+
+## In-game Settings overlay allowing live language switching (Auto/EN/ES)
+## and toggling mobile Touch Controls.
+
+@onready var title_label: Label = $CenterContainer/Panel/Margin/VBox/TitleLabel
+@onready var lang_label: Label = $CenterContainer/Panel/Margin/VBox/LangRow/LangLabel
+@onready var lang_option: OptionButton = $CenterContainer/Panel/Margin/VBox/LangRow/LangOption
+@onready var touch_check: CheckButton = $CenterContainer/Panel/Margin/VBox/TouchCheck
+@onready var close_btn: Button = $CenterContainer/Panel/Margin/VBox/CloseBtn
+
+const MODES := ["auto", "en", "es"]
+
+func _ready() -> void:
+	visible = false
+	lang_option.item_selected.connect(_on_language_selected)
+	touch_check.toggled.connect(_on_touch_toggled)
+	close_btn.pressed.connect(close_menu)
+	LocalizationManager.language_changed.connect(_refresh_texts)
+	_refresh_texts("")
+
+func open_menu() -> void:
+	_sync_controls()
+	_refresh_texts("")
+	visible = true
+
+func close_menu() -> void:
+	visible = false
+
+func _sync_controls() -> void:
+	var idx := MODES.find(LocalizationManager.current_mode)
+	if idx >= 0:
+		lang_option.selected = idx
+	touch_check.button_pressed = GameManager.is_mobile_ui_visible
+
+func _refresh_texts(_locale: String) -> void:
+	title_label.text = tr("UI_SETTINGS")
+	lang_label.text = tr("UI_LANGUAGE")
+	touch_check.text = tr("UI_TOUCH_CONTROLS")
+	close_btn.text = tr("UI_CLOSE")
+
+	var prev := lang_option.selected
+	lang_option.clear()
+	lang_option.add_item(tr("UI_LANG_AUTO"), 0)
+	lang_option.add_item(tr("UI_LANG_EN"), 1)
+	lang_option.add_item(tr("UI_LANG_ES"), 2)
+	lang_option.selected = clampi(prev if prev >= 0 else MODES.find(LocalizationManager.current_mode), 0, 2)
+
+func _on_language_selected(index: int) -> void:
+	if index >= 0 and index < MODES.size():
+		LocalizationManager.apply_language(MODES[index])
+
+func _on_touch_toggled(enabled: bool) -> void:
+	GameManager.is_mobile_ui_visible = enabled
+	for node in get_tree().get_nodes_in_group("touch_controls"):
+		node.visible = enabled

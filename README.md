@@ -2,86 +2,89 @@
 
 # ⚔️ Ashes of Vaeloria
 
-**Action RPG Hack & Slash Pixel Art de Fantasía Medieval Oscura con Elementos de Plataformeo**
+**Dark Medieval Fantasy Pixel-Art Hack & Slash Action RPG with Platforming Elements**
 
 [![Godot Engine](https://img.shields.io/badge/Godot-4.x-478CBF?style=for-the-badge&logo=godot-engine&logoColor=white)](https://godotengine.org/)
-[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20PC-2ea44f?style=for-the-badge)](#plataformas-y-controles)
-[![Genre](https://img.shields.io/badge/Genre-Hack%20%26%20Slash%20%2F%20Action%20RPG-b91c1c?style=for-the-badge)](#características-principales)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20iOS%20%7C%20PC-2ea44f?style=for-the-badge)](#platforms--controls)
+[![Genre](https://img.shields.io/badge/Genre-Hack%20%26%20Slash%20%2F%20Action%20RPG-b91c1c?style=for-the-badge)](#key-features)
 [![Status](https://img.shields.io/badge/Status-In%20Development-f59e0b?style=for-the-badge)](#roadmap)
 
-*Siete héroes marcados por la tragedia. Un reino consumido por el Eclipse Carmesí. Un último descenso para derrotar a Malakor, el Rey Demonio de la Ceniza.*
+*Seven heroes scarred by tragedy. A kingdom consumed by the Crimson Eclipse. One final descent to defeat Malakor, the Demon King of Ash.*
 
-[📖 Game Design Document](docs/GDD.md) · [📋 Backlog de Producción](docs/TODO_BACKLOG.md) · [🐛 Reportar Bug](https://github.com/anuark22/hashSlashGame/issues)
+[📖 Game Design Document](docs/GDD.md) · [📋 Production Backlog](docs/TODO_BACKLOG.md) · [🐛 Report a Bug](https://github.com/anuark22/hashSlashGame/issues)
 
 </div>
 
 ---
 
-## 🌌 Sobre el Proyecto
+## 🌌 About the Project
 
-**Ashes of Vaeloria** es un videojuego *Hack & Slash* en **Pixel Art** diseñado en orientación **horizontal (16:9)** para dispositivos móviles (**Android / iOS**) y **PC**. Combina la fluidez de combate y sistema de habilidades de *Hades*, la estética atmosférica con *smear frames* e iluminación 2D de *Hyper Light Drifter* y *Katana Zero*, y la exploración de mazmorras con secretos de *Hammerwatch* y *Dead Cells*.
-
----
-
-## ✨ Características Principales
-
-* **⚔️ Sistema de 4 Habilidades + Ultimate por Combo:** Cada personaje cuenta con ataque básico en cadena, habilidad especial, movilidad/dash y una **Definitiva (Ultimate)** que se carga acumulando combos y furia en combate.
-* **🛡️ 7 Héroes Jugables Únicos:** Clases radicalmente distintas con estadísticas propias, animaciones detalladas (*walk, run, jump, dash, smear attacks, skills*) e historias personales de redención y venganza.
-* **🧱 Plataformeo y Paredes Ocultas:** Salto activo con altura 2.5D, secciones de desplazamiento lateral, trampas y muros destructibles ocultos que esconden reliquias y fragmentos de lore.
-* **💀 4 Niveles de Dificultad:** Desde *Aprendiz* (enfocado en historia) hasta *Abismo* (patrones extra de jefes y mayor recompensa).
-* **🎨 Pixel Art Expressivo:** Resolución base `480x270` pixel-perfect, iluminación dinámica 2D y partículas ambientales.
+**Ashes of Vaeloria** is a **Pixel Art Hack & Slash** video game designed in **landscape orientation (16:9 to 20:9)** for mobile devices (**Android / iOS**) and **PC**. It combines the fluid combat and ability synergies of *Hades*, the atmospheric pixel art with smear frames and 2D lighting of *Hyper Light Drifter* and *Katana Zero*, and the dungeon exploration with hidden secrets of *Hammerwatch* and *Dead Cells*.
 
 ---
 
-## 🦸 Elenco de Héroes
+## ✨ Key Features
 
-| Héroe | Clase / Rol | Arma | Estilo de Juego |
+* **⚔️ 4-Ability System + Combo-Charged Ultimate:** Each hero has a chained basic attack, a special skill, a mobility/dash skill, and an **Ultimate** charged by building combos and fury in combat.
+* **🛡️ 7 Unique Playable Heroes:** Radically distinct classes with custom stats, detailed animations (*walk, run, jump, dash, smear attacks, skills*), and personal stories of redemption and vengeance.
+* **🧱 Platforming & Hidden Walls:** Active jumping with 2.5D height, side-scrolling traversal segments, hazards, and destructible hidden walls concealing relics and lore fragments.
+* **💀 4 Difficulty Tiers:** From *Apprentice* (story-focused) to *Abyss* (extra boss attack patterns and higher rewards).
+* **🌍 Bilingual Support (EN / ES):** Automatic system language detection with live switching in Settings.
+* **📱 Responsive Mobile-First Design:** Safe-area aware UI tested for wide 20:9 screens (e.g., Poco X6 Pro) as well as standard 16:9 displays.
+
+---
+
+## 🦸 Hero Roster
+
+| Hero | Class / Role | Weapon | Playstyle |
 | :--- | :--- | :--- | :--- |
-| **Kaelen** | Caballero de la Ceniza *(Vanguardia)* | Espadón Rúnico | Daño pesado, aturdimiento y ondas ígneas |
-| **Lyra** | Sombra del Cuervo *(Asesina)* | Dagas Dobles | Alta velocidad, críticos, sangrado y teletransporte |
-| **Seraphina** | Tejedora de Estrellas *(Maga)* | Báculo Astral | Proyectiles teledirigidos, congelación y meteoritos |
-| **Thrain** | Martillo de la Forja *(Tanque)* | Martillo a 2 Manos | Escudos, control de masas y fisuras de magma |
-| **Sylvan** | Guardián del Musgo *(Arquero)* | Arco del Árbol Madre | Combate a distancia, raíces inmovilizadoras y perforación |
-| **Valeria** | Penitente de Sangre *(Berserker)* | Guadaña con Cadena | Robo de vida, gancho de movilidad y daño en área |
-| **Eldrin** | Cronomante Errante *(Monje)* | Guanteletes Temporales | Golpes rápidos con ecos y detención del tiempo |
+| **Kaelen** | Knight of Ash *(Vanguard)* | Runic Greatsword | Heavy damage, stuns, and fiery shockwaves |
+| **Lyra** | Shadow of the Crow *(Assassin)* | Twin Daggers | High speed, crits, bleed, and shadow blink |
+| **Seraphina** | Starweaver *(Mage)* | Astral Staff | Homing orbs, frost nova, and meteor storm |
+| **Thrain** | Hammer of the Forge *(Tank)* | Two-Handed Hammer | Shields, crowd control, and magma fissures |
+| **Sylvan** | Moss Guardian *(Ranger)* | Elderwood Bow | Ranged kiting, binding roots, and piercing beam |
+| **Valeria** | Blood Penitent *(Berserker)* | Chain Scythe | Lifesteal, chain grapple, and AoE whirlwind |
+| **Eldrin** | Wandering Chronomancer *(Monk)* | Temporal Gauntlets | Rapid echo strikes and time freeze |
 
-> Conoce el trasfondo trágico y las 4 habilidades detalladas de cada héroe en el [Game Design Document](docs/GDD.md).
-
----
-
-## 🗺️ Primeros 3 Mapas (Vertical Slice)
-
-1. **Las Ruinas de Oakhaven:** Aldea quemada bajo el eclipse. Jefe: *Vorlag, el Carnicero de Ceniza*.
-2. **Las Catacumbas del Eco:** Mazmorra subterránea con abismos y plataformas. Jefe: *El Nigromante Vaelen*.
-3. **El Bastión de Hierro:** Fortaleza gótica bajo tormenta y escalada vertical. Jefe: *General Ignis, Mano de Malakor*.
+> Read each hero's tragic backstory and full 4-ability kit in the [Game Design Document](docs/GDD.md).
 
 ---
 
-## 📱 Plataformas y Controles
+## 🗺️ First 3 Maps (Vertical Slice)
 
-* **Android / iOS (Horizontal):** Joystick virtual dinámico a la izquierda y arco ergonómico de habilidades (Ataque, Habilidad, Dash, Salto y Ultimate) a la derecha.
-* **PC:** Soporte completo para Teclado + Ratón y Gamepad (Xbox / PlayStation).
+1. **The Ruins of Oakhaven:** Burned village beneath the eclipse. Boss: *Vorlag, Butcher of Ash*.
+2. **The Echoing Catacombs:** Underground dungeon with chasms and platforms. Boss: *Necromancer Vaelen*.
+3. **The Iron Bastion:** Gothic fortress under a storm with vertical climbing. Boss: *General Ignis, Hand of Malakor*.
 
 ---
 
-## 🛠️ Stack Tecnológico
+## 📱 Platforms & Controls
 
-* **Motor:** Godot Engine 4.x (GDScript)
-* **Renderizado:** `2D Pixel-Perfect` (`480x270` base, filtro `Nearest`)
-* **Control de Versiones:** Git & GitHub
+* **Android / iOS (Landscape):** Dynamic virtual joystick on the left and ergonomic action arc (Attack, Skill 1, Dash, Jump, Ultimate) on the right, with automatic punch-hole/notch safe-area padding.
+* **PC:** Full Keyboard + Mouse and Gamepad (Xbox / PlayStation) support.
+
+---
+
+## 🛠️ Tech Stack
+
+* **Engine:** Godot Engine 4.x (GDScript)
+* **Rendering:** `2D Pixel-Perfect` (`480x270` base, `Nearest` texture filter, `expand` aspect)
+* **Localization:** Godot `TranslationServer` (`en` / `es`)
+* **Version Control:** Git & GitHub
 
 ---
 
 ## 📅 Roadmap
 
-- [x] Diseño completo de mundo, lore, 7 héroes, mecánicas y arquitectura (`docs/GDD.md`)
-- [x] Backlog estructurado por hitos (`docs/TODO_BACKLOG.md`)
-- [ ] **Fase 1:** Core de combate 2.5D, controles móviles/PC, 2 héroes iniciales y primeros 3 mapas con jefes
-- [ ] **Fase 2:** 5 héroes restantes, sistema de Reliquias, Santuario Hub y niveles de dificultad
-- [ ] **Fase 3:** Biomas finales (Malakor), audio completo y exportación Android / iOS / PC
+- [x] Full world design, lore, 7 heroes, mechanics, and architecture (`docs/GDD.md`)
+- [x] Milestone-based production backlog (`docs/TODO_BACKLOG.md`)
+- [x] Phase 0: Godot 4 responsive setup, EN/ES localization, and core 2.5D combat sandbox
+- [ ] **Phase 1:** Hero selection screen, 7 hero presets, and first 3 maps with bosses
+- [ ] **Phase 2:** Relics/Boons system, Sanctuary Hub, and difficulty scaling
+- [ ] **Phase 3:** Final biomes (Malakor's Throne), full audio, and Android / iOS / PC builds
 
 ---
 
-## 👤 Autor
+## 👤 Author
 
-Desarrollado por **[@anuark22](https://github.com/anuark22)**
+Developed by **[@anuark22](https://github.com/anuark22)**
