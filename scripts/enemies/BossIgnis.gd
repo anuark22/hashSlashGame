@@ -52,11 +52,12 @@ func _physics_process(delta: float) -> void:
 
 	_action_timer -= delta
 	if _action_timer <= 0.0:
-		if _phase_2 and randf() < 0.45:
+		var extra := GameManager.difficulty.boss_extra_patterns if GameManager.difficulty else false
+		if (_phase_2 or extra) and randf() < 0.5:
 			_start_flame_telegraph()
 		else:
 			_start_dash_charge()
-		_action_timer = dash_cooldown * (0.7 if _phase_2 else 1.0)
+		_action_timer = dash_cooldown * (0.65 if extra else (0.75 if _phase_2 else 1.0))
 
 func _start_dash_charge() -> void:
 	if _target == null:

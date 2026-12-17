@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
 [ext_resource type="Script" path="res://scripts/components/ComboSystem.gd" id="3_combo"]
 [ext_resource type="Script" path="res://scripts/components/HitboxComponent.gd" id="4_hitbox"]
-[ext_resource type="Texture2D" path="res://assets/sprites/heroes/hero_base.png" id="5_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/heroes/hero_sheet.png" id="5_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 12)
@@ -31,6 +31,7 @@ shape = SubResource("RectangleShape2D_body")
 position = Vector2(0, -8)
 scale = Vector2(1.25, 1.25)
 texture = ExtResource("5_tex")
+hframes = 8
 
 [node name="SlashArc" type="Polygon2D" parent="VisualRoot"]
 visible = false

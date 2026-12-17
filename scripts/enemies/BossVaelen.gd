@@ -40,11 +40,12 @@ func _physics_process(delta: float) -> void:
 
 	_action_timer -= delta
 	if _action_timer <= 0.0:
-		if randf() < 0.45:
+		var extra := GameManager.difficulty.boss_extra_patterns if GameManager.difficulty else false
+		if randf() < (0.55 if extra else 0.45):
 			_summon_minion()
 		else:
 			_start_pulse_telegraph()
-		_action_timer = pulse_cooldown * (0.72 if _phase_2 else 1.0)
+		_action_timer = pulse_cooldown * (0.68 if extra else (0.75 if _phase_2 else 1.0))
 
 func _start_pulse_telegraph() -> void:
 	_telegraph_timer = 0.7

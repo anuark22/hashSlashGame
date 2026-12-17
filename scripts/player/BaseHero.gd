@@ -40,6 +40,7 @@ var _ultimate_buff_timer: float = 0.0
 var _lifesteal_timer: float = 0.0
 var _afterimage_timer: float = 0.0
 var _shake_strength: float = 0.0
+var _anim_timer: float = 0.0
 
 func _ready() -> void:
 	if stats == null and GameManager.selected_hero != null:
@@ -63,6 +64,16 @@ func _physics_process(delta: float) -> void:
 	_handle_jump_z(delta)
 	_handle_actions()
 	_handle_movement(delta)
+	_update_sprite_animation(delta)
+
+func _update_sprite_animation(delta: float) -> void:
+	_anim_timer += delta
+	if _attack_timer > 0.0:
+		body_poly.frame = 6 if _attack_timer > 0.08 else 7
+	elif velocity.length() > 10.0:
+		body_poly.frame = 2 + (int(_anim_timer * 10.0) % 4)
+	else:
+		body_poly.frame = int(_anim_timer * 2.5) % 2
 
 func _update_timers(delta: float) -> void:
 	if _combo_reset_timer > 0.0:
@@ -277,6 +288,8 @@ func _spawn_projectile(dir: Vector2, dmg: float, color: Color, spd: float, pierc
 func _spawn_afterimage() -> void:
 	var ghost := Sprite2D.new()
 	ghost.texture = body_poly.texture
+	ghost.hframes = body_poly.hframes
+	ghost.frame = body_poly.frame
 	ghost.position = visual_root.global_position + body_poly.position
 	ghost.scale = Vector2(visual_root.scale.x * body_poly.scale.x, body_poly.scale.y)
 	ghost.modulate = Color(body_poly.modulate.r, body_poly.modulate.g, body_poly.modulate.b, 0.45)

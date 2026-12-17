@@ -42,16 +42,17 @@ func _physics_process(delta: float) -> void:
 
 	_timer -= delta
 	if _timer <= 0.0:
+		var extra := GameManager.difficulty.boss_extra_patterns if GameManager.difficulty else false
 		var r := randf()
-		if _phase >= 3 and r < 0.45:
-			_fire_ring(10)
+		if (_phase >= 3 or extra) and r < 0.45:
+			_fire_ring(12 if extra else 10)
 		elif _phase >= 2 and r < 0.35:
 			_summon_guard()
 		elif r < 0.65:
 			_fire_ring(5 if _phase == 1 else 8)
 		else:
 			_start_eclipse_telegraph()
-		_timer = action_cooldown * (0.65 if _phase == 3 else (0.82 if _phase == 2 else 1.0))
+		_timer = action_cooldown * (0.60 if extra else (0.65 if _phase == 3 else (0.82 if _phase == 2 else 1.0)))
 
 func _fire_ring(count: int) -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.06, 0.0)

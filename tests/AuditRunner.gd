@@ -16,6 +16,7 @@ func _ready() -> void:
 	_test_equipment_and_loot()
 	_test_boons()
 	_test_upgrades()
+	_test_state_machine_and_pool()
 	_test_audio_assets()
 	_test_scene_instantiation()
 
@@ -98,6 +99,26 @@ func _test_upgrades() -> void:
 	GameManager.perm_upgrades["might"] = prev_rank
 	GameManager._save_data()
 
+func _test_state_machine_and_pool() -> void:
+	var sm := StateMachine.new()
+	var s1 := State.new(); s1.name = "Idle"
+	var s2 := State.new(); s2.name = "Run"
+	sm.add_child(s1); sm.add_child(s2)
+	sm.initial_state = s1
+	add_child(sm)
+	sm.transition_to("Run")
+	_assert(sm.current_state == s2, "StateMachine transitions cleanly")
+	sm.queue_free()
+
+	var pool := ObjectPool.new()
+	pool.pooled_scene = load("res://scenes/combat/Projectile.tscn") as PackedScene
+	pool.initial_size = 4
+	add_child(pool)
+	var item := pool.acquire()
+	_assert(item != null and (item as CanvasItem).visible, "ObjectPool acquire/release works")
+	pool.release(item)
+	pool.queue_free()
+
 func _test_audio_assets() -> void:
 	var paths := [
 		"res://assets/audio/ambience/forest_oakhaven.mp3",
@@ -142,6 +163,7 @@ func _test_scene_instantiation() -> void:
 		"res://scenes/interactables/PortalGate.tscn",
 		"res://scenes/interactables/LootDrop.tscn",
 		"res://scenes/interactables/SpikeHazard.tscn",
+		"res://scenes/interactables/TorchProp.tscn",
 		"res://scenes/combat/Projectile.tscn"
 	]
 	for s in scenes:

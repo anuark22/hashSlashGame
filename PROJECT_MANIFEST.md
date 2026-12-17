@@ -44,4 +44,5 @@ Get-Content "tests/audit_report.txt"
 * **7 Playable Heroes:** Unique 4-ability kits in `scripts/player/BaseHero.gd` + `scripts/combat/Projectile.gd` + dash afterimages + simulated Z-axis jump.
 * **Enemies & Bosses:** `BaseEnemy`, `RangedEnemy`, `BossVorlag` (Map 1), `BossVaelen` (Map 2), `BossIgnis` (Map 3), `BossMalakor` (Map 4 Final Boss -> `VictoryScreen.tscn`).
 * **Progression & Loot:** Per-map Quests (`WeaponData` rewards), percentage-based `EquipmentData` drops (`LootDrop.tscn`), Hades-style 3-card `BoonSelect.tscn`, persistent Soul Upgrades (`UpgradeShop.tscn` saved to `user://save.cfg`), floating `DamageNumber.tscn`, `HiddenWall.tscn`, `SpikeHazard.tscn`, `PortalGate.tscn`, `GameOver.tscn`.
-* **Documentation:** `README.md`, `docs/GDD.md`, `docs/TODO_BACKLOG.md`, `assets/audio/README_AUDIO.md`.
+* **Architecture & Polish:** `StateMachine.gd` + `State.gd`, `ObjectPool.gd`, `ArenaBounds.tscn`, flickering `TorchProp.tscn` (`PointLight2D`), animated 8-frame `hero_sheet.png`, and `docs/EXPORT_GUIDE.md`.
+* **Documentation:** `README.md`, `docs/GDD.md`, `docs/TODO_BACKLOG.md`, `docs/EXPORT_GUIDE.md`, `assets/audio/README_AUDIO.md`.
