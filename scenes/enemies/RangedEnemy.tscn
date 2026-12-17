@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scripts/enemies/RangedEnemy.gd" id="1_ranged"]
 [ext_resource type="Script" path="res://scripts/components/HealthComponent.gd" id="2_hp"]
 [ext_resource type="Script" path="res://scripts/components/HurtboxComponent.gd" id="3_hurt"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/enemy_ranged.png" id="4_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/dawnlike/Undead0.png" id="4_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 14)
@@ -17,9 +17,11 @@ collision_mask = 1
 script = ExtResource("1_ranged")
 
 [node name="Polygon2D" type="Sprite2D" parent="."]
-position = Vector2(0, -8)
-scale = Vector2(1.2, 1.2)
+position = Vector2(0, -10)
+scale = Vector2(1.5, 1.5)
 texture = ExtResource("4_tex")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_body")

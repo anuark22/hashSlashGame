@@ -11,7 +11,7 @@ extends Area2D
 @export var pierce_count: int = 0
 @export var is_player_projectile: bool = true
 
-@onready var visual_poly: Polygon2D = $Polygon2D
+@onready var visual_poly: Sprite2D = $Polygon2D
 
 var direction: Vector2 = Vector2.RIGHT
 var _hits_left: int = 1
@@ -40,7 +40,7 @@ func setup(dir: Vector2, dmg: float, crit: float, color: Color, spd: float = 260
 	_hits_left = 1 + pierce_count
 	rotation = direction.angle()
 	if visual_poly:
-		visual_poly.color = color
+		visual_poly.modulate = color
 
 func _process(delta: float) -> void:
 	position += direction * speed * delta

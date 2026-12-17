@@ -1,4 +1,6 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" load_steps=9 format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/MedievalSharp.ttf" id="1_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 10.0
@@ -100,6 +102,7 @@ corner_radius_bottom_right = 1
 corner_radius_bottom_left = 1
 
 [resource]
+default_font = ExtResource("1_font")
 default_font_size = 11
 Button/colors/font_color = Color(0.94, 0.89, 0.78, 1)
 Button/colors/font_hover_color = Color(1, 0.95, 0.82, 1)

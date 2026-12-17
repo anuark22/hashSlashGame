@@ -1,11 +1,17 @@
 class_name IntroCinematic
 extends Control
 
-## Skippable pixel-art intro sequence with typewriter text & atmospheric audio.
+## Skippable 16-bit pixel-art intro sequence with 3 full-screen illustrations.
 
 const NEXT_SCENE := "res://scenes/maps/Map1_Oakhaven.tscn"
 const LINES := ["INTRO_LINE_1", "INTRO_LINE_2", "INTRO_LINE_3"]
+const SLIDES := [
+	"res://assets/sprites/cinematic/intro_1.jpg",
+	"res://assets/sprites/cinematic/intro_2.jpg",
+	"res://assets/sprites/cinematic/intro_3.jpg"
+]
 
+@onready var slide_tex: TextureRect = $SlideArt
 @onready var text_label: Label = $SafeArea/VBox/StoryPanel/Margin/TextLabel
 @onready var next_btn: Button = $SafeArea/VBox/BottomRow/NextBtn
 @onready var skip_btn: Button = $SafeArea/VBox/BottomRow/SkipBtn
@@ -22,6 +28,8 @@ func _ready() -> void:
 	_show_line()
 
 func _show_line() -> void:
+	if ResourceLoader.exists(SLIDES[_line_index]):
+		slide_tex.texture = load(SLIDES[_line_index]) as Texture2D
 	text_label.text = tr(LINES[_line_index])
 	next_btn.text = tr("UI_NEXT")
 	skip_btn.text = tr("UI_SKIP")

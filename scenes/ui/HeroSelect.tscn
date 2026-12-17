@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HeroSelect.gd" id="1_select"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="3_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/UpgradeShop.tscn" id="4_shop"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/TorchProp.tscn" id="5_torch"]
 
 [node name="HeroSelect" type="Control"]
 layout_mode = 3
@@ -21,7 +22,16 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.08, 0.07, 0.11, 1)
+color = Color(0.05, 0.04, 0.06, 1)
+
+[node name="SanctuaryDarkness" type="CanvasModulate" parent="."]
+color = Color(0.58, 0.52, 0.56, 1)
+
+[node name="LeftTorch" parent="." instance=ExtResource("5_torch")]
+position = Vector2(142, 165)
+
+[node name="RightTorch" parent="." instance=ExtResource("5_torch")]
+position = Vector2(615, 165)
 
 [node name="SafeArea" type="MarginContainer" parent="."]
 layout_mode = 1
