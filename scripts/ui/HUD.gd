@@ -17,6 +17,7 @@ extends CanvasLayer
 @onready var souls_label: Label = $SafeArea/RootVBox/TopBar/RightStats/SoulsLabel
 @onready var settings_btn: Button = $SafeArea/RootVBox/TopBar/RightStats/BtnRow/SettingsBtn
 @onready var menu_btn: Button = $SafeArea/RootVBox/TopBar/RightStats/BtnRow/MenuBtn
+@onready var minimap: Minimap = $SafeArea/RootVBox/TopBar/RightStats/Minimap
 @onready var banner_label: Label = $SafeArea/RootVBox/BannerLabel
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 @onready var boon_select: BoonSelect = $BoonSelect
@@ -44,6 +45,7 @@ func _process(delta: float) -> void:
 
 func bind_hero(hero: BaseHero) -> void:
 	_bound_hero = hero
+	minimap.bind_hero(hero)
 	_update_hero_label()
 	hero.health_component.health_changed.connect(_on_health_changed)
 	hero.health_component.died.connect(func(): game_over.show_game_over())

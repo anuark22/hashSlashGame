@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="3_settings"]
 [ext_resource type="PackedScene" path="res://scenes/ui/BoonSelect.tscn" id="4_boon"]
 [ext_resource type="PackedScene" path="res://scenes/ui/GameOver.tscn" id="5_gameover"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Minimap.tscn" id="6_mini"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -96,6 +97,10 @@ layout_mode = 2
 alignment = 2
 theme_override_constants/separation = 6
 mouse_filter = 2
+
+[node name="Minimap" parent="SafeArea/RootVBox/TopBar/RightStats" instance=ExtResource("6_mini")]
+layout_mode = 2
+size_flags_horizontal = 8
 
 [node name="MenuBtn" type="Button" parent="SafeArea/RootVBox/TopBar/RightStats/BtnRow"]
 layout_mode = 2

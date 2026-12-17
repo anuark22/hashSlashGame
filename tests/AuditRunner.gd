@@ -49,7 +49,7 @@ func _test_hero_presets() -> void:
 		if res:
 			_assert(tr(res.title) != res.title and tr(res.backstory) != res.backstory, "Hero localized title & lore: %s" % hid)
 		_assert(load("res://assets/sprites/portraits/%s.jpg" % hid) != null, "Hero portrait loads: %s" % hid)
-		_assert(load("res://assets/sprites/heroes/sheet_%s.png" % hid) != null, "Hero sprite sheet loads: %s" % hid)
+		_assert(load("res://assets/sprites/heroes/hero_%s.png" % hid) != null, "Hero Nano Banana sprite loads: %s" % hid)
 		_assert(load("res://assets/sprites/weapons/wpn_%s.png" % hid) != null, "Hero weapon sprite loads: %s" % hid)
 
 func _test_localization() -> void:
@@ -170,6 +170,7 @@ func _test_scene_instantiation() -> void:
 		"res://scenes/enemies/BossMalakor.tscn",
 		"res://scenes/enemies/FantasyBoss.tscn",
 		"res://scenes/ui/HUD.tscn",
+		"res://scenes/ui/Minimap.tscn",
 		"res://scenes/ui/TouchControls.tscn",
 		"res://scenes/ui/SettingsMenu.tscn",
 		"res://scenes/ui/BoonSelect.tscn",

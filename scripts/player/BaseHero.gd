@@ -20,7 +20,7 @@ const PROJECTILE_SCENE := preload("res://scenes/combat/Projectile.tscn")
 @onready var body_poly: Sprite2D = $VisualRoot/BodyPlaceholder
 @onready var weapon_pivot: Node2D = $VisualRoot/WeaponPivot
 @onready var weapon_sprite: Sprite2D = $VisualRoot/WeaponPivot/WeaponSprite
-@onready var slash_arc: Polygon2D = $VisualRoot/SlashArc
+@onready var slash_arc: Sprite2D = $VisualRoot/SlashArc
 @onready var shadow_poly: Polygon2D = $Shadow
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var combo_system: ComboSystem = $ComboSystem
@@ -53,7 +53,7 @@ func _ready() -> void:
 	if stats != null:
 		health_component.setup(stats.max_hp, stats.defense)
 		combo_system.charge_required = stats.ultimate_charge_required
-		var sheet_path := "res://assets/sprites/heroes/sheet_%s.png" % stats.hero_id
+		var sheet_path := "res://assets/sprites/heroes/hero_%s.png" % stats.hero_id
 		if ResourceLoader.exists(sheet_path):
 			body_poly.texture = load(sheet_path) as Texture2D
 		var wpn_path := "res://assets/sprites/weapons/wpn_%s.png" % stats.hero_id
@@ -79,11 +79,16 @@ func _physics_process(delta: float) -> void:
 func _update_sprite_animation(delta: float) -> void:
 	_anim_timer += delta
 	if _attack_timer > 0.0:
-		body_poly.frame = 6 if _attack_timer > 0.08 else 7
+		body_poly.rotation = 0.14
+		body_poly.scale = Vector2(0.60, 0.52)
 	elif velocity.length() > 10.0:
-		body_poly.frame = 2 + (int(_anim_timer * 10.0) % 4)
+		body_poly.rotation = sin(_anim_timer * 18.0) * 0.10
+		body_poly.position.y = -14.0 - absf(sin(_anim_timer * 18.0)) * 3.0
+		body_poly.scale = Vector2(0.56, 0.56)
 	else:
-		body_poly.frame = int(_anim_timer * 2.5) % 2
+		body_poly.rotation = 0.0
+		body_poly.position.y = -14.0
+		body_poly.scale = Vector2(0.56, 0.56 + sin(_anim_timer * 3.5) * 0.025)
 
 func _update_timers(delta: float) -> void:
 	if _combo_reset_timer > 0.0:
@@ -213,7 +218,7 @@ func _perform_basic_attack() -> void:
 	attack_hitbox.damage = final_atk
 	attack_hitbox.crit_chance = _get_total_crit()
 	attack_hitbox.is_heavy_attack = (_combo_step == 3)
-	slash_arc.color = Color(1.0, 0.55, 0.2, 0.9) if _ultimate_buff_timer > 0.0 else Color(1.0, 1.0, 1.0, 0.85)
+	slash_arc.modulate = Color(1.0, 0.65, 0.25, 0.95) if _ultimate_buff_timer > 0.0 else Color(1.0, 1.0, 1.0, 0.95)
 	slash_arc.visible = true
 	attack_shape.disabled = false
 
@@ -285,7 +290,7 @@ func _trigger_melee_burst(dmg: float, arc_color: Color) -> void:
 	attack_hitbox.damage = dmg
 	attack_hitbox.crit_chance = _get_total_crit()
 	attack_hitbox.is_heavy_attack = true
-	slash_arc.color = arc_color
+	slash_arc.modulate = arc_color
 	slash_arc.visible = true
 	attack_shape.disabled = false
 

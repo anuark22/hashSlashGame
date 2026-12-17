@@ -96,7 +96,11 @@ func _detonate_shockwave() -> void:
 func _on_hp_changed(current: float, maximum: float) -> void:
 	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
 		_phase_2 = true
-		base_speed *= 1.25
+		base_speed *= 1.3
+		var tw := create_tween()
+		tw.tween_property(self, "scale", Vector2(1.38, 1.38), 0.35)
+		sprite_poly.modulate = Color(1.35, 0.55, 0.45)
+		_fire_radial(8)
 
 func _on_died() -> void:
 	boss_defeated.emit()

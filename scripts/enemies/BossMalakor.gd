@@ -96,12 +96,17 @@ func _on_malakor_hp(current: float, maximum: float) -> void:
 	var ratio := current / maximum
 	if ratio <= 0.30 and _phase < 3:
 		_phase = 3
-		base_speed = 108.0
-		sprite_poly.modulate = Color(1.0, 0.25, 0.05)
+		base_speed = 115.0
+		var tw := create_tween()
+		tw.tween_property(self, "scale", Vector2(1.55, 1.55), 0.4)
+		sprite_poly.modulate = Color(1.5, 0.25, 0.15)
+		_fire_ring(12)
 	elif ratio <= 0.65 and _phase < 2:
 		_phase = 2
-		base_speed = 90.0
-		sprite_poly.modulate = Color(0.95, 0.15, 0.35)
+		base_speed = 95.0
+		var tw := create_tween()
+		tw.tween_property(self, "scale", Vector2(1.25, 1.25), 0.35)
+		sprite_poly.modulate = Color(1.25, 0.2, 0.45)
 
 func _on_died() -> void:
 	boss_defeated.emit()

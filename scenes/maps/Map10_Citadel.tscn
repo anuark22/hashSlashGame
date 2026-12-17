@@ -35,7 +35,7 @@ weapon_atk = 28.0
 weapon_crit = 0.18
 boss_name_key = "BOSS_MALAKOR_NAME"
 boss_lore_key = "BOSS_MALAKOR_LORE"
-boss_trigger_x = 1660.0
+boss_trigger_x = 3550.0
 is_final_map = true
 ambience_path = "res://assets/audio/ambience/dungeon_catacombs.ogg"
 music_path = "res://assets/audio/music/boss_tension.ogg"
@@ -44,58 +44,90 @@ music_path = "res://assets/audio/music/boss_tension.ogg"
 z_index = -10
 texture_repeat = 2
 texture = ExtResource("11_floor")
-polygon = PackedVector2Array(-900, -450, 2900, -450, 2900, 450, -900, 450)
+polygon = PackedVector2Array(-900, -560, 4900, -560, 4900, 560, -900, 560)
 
 [node name="LongArenaBounds" parent="." instance=ExtResource("12_bounds")]
 
 [node name="Props" type="Node2D" parent="."]
 y_sort_enabled = true
 [node name="Obelisk0" type="Sprite2D" parent="Props"]
-position = Vector2(-120, -115)
+position = Vector2(-120, -145)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Obelisk1" type="Sprite2D" parent="Props"]
-position = Vector2(320, 115)
+position = Vector2(320, 145)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Obelisk2" type="Sprite2D" parent="Props"]
-position = Vector2(780, -115)
+position = Vector2(780, -165)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Obelisk3" type="Sprite2D" parent="Props"]
-position = Vector2(1220, 115)
+position = Vector2(1220, 165)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Obelisk4" type="Sprite2D" parent="Props"]
-position = Vector2(1760, -125)
+position = Vector2(1760, -185)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Obelisk5" type="Sprite2D" parent="Props"]
-position = Vector2(1760, 125)
+position = Vector2(2250, 185)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Obelisk6" type="Sprite2D" parent="Props"]
-position = Vector2(2280, -120)
+position = Vector2(2820, -165)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Obelisk7" type="Sprite2D" parent="Props"]
-position = Vector2(2280, 120)
+position = Vector2(3350, 165)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("21_obelisk")
+[node name="Obelisk8" type="Sprite2D" parent="Props"]
+position = Vector2(3780, -195)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("21_obelisk")
+[node name="Obelisk9" type="Sprite2D" parent="Props"]
+position = Vector2(3780, 195)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("21_obelisk")
+[node name="Obelisk10" type="Sprite2D" parent="Props"]
+position = Vector2(4320, -185)
+scale = Vector2(1.45, 1.45)
+texture = ExtResource("21_obelisk")
+[node name="Obelisk11" type="Sprite2D" parent="Props"]
+position = Vector2(4320, 185)
 scale = Vector2(1.45, 1.45)
 texture = ExtResource("21_obelisk")
 [node name="Rock0" type="Sprite2D" parent="Props"]
-position = Vector2(180, 80)
+position = Vector2(180, 95)
 scale = Vector2(1.35, 1.35)
 texture = ExtResource("18_rock")
 [node name="Rock1" type="Sprite2D" parent="Props"]
-position = Vector2(740, -85)
+position = Vector2(740, -95)
 scale = Vector2(1.35, 1.35)
 texture = ExtResource("18_rock")
 [node name="Rock2" type="Sprite2D" parent="Props"]
-position = Vector2(1280, 75)
+position = Vector2(1280, 85)
 scale = Vector2(1.35, 1.35)
 texture = ExtResource("18_rock")
 [node name="Rock3" type="Sprite2D" parent="Props"]
-position = Vector2(1920, 105)
+position = Vector2(1600, 0)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+[node name="Rock4" type="Sprite2D" parent="Props"]
+position = Vector2(1920, -105)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+[node name="Rock5" type="Sprite2D" parent="Props"]
+position = Vector2(2680, 95)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+[node name="Rock6" type="Sprite2D" parent="Props"]
+position = Vector2(3120, -95)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("18_rock")
+[node name="Rock7" type="Sprite2D" parent="Props"]
+position = Vector2(3880, 125)
 scale = Vector2(1.35, 1.35)
 texture = ExtResource("18_rock")
 
@@ -103,21 +135,24 @@ texture = ExtResource("18_rock")
 position = Vector2(-180, -60)
 
 [node name="Torch2" parent="." instance=ExtResource("13_torch")]
-position = Vector2(680, -70)
+position = Vector2(960, -90)
 
 [node name="Torch3" parent="." instance=ExtResource("13_torch")]
-position = Vector2(1600, -75)
+position = Vector2(2150, -95)
 
 [node name="Torch4" parent="." instance=ExtResource("13_torch")]
-position = Vector2(2050, -95)
+position = Vector2(3420, -95)
+
+[node name="Torch5" parent="." instance=ExtResource("13_torch")]
+position = Vector2(4050, -135)
 
 [node name="AtmosphereParticles" type="CPUParticles2D" parent="."]
 z_index = 5
-position = Vector2(950, 0)
-amount = 95
+position = Vector2(1950, 0)
+amount = 160
 lifetime = 3.6
 emission_shape = 3
-emission_rect_extents = Vector2(1450, 230)
+emission_rect_extents = Vector2(2500, 380)
 direction = Vector2(0, -1)
 spread = 180.0
 gravity = Vector2(0, -5)
@@ -128,58 +163,82 @@ scale_amount_max = 3.0
 color = Color(0.95, 0.15, 0.25, 0.75)
 
 [node name="SecretChamber" parent="." instance=ExtResource("24_secret")]
-position = Vector2(1135, -130)
+position = Vector2(2260, -270)
 
 [node name="BaseHero" parent="." instance=ExtResource("2_hero")]
 position = Vector2(-240, 0)
 
 [node name="Wave1_Melee1" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(180, -35)
+position = Vector2(220, -45)
 
 [node name="Wave1_Melee2" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(240, 40)
+position = Vector2(290, 55)
 
 [node name="Wave1_Ranged" parent="." instance=ExtResource("10_ranged")]
-position = Vector2(340, -55)
+position = Vector2(420, -70)
 
 [node name="Spike1" parent="." instance=ExtResource("15_spike")]
-position = Vector2(490, 0)
+position = Vector2(620, 0)
 
 [node name="Wave2_Melee1" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(720, -40)
+position = Vector2(920, -140)
 
 [node name="Wave2_Melee2" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(790, 45)
+position = Vector2(980, 145)
 
 [node name="Wave2_Ranged" parent="." instance=ExtResource("10_ranged")]
-position = Vector2(880, -60)
+position = Vector2(1140, -160)
 
 [node name="Spike2" parent="." instance=ExtResource("15_spike")]
-position = Vector2(1010, 10)
-
-[node name="HiddenWall1" parent="." instance=ExtResource("5_wall")]
-position = Vector2(1075, -130)
-
-[node name="LoreScroll" parent="." instance=ExtResource("6_scroll")]
-position = Vector2(1130, -130)
+position = Vector2(1380, -160)
 
 [node name="Wave3_Melee1" parent="." instance=ExtResource("3_enemy")]
-position = Vector2(1280, -30)
+position = Vector2(1620, 140)
+
+[node name="Wave3_Melee2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(1740, -150)
 
 [node name="Wave3_Ranged" parent="." instance=ExtResource("10_ranged")]
-position = Vector2(1380, 50)
+position = Vector2(1880, 160)
 
 [node name="Spike3" parent="." instance=ExtResource("15_spike")]
-position = Vector2(1500, 0)
+position = Vector2(2040, 150)
+
+[node name="HiddenWall1" parent="." instance=ExtResource("5_wall")]
+position = Vector2(2200, -270)
+
+[node name="LoreScroll" parent="." instance=ExtResource("6_scroll")]
+position = Vector2(2265, -270)
+
+[node name="Wave4_Melee1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(2540, -60)
+
+[node name="Wave4_Melee2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(2620, 65)
+
+[node name="Wave4_Ranged" parent="." instance=ExtResource("10_ranged")]
+position = Vector2(2760, -75)
+
+[node name="Spike4" parent="." instance=ExtResource("15_spike")]
+position = Vector2(2920, 0)
+
+[node name="Wave5_Melee1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(3140, -45)
+
+[node name="Wave5_Melee2" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(3210, 55)
+
+[node name="Wave5_Ranged" parent="." instance=ExtResource("10_ranged")]
+position = Vector2(3300, -65)
 
 [node name="CheckpointShrine" parent="." instance=ExtResource("14_chk")]
-position = Vector2(1590, -50)
+position = Vector2(3420, -55)
 
 [node name="Boss" parent="." instance=ExtResource("4_boss")]
-position = Vector2(2120, 0)
+position = Vector2(4120, 0)
 
 [node name="PortalGate" parent="." instance=ExtResource("9_portal")]
-position = Vector2(2300, 0)
+position = Vector2(4380, 0)
 target_scene = "res://scenes/ui/VictoryScreen.tscn"
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]
