@@ -1,0 +1,74 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/Map4_Citadel.gd" id="1_map"]
+[ext_resource type="PackedScene" path="res://scenes/player/BaseHero.tscn" id="2_hero"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/BaseEnemy.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/BossMalakor.tscn" id="4_boss"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/HiddenWall.tscn" id="5_wall"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/LoreScroll.tscn" id="6_scroll"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TouchControls.tscn" id="8_touch"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/PortalGate.tscn" id="9_portal"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/RangedEnemy.tscn" id="10_ranged"]
+[ext_resource type="Texture2D" path="res://assets/sprites/tilesets/floor_bastion.png" id="11_floor"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/SpikeHazard.tscn" id="12_spike"]
+
+[node name="Map4_Citadel" type="Node2D"]
+script = ExtResource("1_map")
+
+[node name="Ground" type="Polygon2D" parent="."]
+texture_repeat = 2
+texture = ExtResource("11_floor")
+color = Color(0.75, 0.55, 0.65, 1)
+polygon = PackedVector2Array(-540, -260, 960, -260, 960, 260, -540, 260)
+
+[node name="CrimsonEmbers" type="CPUParticles2D" parent="."]
+position = Vector2(200, 100)
+amount = 65
+lifetime = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(650, 220)
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, -16)
+initial_velocity_min = 18.0
+initial_velocity_max = 36.0
+scale_amount_min = 1.8
+scale_amount_max = 3.5
+color = Color(0.95, 0.15, 0.25, 0.7)
+
+[node name="SecretAlcove" type="Polygon2D" parent="."]
+color = Color(0.22, 0.1, 0.16, 1)
+polygon = PackedVector2Array(170, -170, 260, -170, 260, -90, 170, -90)
+
+[node name="BaseHero" parent="." instance=ExtResource("2_hero")]
+position = Vector2(-180, 0)
+
+[node name="Guard1" parent="." instance=ExtResource("3_enemy")]
+position = Vector2(-10, -35)
+
+[node name="Cultist1" parent="." instance=ExtResource("10_ranged")]
+position = Vector2(120, 55)
+
+[node name="SpikeTrap1" parent="." instance=ExtResource("12_spike")]
+position = Vector2(220, 0)
+
+[node name="HiddenWall1" parent="." instance=ExtResource("5_wall")]
+position = Vector2(165, -125)
+
+[node name="LoreScroll" parent="." instance=ExtResource("6_scroll")]
+position = Vector2(215, -125)
+
+[node name="BossMalakor" parent="." instance=ExtResource("4_boss")]
+position = Vector2(560, 0)
+
+[node name="PortalGate" parent="." instance=ExtResource("9_portal")]
+position = Vector2(680, 0)
+target_scene = "res://scenes/ui/VictoryScreen.tscn"
+
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
+
+[node name="TouchLayer" type="CanvasLayer" parent="."]
+layer = 11
+
+[node name="TouchControls" parent="TouchLayer" instance=ExtResource("8_touch")]

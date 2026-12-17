@@ -72,7 +72,7 @@ position = Vector2(560, 0)
 
 [node name="PortalGate" parent="." instance=ExtResource("9_portal")]
 position = Vector2(660, 0)
-target_scene = "res://scenes/ui/HeroSelect.tscn"
+target_scene = "res://scenes/maps/Map4_Citadel.tscn"
 
 [node name="HUD" parent="." instance=ExtResource("7_hud")]
 

@@ -28,5 +28,6 @@ func _on_quest_completed() -> void:
 	hud.complete_quest(reward)
 
 func _on_boss_defeated() -> void:
-	hud.show_banner("UI_DEMO_CLEAR", 5.0)
+	hud.show_banner("UI_PORTAL_OPEN", 4.0)
 	portal.activate()
+	hud.show_boon_choices()

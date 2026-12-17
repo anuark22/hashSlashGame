@@ -47,6 +47,6 @@ Milestone-driven checklist tracking everything completed and pending across all 
 ---
 
 ## 🔥 Phase 3: Final Biomes, Polish & Multiplatform Export
-- [ ] Maps 4, 5, and 6 leading to **Malakor, the Demon King of Ash**
+- [x] Final Biome (**Map 4 — The Obsidian Throne**) + 3-Phase Final Boss **Malakor, Demon King of Ash** + **Victory Screen**
 - [ ] Mobile performance optimization (object pooling, 60–120 FPS stability on Poco X6 Pro)
 - [ ] Export & test builds for **Android (APK/AAB)**, **iOS**, and **PC (Windows/Linux)**

@@ -39,22 +39,25 @@
 [PASS] Scene & script valid: Map1_Oakhaven.tscn
 [PASS] Scene & script valid: Map2_Catacombs.tscn
 [PASS] Scene & script valid: Map3_Bastion.tscn
+[PASS] Scene & script valid: Map4_Citadel.tscn
 [PASS] Scene & script valid: BaseHero.tscn
 [PASS] Scene & script valid: BaseEnemy.tscn
 [PASS] Scene & script valid: RangedEnemy.tscn
 [PASS] Scene & script valid: BossVorlag.tscn
 [PASS] Scene & script valid: BossVaelen.tscn
 [PASS] Scene & script valid: BossIgnis.tscn
+[PASS] Scene & script valid: BossMalakor.tscn
 [PASS] Scene & script valid: HUD.tscn
 [PASS] Scene & script valid: TouchControls.tscn
 [PASS] Scene & script valid: SettingsMenu.tscn
 [PASS] Scene & script valid: BoonSelect.tscn
 [PASS] Scene & script valid: GameOver.tscn
 [PASS] Scene & script valid: UpgradeShop.tscn
+[PASS] Scene & script valid: VictoryScreen.tscn
 [PASS] Scene & script valid: HiddenWall.tscn
 [PASS] Scene & script valid: LoreScroll.tscn
 [PASS] Scene & script valid: PortalGate.tscn
 [PASS] Scene & script valid: LootDrop.tscn
 [PASS] Scene & script valid: SpikeHazard.tscn
 [PASS] Scene & script valid: Projectile.tscn
-=== RESULT: 58 PASSED, 0 FAILED ===
+=== RESULT: 61 PASSED, 0 FAILED ===
