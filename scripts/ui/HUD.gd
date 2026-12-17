@@ -18,6 +18,7 @@ extends CanvasLayer
 @onready var menu_btn: Button = $SafeArea/RootVBox/TopBar/RightStats/BtnRow/MenuBtn
 @onready var banner_label: Label = $SafeArea/RootVBox/BannerLabel
 @onready var settings_menu: SettingsMenu = $SettingsMenu
+@onready var boon_select: BoonSelect = $BoonSelect
 
 var _bound_hero: BaseHero = null
 var _boss_name_key: String = ""
@@ -98,6 +99,9 @@ func show_banner(text_key: String, duration: float = 3.2) -> void:
 	banner_label.text = tr(text_key)
 	banner_label.visible = true
 	_banner_timer = duration
+
+func show_boon_choices() -> void:
+	boon_select.open_choices()
 
 func _update_hero_label() -> void:
 	if _bound_hero and _bound_hero.stats:

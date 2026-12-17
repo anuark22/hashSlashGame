@@ -15,6 +15,7 @@ var difficulty: DifficultyConfig
 var equipped_weapon: WeaponData = null
 var equipped_armor: EquipmentData = null
 var equipped_accessory: EquipmentData = null
+var active_boons: Array[BoonData] = []
 var souls: int = 0
 
 ## Virtual touch input vector updated by TouchControls on mobile
@@ -70,10 +71,15 @@ func try_equip_loot(item: EquipmentData) -> void:
 		add_souls(salvage_souls)
 		loot_notification.emit(tr("LOOT_SALVAGED") % [tr(item.name_key), salvage_souls])
 
+func add_boon(boon: BoonData) -> void:
+	active_boons.append(boon)
+	equipment_changed.emit()
+
 func reset_run_state() -> void:
 	equipped_weapon = null
 	equipped_armor = null
 	equipped_accessory = null
+	active_boons.clear()
 
 func _create_default_kaelen() -> HeroStats:
 	var stats := HeroStats.new()

@@ -24,6 +24,7 @@ const PROJECTILE_SCENE := preload("res://scenes/combat/Projectile.tscn")
 @onready var combo_system: ComboSystem = $ComboSystem
 @onready var attack_hitbox: HitboxComponent = $VisualRoot/AttackHitbox
 @onready var attack_shape: CollisionShape2D = $VisualRoot/AttackHitbox/CollisionShape2D
+@onready var cam: Camera2D = $Camera2D
 
 var facing_dir: Vector2 = Vector2.RIGHT
 var z_height: float = 0.0
@@ -38,6 +39,7 @@ var _skill_1_cd_timer: float = 0.0
 var _ultimate_buff_timer: float = 0.0
 var _lifesteal_timer: float = 0.0
 var _afterimage_timer: float = 0.0
+var _shake_strength: float = 0.0
 
 func _ready() -> void:
 	if stats == null and GameManager.selected_hero != null:
@@ -96,6 +98,12 @@ func _update_timers(delta: float) -> void:
 
 	if _lifesteal_timer > 0.0:
 		_lifesteal_timer -= delta
+
+	if _shake_strength > 0.1:
+		cam.offset = Vector2(randf_range(-_shake_strength, _shake_strength), randf_range(-_shake_strength, _shake_strength))
+		_shake_strength = lerpf(_shake_strength, 0.0, 14.0 * delta)
+	elif cam.offset != Vector2.ZERO:
+		cam.offset = Vector2.ZERO
 
 func _handle_jump_z(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and z_height <= 0.0:
@@ -229,6 +237,7 @@ func _perform_ultimate() -> void:
 	var hid := _hero_id()
 	var base_atk := _get_total_attack()
 	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.05, 1.5)
+	_shake_strength = 6.5
 
 	match hid:
 		"lyra":
@@ -287,6 +296,8 @@ func _apply_equipment_stats() -> void:
 	if GameManager.equipped_accessory:
 		bonus_hp += GameManager.equipped_accessory.bonus_hp
 		bonus_def += GameManager.equipped_accessory.bonus_def
+	for b in GameManager.active_boons:
+		bonus_hp += b.add_hp
 	var prev_ratio := health_component.current_hp / maxf(health_component.max_hp, 1.0)
 	health_component.max_hp = stats.max_hp + bonus_hp
 	health_component.defense = stats.defense + bonus_def
@@ -299,7 +310,10 @@ func _get_total_attack() -> float:
 		base_atk += GameManager.equipped_weapon.bonus_attack
 	if GameManager.equipped_accessory:
 		base_atk += GameManager.equipped_accessory.bonus_atk
-	return base_atk
+	var pct := 1.0
+	for b in GameManager.active_boons:
+		pct += b.add_atk_pct
+	return base_atk * pct
 
 func _get_total_crit() -> float:
 	var base_crit := stats.crit_chance if stats else 0.10
@@ -307,18 +321,28 @@ func _get_total_crit() -> float:
 		base_crit += GameManager.equipped_weapon.bonus_crit
 	if GameManager.equipped_accessory:
 		base_crit += GameManager.equipped_accessory.bonus_crit
+	for b in GameManager.active_boons:
+		base_crit += b.add_crit
 	return clampf(base_crit, 0.0, 1.0)
 
 func _get_total_speed() -> float:
 	var base_spd := stats.move_speed if stats else 150.0
 	if GameManager.equipped_accessory:
 		base_spd += GameManager.equipped_accessory.bonus_spd
-	return base_spd
+	var pct := 1.0
+	for b in GameManager.active_boons:
+		pct += b.add_spd_pct
+	return base_spd * pct
 
 func _on_attack_hit_landed(_target: Node2D, final_damage: float, _is_crit: bool) -> void:
-	combo_system.register_hit()
-	if _lifesteal_timer > 0.0:
-		health_component.heal(final_damage * 0.15)
+	var ult_bonus := 0.0
+	var lifesteal_pct := 0.15 if _lifesteal_timer > 0.0 else 0.0
+	for b in GameManager.active_boons:
+		ult_bonus += 8.0 * b.add_ult_charge_mult
+		lifesteal_pct += b.add_lifesteal
+	combo_system.register_hit(ult_bonus)
+	if lifesteal_pct > 0.0:
+		health_component.heal(final_damage * lifesteal_pct)
 
 func _on_died() -> void:
 	set_physics_process(false)

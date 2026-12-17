@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/HUD.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/SafeAreaContainer.gd" id="2_safe"]
 [ext_resource type="PackedScene" path="res://scenes/ui/SettingsMenu.tscn" id="3_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/BoonSelect.tscn" id="4_boon"]
 
 [node name="HUD" type="CanvasLayer"]
 layer = 10
@@ -128,3 +129,5 @@ value = 100.0
 show_percentage = false
 
 [node name="SettingsMenu" parent="." instance=ExtResource("3_settings")]
+
+[node name="BoonSelect" parent="." instance=ExtResource("4_boon")]

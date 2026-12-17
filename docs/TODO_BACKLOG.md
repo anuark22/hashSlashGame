@@ -40,7 +40,7 @@ Milestone-driven checklist tracking everything completed and pending across all 
 
 ## 🛡️ Phase 2: Full Roster & Progression
 - [ ] Implement remaining 5 heroes' unique skills & animations (Seraphina, Thrain, Sylvan, Valeria, Eldrin)
-- [ ] In-run **Relics / Boons** selection system (pick 1 of 3)
+- [x] In-run **Relics / Boons** selection system (pick 1 of 3 Hades-style blessings)
 - [ ] Implement full **Difficulty Tiers** (*Apprentice, Warrior, Veteran, Abyss*)
 - [ ] **Sanctuary Hub** (talk to heroes, read unlocked lore scrolls, permanent upgrades)
 

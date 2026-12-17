@@ -18,6 +18,21 @@ script = ExtResource("1_map")
 color = Color(0.12, 0.12, 0.15, 1)
 polygon = PackedVector2Array(-540, -260, 960, -260, 960, 260, -540, 260)
 
+[node name="StormRain" type="CPUParticles2D" parent="."]
+position = Vector2(200, -180)
+amount = 90
+lifetime = 1.1
+emission_shape = 3
+emission_rect_extents = Vector2(700, 40)
+direction = Vector2(-0.25, 1)
+spread = 5.0
+gravity = Vector2(-40, 420)
+initial_velocity_min = 240.0
+initial_velocity_max = 320.0
+scale_amount_min = 1.5
+scale_amount_max = 2.2
+color = Color(0.65, 0.8, 1, 0.5)
+
 [node name="SecretAlcove" type="Polygon2D" parent="."]
 color = Color(0.19, 0.15, 0.17, 1)
 polygon = PackedVector2Array(240, -170, 330, -170, 330, -90, 240, -90)
