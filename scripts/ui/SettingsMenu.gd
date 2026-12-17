@@ -18,6 +18,7 @@ const MODES := ["auto", "en", "es"]
 
 func _ready() -> void:
 	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	lang_option.item_selected.connect(_on_language_selected)
 	music_slider.value_changed.connect(func(val: float): AudioManager.set_music_volume(val))
 	sfx_slider.value_changed.connect(func(val: float): AudioManager.set_sfx_volume(val))
@@ -30,9 +31,12 @@ func open_menu() -> void:
 	_sync_controls()
 	_refresh_texts("")
 	visible = true
+	if get_tree().current_scene != null and not (get_tree().current_scene is TitleScreen) and not (get_tree().current_scene is HeroSelect):
+		get_tree().paused = true
 
 func close_menu() -> void:
 	visible = false
+	get_tree().paused = false
 
 func _sync_controls() -> void:
 	var idx := MODES.find(LocalizationManager.current_mode)

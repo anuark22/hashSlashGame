@@ -38,6 +38,7 @@ texture = ExtResource("5_tex")
 position = Vector2(6, -12)
 
 [node name="WeaponSprite" type="Sprite2D" parent="VisualRoot/WeaponPivot"]
+visible = false
 position = Vector2(10, -8)
 scale = Vector2(0.9, 0.9)
 texture = ExtResource("6_wpn")

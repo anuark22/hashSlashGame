@@ -26,8 +26,8 @@ color = Color(0.95, 0.2, 0.15, 0.32)
 polygon = PackedVector2Array(-68, 0, -48, -48, 0, -68, 48, -48, 68, 0, 48, 48, 0, 68, -48, 48)
 
 [node name="Polygon2D" type="Sprite2D" parent="."]
-position = Vector2(0, -16)
-scale = Vector2(1.25, 1.25)
+position = Vector2(0, -24)
+scale = Vector2(0.72, 0.72)
 texture = ExtResource("5_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

@@ -78,17 +78,16 @@ func _physics_process(delta: float) -> void:
 
 func _update_sprite_animation(delta: float) -> void:
 	_anim_timer += delta
+	body_poly.rotation = 0.0
 	if _attack_timer > 0.0:
-		body_poly.rotation = 0.14
-		body_poly.scale = Vector2(0.60, 0.52)
+		body_poly.position = Vector2(4.0, -14.0)
+		body_poly.scale = Vector2(0.58, 0.54)
 	elif velocity.length() > 10.0:
-		body_poly.rotation = sin(_anim_timer * 18.0) * 0.10
-		body_poly.position.y = -14.0 - absf(sin(_anim_timer * 18.0)) * 3.0
+		body_poly.position = Vector2(0.0, -14.0 - absf(sin(_anim_timer * 14.0)) * 2.5)
 		body_poly.scale = Vector2(0.56, 0.56)
 	else:
-		body_poly.rotation = 0.0
-		body_poly.position.y = -14.0
-		body_poly.scale = Vector2(0.56, 0.56 + sin(_anim_timer * 3.5) * 0.025)
+		body_poly.position = Vector2(0.0, -14.0)
+		body_poly.scale = Vector2(0.56, 0.56 + sin(_anim_timer * 3.0) * 0.015)
 
 func _update_timers(delta: float) -> void:
 	if _combo_reset_timer > 0.0:

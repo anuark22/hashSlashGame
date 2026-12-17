@@ -86,8 +86,10 @@ corner_radius_bottom_left = 1
 
 [resource]
 default_font = ExtResource("1_font")
-default_font_size = 11
-Button/colors/font_color = Color(0.95, 0.9, 0.8, 1)
+default_font_size = 13
+Button/colors/font_color = Color(0.96, 0.92, 0.82, 1)
+Button/colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
+Button/constants/outline_size = 2
 Button/colors/font_hover_color = Color(1, 0.96, 0.84, 1)
 Button/colors/font_pressed_color = Color(1, 0.86, 0.52, 1)
 Button/colors/font_disabled_color = Color(0.52, 0.48, 0.42, 0.7)
@@ -95,7 +97,9 @@ Button/styles/normal = SubResource("StyleBoxTexture_btn_normal")
 Button/styles/hover = SubResource("StyleBoxTexture_btn_hover")
 Button/styles/pressed = SubResource("StyleBoxTexture_btn_pressed")
 Button/styles/disabled = SubResource("StyleBoxTexture_btn_disabled")
-Label/colors/font_color = Color(0.95, 0.9, 0.8, 1)
+Label/colors/font_color = Color(0.96, 0.92, 0.82, 1)
+Label/colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
+Label/constants/outline_size = 2
 Label/colors/font_shadow_color = Color(0, 0, 0, 0.85)
 Label/constants/shadow_offset_x = 1
 Label/constants/shadow_offset_y = 1
