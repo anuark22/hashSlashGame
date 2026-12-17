@@ -8,7 +8,7 @@ signal boss_defeated()
 
 const MINION_SCENE := preload("res://scenes/enemies/BaseEnemy.tscn")
 
-@export var pulse_cooldown: float = 3.5
+@export var pulse_cooldown: float = 3.5a
 @export var pulse_radius: float = 82.0
 
 @onready var pulse_ring: Polygon2D = $PulseRing
@@ -22,7 +22,6 @@ func _ready() -> void:
 	base_damage = 20.0
 	base_speed = 48.0
 	soul_reward = 160
-	is_boss_enemy = true
 	super._ready()
 	pulse_ring.visible = false
 	sprite_poly.color = Color(0.45, 0.25, 0.78)

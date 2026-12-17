@@ -2,9 +2,11 @@ class_name BaseHero
 extends CharacterBody2D
 
 ## Base 2.5D Hack & Slash hero controller with simulated Z-axis jumping,
-## 3-hit combo, Skill 1, Dash (i-frames), and Combo-charged Ultimate.
+## dash afterimages, and hero-specific 4-ability kits + Combo-charged Ultimate.
 
 signal skill_cooldown_updated(skill_name: String, remaining: float, total: float)
+
+const PROJECTILE_SCENE := preload("res://scenes/combat/Projectile.tscn")
 
 @export var stats: HeroStats
 @export var jump_force: float = 220.0
@@ -12,7 +14,7 @@ signal skill_cooldown_updated(skill_name: String, remaining: float, total: float
 @export var dash_speed: float = 360.0
 @export var dash_duration: float = 0.18
 @export var dash_cooldown: float = 0.85
-@export var skill_1_cooldown: float = 4.0
+@export var skill_1_cooldown: float = 3.5
 
 @onready var visual_root: Node2D = $VisualRoot
 @onready var body_poly: Polygon2D = $VisualRoot/BodyPlaceholder
@@ -34,6 +36,8 @@ var _dash_timer: float = 0.0
 var _dash_cd_timer: float = 0.0
 var _skill_1_cd_timer: float = 0.0
 var _ultimate_buff_timer: float = 0.0
+var _lifesteal_timer: float = 0.0
+var _afterimage_timer: float = 0.0
 
 func _ready() -> void:
 	if stats == null and GameManager.selected_hero != null:
@@ -72,6 +76,10 @@ func _update_timers(delta: float) -> void:
 
 	if _dash_timer > 0.0:
 		_dash_timer -= delta
+		_afterimage_timer -= delta
+		if _afterimage_timer <= 0.0:
+			_spawn_afterimage()
+			_afterimage_timer = 0.05
 		if _dash_timer <= 0.0:
 			health_component.is_invulnerable = false
 
@@ -85,6 +93,9 @@ func _update_timers(delta: float) -> void:
 
 	if _ultimate_buff_timer > 0.0:
 		_ultimate_buff_timer -= delta
+
+	if _lifesteal_timer > 0.0:
+		_lifesteal_timer -= delta
 
 func _handle_jump_z(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and z_height <= 0.0:
@@ -133,28 +144,137 @@ func _handle_actions() -> void:
 	elif Input.is_action_just_pressed("ultimate") and combo_system.is_ultimate_ready():
 		_perform_ultimate()
 
+func _hero_id() -> String:
+	return stats.hero_id if stats else "kaelen"
+
 func _perform_dash() -> void:
 	_dash_timer = dash_duration
 	_dash_cd_timer = dash_cooldown
+	_afterimage_timer = 0.0
 	health_component.is_invulnerable = true
 	AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.10, -2.0)
+
+	if _hero_id() == "sylvan":
+		_spawn_projectile(facing_dir * -1.0 if false else facing_dir, _get_total_attack() * 0.7, Color(0.4, 0.95, 0.45), 310.0, 0)
 
 func _perform_basic_attack() -> void:
 	_combo_step = (_combo_step % 3) + 1
 	_combo_reset_timer = 0.75
 	_attack_timer = 0.16
 
+	var hid := _hero_id()
 	var base_atk := _get_total_attack()
 	var buff_mult := 1.35 if _ultimate_buff_timer > 0.0 else 1.0
 	var combo_mult := 1.0 + (_combo_step - 1) * 0.20
-	attack_hitbox.damage = base_atk * combo_mult * buff_mult
+	var final_atk := base_atk * combo_mult * buff_mult
+
+	AudioManager.play_sfx_path("res://assets/audio/sfx/sword_slash.ogg", 0.12, -1.0)
+
+	# Ranged basic attackers: Seraphina & Sylvan
+	if hid == "seraphina":
+		_spawn_projectile(facing_dir, final_atk, Color(0.25, 0.85, 1.0), 250.0, 0)
+		return
+	elif hid == "sylvan":
+		var pierce := 2 if _combo_step == 3 else 0
+		_spawn_projectile(facing_dir, final_atk, Color(0.45, 0.95, 0.45), 320.0, pierce)
+		return
+
+	# Melee heroes + Ultimate projectile waves for Kaelen/Thrain
+	attack_hitbox.damage = final_atk
 	attack_hitbox.crit_chance = _get_total_crit()
 	attack_hitbox.is_heavy_attack = (_combo_step == 3)
-
 	slash_arc.color = Color(1.0, 0.55, 0.2, 0.9) if _ultimate_buff_timer > 0.0 else Color(1.0, 1.0, 1.0, 0.85)
 	slash_arc.visible = true
 	attack_shape.disabled = false
-	AudioManager.play_sfx_path("res://assets/audio/sfx/sword_slash.ogg", 0.12, -1.0)
+
+	if _ultimate_buff_timer > 0.0 and (hid == "kaelen" or hid == "thrain"):
+		_spawn_projectile(facing_dir, final_atk * 0.65, Color(1.0, 0.5, 0.15), 240.0, 1)
+
+func _perform_skill_1() -> void:
+	_skill_1_cd_timer = skill_1_cooldown
+	_attack_timer = 0.22
+	var hid := _hero_id()
+	var base_atk := _get_total_attack()
+	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.0)
+
+	match hid:
+		"lyra":
+			# 5-dagger fan
+			for angle_deg in [-24.0, -12.0, 0.0, 12.0, 24.0]:
+				_spawn_projectile(facing_dir.rotated(deg_to_rad(angle_deg)), base_atk * 0.75, Color(0.75, 0.45, 1.0), 300.0, 0)
+		"seraphina":
+			# 8-way Frost Nova
+			for i in range(8):
+				_spawn_projectile(Vector2.RIGHT.rotated(i * TAU / 8.0), base_atk * 1.1, Color(0.35, 0.9, 1.0), 210.0, 1)
+		"sylvan":
+			# Piercing root volley
+			_spawn_projectile(facing_dir, base_atk * 1.6, Color(0.25, 0.85, 0.35), 290.0, 4)
+		"thrain":
+			# Stone Skin heal + heavy slam
+			health_component.heal(health_component.max_hp * 0.20)
+			_trigger_melee_burst(base_atk * 1.8, Color(0.95, 0.65, 0.2, 0.95))
+		"valeria":
+			# Blood Pact: spend 10% HP for 4s lifesteal
+			health_component.current_hp = maxf(1.0, health_component.current_hp * 0.90)
+			health_component.health_changed.emit(health_component.current_hp, health_component.max_hp)
+			_lifesteal_timer = 4.0
+			_trigger_melee_burst(base_atk * 1.75, Color(0.9, 0.15, 0.25, 0.95))
+		_:
+			# Kaelen / Eldrin heavy slam
+			_trigger_melee_burst(base_atk * 1.85, Color(0.95, 0.25, 0.25, 0.95))
+
+func _perform_ultimate() -> void:
+	if not combo_system.consume_ultimate():
+		return
+	var hid := _hero_id()
+	var base_atk := _get_total_attack()
+	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.05, 1.5)
+
+	match hid:
+		"lyra":
+			for i in range(12):
+				_spawn_projectile(Vector2.RIGHT.rotated(i * TAU / 12.0), base_atk * 1.5, Color(0.8, 0.4, 1.0), 340.0, 1)
+		"seraphina":
+			for i in range(14):
+				_spawn_projectile(Vector2.RIGHT.rotated(i * TAU / 14.0), base_atk * 1.6, Color(0.3, 0.95, 1.0), 230.0, 2)
+		"sylvan":
+			_spawn_projectile(facing_dir, base_atk * 3.5, Color(1.0, 0.95, 0.35), 380.0, 8)
+			health_component.heal(health_component.max_hp * 0.25)
+		"valeria":
+			_lifesteal_timer = 5.0
+			_trigger_melee_burst(base_atk * 3.0, Color(0.95, 0.15, 0.3, 1.0))
+			health_component.heal(health_component.max_hp * 0.20)
+		_:
+			_ultimate_buff_timer = 6.0
+			_trigger_melee_burst(base_atk * 3.0, Color(1.0, 0.85, 0.15, 1.0))
+
+func _trigger_melee_burst(dmg: float, arc_color: Color) -> void:
+	_attack_timer = 0.25
+	attack_hitbox.damage = dmg
+	attack_hitbox.crit_chance = _get_total_crit()
+	attack_hitbox.is_heavy_attack = true
+	slash_arc.color = arc_color
+	slash_arc.visible = true
+	attack_shape.disabled = false
+
+func _spawn_projectile(dir: Vector2, dmg: float, color: Color, spd: float, pierce: int) -> void:
+	var proj := PROJECTILE_SCENE.instantiate() as Projectile
+	proj.is_player_projectile = true
+	proj.global_position = global_position + Vector2(0, -8)
+	proj.hit_target.connect(func(_t): combo_system.register_hit())
+	get_parent().add_child(proj)
+	proj.setup(dir, dmg, _get_total_crit(), color, spd, pierce)
+
+func _spawn_afterimage() -> void:
+	var ghost := Polygon2D.new()
+	ghost.polygon = body_poly.polygon
+	ghost.color = Color(body_poly.color.r, body_poly.color.g, body_poly.color.b, 0.45)
+	ghost.global_position = visual_root.global_position
+	ghost.scale = visual_root.scale
+	get_parent().add_child(ghost)
+	var tw := ghost.create_tween()
+	tw.tween_property(ghost, "modulate:a", 0.0, 0.22)
+	tw.finished.connect(ghost.queue_free)
 
 func _apply_equipment_stats() -> void:
 	if stats == null:
@@ -195,34 +315,10 @@ func _get_total_speed() -> float:
 		base_spd += GameManager.equipped_accessory.bonus_spd
 	return base_spd
 
-func _perform_skill_1() -> void:
-	_skill_1_cd_timer = skill_1_cooldown
-	_attack_timer = 0.22
-	var base_atk := _get_total_attack()
-	attack_hitbox.damage = base_atk * 1.85
-	attack_hitbox.crit_chance = _get_total_crit()
-	attack_hitbox.is_heavy_attack = true
-	slash_arc.color = Color(0.95, 0.25, 0.25, 0.95)
-	slash_arc.visible = true
-	attack_shape.disabled = false
-	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.0)
-
-func _perform_ultimate() -> void:
-	if not combo_system.consume_ultimate():
-		return
-	_ultimate_buff_timer = 6.0
-	_attack_timer = 0.28
-	var base_atk := _get_total_attack()
-	attack_hitbox.damage = base_atk * 3.0
-	attack_hitbox.crit_chance = _get_total_crit()
-	attack_hitbox.is_heavy_attack = true
-	slash_arc.color = Color(1.0, 0.85, 0.15, 1.0)
-	slash_arc.visible = true
-	attack_shape.disabled = false
-	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.05, 1.5)
-
-func _on_attack_hit_landed(_target: Node2D, _final_damage: float, _is_crit: bool) -> void:
+func _on_attack_hit_landed(_target: Node2D, final_damage: float, _is_crit: bool) -> void:
 	combo_system.register_hit()
+	if _lifesteal_timer > 0.0:
+		health_component.heal(final_damage * 0.15)
 
 func _on_died() -> void:
 	set_physics_process(false)
