@@ -3,17 +3,17 @@ extends CanvasLayer
 
 ## Responsive HUD displaying Hero HP, Ultimate/Fury, Combo, Souls, Boss HP, and Banners.
 
-@onready var hero_label: Label = $SafeArea/TopBar/LeftStats/HeroName
-@onready var hp_bar: ProgressBar = $SafeArea/TopBar/LeftStats/HPBar
-@onready var ult_bar: ProgressBar = $SafeArea/TopBar/LeftStats/UltBar
-@onready var boss_box: VBoxContainer = $SafeArea/TopBar/BossBox
-@onready var boss_label: Label = $SafeArea/TopBar/BossBox/BossName
-@onready var boss_hp_bar: ProgressBar = $SafeArea/TopBar/BossBox/BossHPBar
-@onready var combo_label: Label = $SafeArea/TopBar/RightStats/ComboLabel
-@onready var souls_label: Label = $SafeArea/TopBar/RightStats/SoulsLabel
-@onready var settings_btn: Button = $SafeArea/TopBar/RightStats/BtnRow/SettingsBtn
-@onready var menu_btn: Button = $SafeArea/TopBar/RightStats/BtnRow/MenuBtn
-@onready var banner_label: Label = $SafeArea/BannerLabel
+@onready var hero_label: Label = $SafeArea/RootVBox/TopBar/LeftStats/HeroName
+@onready var hp_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/HPBar
+@onready var ult_bar: ProgressBar = $SafeArea/RootVBox/TopBar/LeftStats/UltBar
+@onready var boss_box: VBoxContainer = $SafeArea/RootVBox/BossBox
+@onready var boss_label: Label = $SafeArea/RootVBox/BossBox/BossName
+@onready var boss_hp_bar: ProgressBar = $SafeArea/RootVBox/BossBox/BossHPBar
+@onready var combo_label: Label = $SafeArea/RootVBox/TopBar/RightStats/ComboLabel
+@onready var souls_label: Label = $SafeArea/RootVBox/TopBar/RightStats/SoulsLabel
+@onready var settings_btn: Button = $SafeArea/RootVBox/TopBar/RightStats/BtnRow/SettingsBtn
+@onready var menu_btn: Button = $SafeArea/RootVBox/TopBar/RightStats/BtnRow/MenuBtn
+@onready var banner_label: Label = $SafeArea/RootVBox/BannerLabel
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 
 var _bound_hero: BaseHero = null

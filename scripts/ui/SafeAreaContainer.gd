@@ -2,15 +2,20 @@ class_name SafeAreaContainer
 extends MarginContainer
 
 ## Automatically applies safe-area margins for punch-hole cameras,
-## notches, and rounded corners (e.g., Poco X6 Pro 20:9, iPhone).
+## notches, and rounded corners on mobile (Android/iOS, e.g. Poco X6 Pro 20:9),
+## while keeping clean base padding on Desktop windows.
 
-@export var base_padding: int = 8
+@export var base_padding: int = 10
 
 func _ready() -> void:
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 
 func _apply_safe_area() -> void:
+	if not OS.has_feature("mobile"):
+		_set_margins(base_padding, base_padding, base_padding, base_padding)
+		return
+
 	var screen_size := DisplayServer.screen_get_size()
 	var safe_rect := DisplayServer.get_display_safe_area()
 	var win_size := get_viewport_rect().size

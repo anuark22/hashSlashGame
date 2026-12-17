@@ -14,7 +14,7 @@ script = ExtResource("1_map")
 
 [node name="Ground" type="Polygon2D" parent="."]
 color = Color(0.11, 0.14, 0.12, 1)
-polygon = PackedVector2Array(-260, -170, 760, -170, 760, 170, -260, 170)
+polygon = PackedVector2Array(-540, -260, 960, -260, 960, 260, -540, 260)
 
 [node name="SecretAlcove" type="Polygon2D" parent="."]
 color = Color(0.17, 0.14, 0.2, 1)
