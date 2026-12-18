@@ -17,6 +17,11 @@ extends Node2D
 @export var ambience_path: String = "res://assets/audio/ambience/forest_oakhaven.mp3"
 @export var music_path: String = "res://assets/audio/music/forest_flute.ogg"
 
+const ENEMY_MELEE_SCENE := preload("res://scenes/enemies/BaseEnemy.tscn")
+const ENEMY_RANGED_SCENE := preload("res://scenes/enemies/RangedEnemy.tscn")
+const PATH_TEX := preload("res://assets/sprites/tilesets/path_cobble.png")
+const LIGHT_TEX := preload("res://assets/sprites/vfx/light_radial.png")
+
 @onready var hero: BaseHero = $BaseHero
 @onready var hud: HUD = $HUD
 @onready var boss: Node2D = $Boss
@@ -26,6 +31,7 @@ extends Node2D
 var _boss_triggered: bool = false
 
 func _ready() -> void:
+	_populate_world_richly()
 	hud.bind_hero(hero)
 	hud.set_quest(quest_key)
 	hud.show_banner(intro_key, 3.8)
@@ -58,3 +64,227 @@ func _on_boss_defeated() -> void:
 		hud.show_banner("UI_PORTAL_OPEN", 4.0)
 		hud.show_boon_choices()
 	portal.activate()
+
+func _populate_world_richly() -> void:
+	var props_root := get_node_or_null("Props") as Node2D
+	if props_root == null:
+		props_root = Node2D.new()
+		props_root.name = "Props"
+		props_root.y_sort_enabled = true
+		add_child(props_root)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(name)
+
+	var map_idx := _parse_map_index()
+	var is_outdoor_forest := map_idx in [1, 2, 5, 8]
+	var max_x := maxf(1800.0, boss_trigger_x - 160.0)
+
+	# 1. Branched side paths & enemy clearings so traversal is never a straight line
+	var detours: Array[Vector2] = [
+		Vector2(420.0, -210.0),
+		Vector2(980.0, 215.0),
+		Vector2(1560.0, -215.0),
+		Vector2(2180.0, 210.0),
+		Vector2(2760.0, -205.0)
+	]
+	for dpos in detours:
+		if dpos.x >= max_x - 180.0:
+			continue
+		_spawn_side_path(dpos)
+		_spawn_detour_pack(dpos, map_idx, rng)
+
+	# 2. Ruined & burning structures WITH collision along the route
+	var ruin_paths: Array[String] = [
+		"res://assets/sprites/props/ruin_house_1.png",
+		"res://assets/sprites/props/ruin_house_2.png",
+		"res://assets/sprites/props/ruin_lodge.png",
+		"res://assets/sprites/props/ruin_shack.png",
+		"res://assets/sprites/props/ruin_tower.png",
+		"res://assets/sprites/props/ruin_wall.png"
+	]
+	if not is_outdoor_forest:
+		ruin_paths = [
+			"res://assets/sprites/props/ruin_tower.png",
+			"res://assets/sprites/props/ruin_wall.png",
+			"res://assets/sprites/props/statue_moss.png",
+			"res://assets/sprites/props/pillar_stone.png",
+			"res://assets/sprites/props/obsidian_obelisk.png"
+		]
+
+	var ruin_spots: Array[Vector2] = [
+		Vector2(290.0, -110.0),
+		Vector2(620.0, 125.0),
+		Vector2(880.0, -125.0),
+		Vector2(1240.0, 95.0),
+		Vector2(1480.0, -110.0),
+		Vector2(1820.0, 120.0),
+		Vector2(2080.0, -120.0),
+		Vector2(2440.0, 110.0),
+		Vector2(2920.0, -115.0),
+		Vector2(3180.0, 125.0)
+	]
+	for i in range(ruin_spots.size()):
+		var pos := ruin_spots[i]
+		if pos.x >= max_x - 100.0:
+			continue
+		var tex_path: String = ruin_paths[i % ruin_paths.size()]
+		var burning := (i % 2 == 0)
+		_spawn_obstacle_prop(props_root, tex_path, pos, Vector2(1.45, 1.45), Vector2(44.0, 20.0), burning)
+		_spawn_prop_sprite(props_root, "res://assets/sprites/props/crate_wood.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 1.4)
+
+	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
+	var tree_lg := "res://assets/sprites/props/tree_oak_lg.png"
+	var tree_md := "res://assets/sprites/props/tree_oak_md.png"
+	var bush := "res://assets/sprites/props/bush_dark.png"
+	var stump := "res://assets/sprites/props/tree_stump.png"
+	var log_prop := "res://assets/sprites/props/fallen_log.png"
+	var rock := "res://assets/sprites/props/rock_moss.png"
+
+	if is_outdoor_forest:
+		# Dense top & bottom forest walls
+		for x_step in range(-400, int(max_x) + 450, 82):
+			for y_band in [-360.0, -290.0, 290.0, 365.0]:
+				var jx: float = float(x_step) + rng.randf_range(-28.0, 28.0)
+				var jy: float = float(y_band) + rng.randf_range(-24.0, 24.0)
+				var tpath := tree_lg if rng.randf() < 0.6 else tree_md
+				var sc := rng.randf_range(1.45, 1.85)
+				_spawn_obstacle_prop(props_root, tpath, Vector2(jx, jy), Vector2(sc, sc), Vector2(22.0, 14.0), false)
+				if rng.randf() < 0.55:
+					_spawn_prop_sprite(props_root, bush, Vector2(jx + rng.randf_range(-34, 34), jy + 18.0), 1.5)
+
+		# Playable-zone tree clusters & fallen logs that create winding lanes
+		for k in range(34):
+			var px := rng.randf_range(160.0, max_x - 120.0)
+			var side := -1.0 if (k % 2 == 0) else 1.0
+			var py := side * rng.randf_range(85.0, 250.0)
+			if Vector2(px, py).distance_to(Vector2.ZERO) < 150.0:
+				continue
+			var roll := rng.randf()
+			if roll < 0.52:
+				_spawn_obstacle_prop(props_root, tree_lg if rng.randf() < 0.5 else tree_md, Vector2(px, py), Vector2(1.55, 1.55), Vector2(20.0, 12.0), false)
+			elif roll < 0.72:
+				_spawn_obstacle_prop(props_root, log_prop, Vector2(px, py), Vector2(1.5, 1.5), Vector2(16.0, 26.0), false)
+			elif roll < 0.88:
+				_spawn_prop_sprite(props_root, stump, Vector2(px, py), 1.5)
+			else:
+				_spawn_prop_sprite(props_root, rock, Vector2(px, py), 1.35)
+	else:
+		# Dense dungeon/fortress pillars, rubble, pots & braziers
+		for x_step in range(-200, int(max_x) + 300, 140):
+			for y_band in [-250.0, 250.0]:
+				var px := float(x_step) + rng.randf_range(-20.0, 20.0)
+				_spawn_obstacle_prop(props_root, "res://assets/sprites/props/pillar_stone.png", Vector2(px, y_band), Vector2(1.4, 1.4), Vector2(22.0, 14.0), rng.randf() < 0.3)
+				_spawn_prop_sprite(props_root, "res://assets/sprites/props/pot_clay.png", Vector2(px + 26.0, y_band + 14.0), 1.5)
+
+func _parse_map_index() -> int:
+	var digits := ""
+	for ch in String(name):
+		if ch >= "0" and ch <= "9":
+			digits += ch
+		elif not digits.is_empty():
+			break
+	return maxi(1, int(digits)) if not digits.is_empty() else 1
+
+func _spawn_side_path(center: Vector2) -> void:
+	var poly := Polygon2D.new()
+	poly.z_index = -9
+	poly.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	poly.texture = PATH_TEX
+	poly.color = Color(0.85, 0.82, 0.78, 0.92)
+	poly.polygon = PackedVector2Array([
+		Vector2(center.x - 140.0, 0.0),
+		Vector2(center.x - 80.0, center.y),
+		Vector2(center.x + 80.0, center.y),
+		Vector2(center.x + 140.0, 0.0),
+		Vector2(center.x + 85.0, 0.0),
+		Vector2(center.x + 50.0, center.y * 0.68),
+		Vector2(center.x - 50.0, center.y * 0.68),
+		Vector2(center.x - 85.0, 0.0)
+	])
+	add_child(poly)
+
+func _spawn_detour_pack(center: Vector2, map_idx: int, rng: RandomNumberGenerator) -> void:
+	var count := 2 + mini(2, map_idx / 3)
+	for i in range(count):
+		var scene := ENEMY_RANGED_SCENE if (i == count - 1 and map_idx >= 2) else ENEMY_MELEE_SCENE
+		var enemy := scene.instantiate() as BaseEnemy
+		enemy.global_position = center + Vector2(rng.randf_range(-55.0, 55.0), rng.randf_range(-32.0, 32.0))
+		enemy.base_max_hp *= (1.0 + float(map_idx - 1) * 0.18)
+		enemy.base_damage *= (1.0 + float(map_idx - 1) * 0.12)
+		add_child(enemy)
+
+func _spawn_obstacle_prop(parent: Node2D, tex_path: String, pos: Vector2, sc: Vector2, col_size: Vector2, burning: bool) -> void:
+	if not ResourceLoader.exists(tex_path):
+		return
+	var body := StaticBody2D.new()
+	body.position = pos
+	body.collision_layer = 1
+	body.collision_mask = 0
+
+	var tex := load(tex_path) as Texture2D
+	var spr := Sprite2D.new()
+	spr.texture = tex
+	spr.scale = sc
+	if tex != null:
+		spr.offset = Vector2(0.0, -tex.get_height() * 0.35)
+	body.add_child(spr)
+
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = col_size
+	shape.shape = rect
+	body.add_child(shape)
+
+	if burning:
+		_attach_fire_vfx(body, Vector2(0.0, -18.0))
+	parent.add_child(body)
+
+func _spawn_prop_sprite(parent: Node2D, tex_path: String, pos: Vector2, sc: float) -> void:
+	if not ResourceLoader.exists(tex_path):
+		return
+	var spr := Sprite2D.new()
+	spr.texture = load(tex_path) as Texture2D
+	spr.position = pos
+	spr.scale = Vector2(sc, sc)
+	parent.add_child(spr)
+
+func _attach_fire_vfx(target: Node2D, offset_pos: Vector2) -> void:
+	var glow := Sprite2D.new()
+	glow.texture = LIGHT_TEX
+	glow.position = offset_pos
+	glow.scale = Vector2(0.65, 0.55)
+	glow.modulate = Color(1.0, 0.45, 0.12, 0.45)
+	target.add_child(glow)
+
+	var flames := CPUParticles2D.new()
+	flames.position = offset_pos
+	flames.amount = 14
+	flames.lifetime = 0.75
+	flames.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	flames.emission_rect_extents = Vector2(18.0, 6.0)
+	flames.direction = Vector2(0.0, -1.0)
+	flames.spread = 22.0
+	flames.gravity = Vector2(0.0, -35.0)
+	flames.initial_velocity_min = 18.0
+	flames.initial_velocity_max = 38.0
+	flames.scale_amount_min = 3.0
+	flames.scale_amount_max = 6.0
+	flames.color = Color(1.0, 0.52, 0.12, 0.92)
+	target.add_child(flames)
+
+	var smoke := CPUParticles2D.new()
+	smoke.position = offset_pos + Vector2(0.0, -12.0)
+	smoke.amount = 8
+	smoke.lifetime = 1.4
+	smoke.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	smoke.emission_rect_extents = Vector2(14.0, 4.0)
+	smoke.direction = Vector2(0.15, -1.0)
+	smoke.spread = 18.0
+	smoke.gravity = Vector2(0.0, -18.0)
+	smoke.initial_velocity_min = 12.0
+	smoke.initial_velocity_max = 22.0
+	smoke.scale_amount_min = 5.0
+	smoke.scale_amount_max = 9.0
+	smoke.color = Color(0.18, 0.16, 0.16, 0.55)
+	target.add_child(smoke)
