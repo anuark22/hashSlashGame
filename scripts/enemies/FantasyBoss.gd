@@ -36,6 +36,7 @@ func awaken() -> void:
 	if is_awakened:
 		return
 	is_awakened = true
+	AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.05, 2.0)
 	boss_awakened.emit()
 
 func _physics_process(delta: float) -> void:
@@ -66,7 +67,7 @@ func _physics_process(delta: float) -> void:
 		_action_timer = action_cooldown * (0.65 if extra else (0.78 if _phase_2 else 1.0))
 
 func _fire_radial(count: int) -> void:
-	AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.08, 0.0)
+	AudioManager.play_sfx_path("res://assets/audio/sfx/boss_attack.wav", 0.08, 0.5)
 	var dmg := base_damage * 0.75 * (GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0)
 	for i in range(count):
 		var proj := PROJECTILE_SCENE.instantiate() as Projectile
@@ -83,6 +84,7 @@ func _summon_minion() -> void:
 func _start_telegraph() -> void:
 	_telegraph_timer = 0.65
 	telegraph_ring.visible = true
+	AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.12, -2.0)
 
 func _detonate_shockwave() -> void:
 	telegraph_ring.visible = false

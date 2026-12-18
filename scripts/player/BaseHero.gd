@@ -259,7 +259,16 @@ func _perform_basic_attack() -> void:
 	var combo_mult := 1.0 + (_combo_step - 1) * 0.20
 	var final_atk := base_atk * combo_mult * buff_mult
 
-	AudioManager.play_sfx_path("res://assets/audio/sfx/sword_slash.ogg", 0.12, -1.0)
+	var atk_sfx := {
+		"kaelen": "res://assets/audio/sfx/sword_slash.ogg",
+		"lyra": "res://assets/audio/sfx/dagger_swing.wav",
+		"seraphina": "res://assets/audio/sfx/fire_cast.ogg",
+		"thrain": "res://assets/audio/sfx/hammer_swing.wav",
+		"sylvan": "res://assets/audio/sfx/bow_shot.ogg",
+		"valeria": "res://assets/audio/sfx/whip_slash.wav",
+		"eldrin": "res://assets/audio/sfx/arcane_zap.ogg"
+	}
+	AudioManager.play_sfx_path(String(atk_sfx.get(hid, "res://assets/audio/sfx/sword_slash.ogg")), 0.12, -1.0)
 	_swing_weapon()
 
 	# Ranged basic attackers: Seraphina & Sylvan
@@ -288,7 +297,8 @@ func _perform_skill_1() -> void:
 	_attack_timer = _attack_duration
 	var hid := _hero_id()
 	var base_atk := _get_total_attack()
-	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.0)
+	var sk_sfx := "res://assets/audio/sfx/skill_%s.ogg" % hid
+	AudioManager.play_sfx_path(sk_sfx if ResourceLoader.exists(sk_sfx) else "res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.0)
 
 	match hid:
 		"lyra":
@@ -321,7 +331,8 @@ func _perform_ultimate() -> void:
 		return
 	var hid := _hero_id()
 	var base_atk := _get_total_attack()
-	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.05, 1.5)
+	var ult_sfx := "res://assets/audio/sfx/ult_%s.ogg" % hid
+	AudioManager.play_sfx_path(ult_sfx if ResourceLoader.exists(ult_sfx) else "res://assets/audio/sfx/explosion_blast.ogg", 0.05, 1.5)
 	_shake_strength = 6.5
 
 	match hid:
@@ -448,4 +459,6 @@ func _on_attack_hit_landed(_target: Node2D, final_damage: float, _is_crit: bool)
 
 func _on_died() -> void:
 	set_physics_process(false)
+	var is_female := _hero_id() in ["lyra", "seraphina", "valeria"]
+	AudioManager.play_sfx_path("res://assets/audio/sfx/death_female.ogg" if is_female else "res://assets/audio/sfx/death_male.mp3", 0.04, 1.0)
 	visual_root.modulate = Color(0.4, 0.4, 0.4, 0.6)

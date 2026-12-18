@@ -20,6 +20,7 @@ var _target: Node2D = null
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _flash_timer: float = 0.0
 var _anim_timer: float = 0.0
+var _attack_sfx_cd: float = 0.0
 var _base_sprite_pos: Vector2 = Vector2.ZERO
 var _base_sprite_scale: Vector2 = Vector2.ONE
 
@@ -45,9 +46,15 @@ func _physics_process(delta: float) -> void:
 		velocity = _knockback_velocity
 		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, 500.0 * delta)
 	elif _target != null:
+		var dist := global_position.distance_to(_target.global_position)
 		var dir := (_target.global_position - global_position).normalized()
 		var spd := base_speed * (GameManager.difficulty.enemy_speed_mult if GameManager.difficulty else 1.0)
-		velocity = dir * spd if global_position.distance_to(_target.global_position) > 22.0 else Vector2.ZERO
+		velocity = dir * spd if dist > 22.0 else Vector2.ZERO
+		if _attack_sfx_cd > 0.0:
+			_attack_sfx_cd -= delta
+		elif dist <= 28.0 and not is_boss_enemy:
+			AudioManager.play_sfx_path("res://assets/audio/sfx/enemy_attack.wav", 0.14, -4.0)
+			_attack_sfx_cd = 1.35
 		_animate_enemy(delta, dir.x)
 	else:
 		velocity = Vector2.ZERO
@@ -73,6 +80,7 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	_knockback_velocity = push_dir * float(attack_data.knockback)
 
 func _on_died() -> void:
+	AudioManager.play_sfx_path("res://assets/audio/sfx/death_boss.wav" if is_boss_enemy else "res://assets/audio/sfx/death_enemy.wav", 0.10, 1.5 if is_boss_enemy else -1.5)
 	GameManager.add_souls(soul_reward)
 	_try_spawn_loot()
 	queue_free()

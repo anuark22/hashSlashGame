@@ -43,6 +43,6 @@ func _process(delta: float) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and item_data != null:
-		AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.2, -4.0)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.08, -1.0)
 		GameManager.try_equip_loot(item_data)
 		queue_free()
