@@ -64,7 +64,7 @@ func _ready() -> void:
 		if ResourceLoader.exists(anim_sheet_path):
 			_anim_texture = load(anim_sheet_path) as Texture2D
 			_has_anim_sheet = true
-		if _idle_texture != null:
+		if _idle_texture != null and (stats.hero_id == "kaelen" or stats.hero_id == "lyra"):
 			body_poly.texture = _idle_texture
 			body_poly.hframes = 1
 			body_poly.vframes = 1
@@ -73,6 +73,11 @@ func _ready() -> void:
 			body_poly.texture = _anim_texture
 			body_poly.hframes = 4
 			body_poly.vframes = 2
+			body_poly.frame = 4
+		elif _idle_texture != null:
+			body_poly.texture = _idle_texture
+			body_poly.hframes = 1
+			body_poly.vframes = 1
 			body_poly.frame = 0
 		var wpn_path := "res://assets/sprites/weapons/wpn_%s.png" % stats.hero_id
 		if ResourceLoader.exists(wpn_path):
@@ -116,11 +121,19 @@ func _update_sprite_animation(delta: float) -> void:
 			body_poly.frame = int(_anim_timer * 10.0) % 4
 			body_poly.scale = Vector2(0.56, 0.56)
 		else:
-			if _idle_texture != null and body_poly.texture != _idle_texture:
-				body_poly.texture = _idle_texture
-				body_poly.hframes = 1
-				body_poly.vframes = 1
-			body_poly.frame = 0
+			var use_separate_idle := (_idle_texture != null and (_hero_id() == "kaelen" or _hero_id() == "lyra"))
+			if use_separate_idle:
+				if body_poly.texture != _idle_texture:
+					body_poly.texture = _idle_texture
+					body_poly.hframes = 1
+					body_poly.vframes = 1
+				body_poly.frame = 0
+			else:
+				if body_poly.texture != _anim_texture:
+					body_poly.texture = _anim_texture
+					body_poly.hframes = 4
+					body_poly.vframes = 2
+				body_poly.frame = 4
 			body_poly.scale = Vector2(0.56, 0.56 + sin(_anim_timer * 3.0) * 0.015)
 		return
 	if _attack_timer > 0.0:
