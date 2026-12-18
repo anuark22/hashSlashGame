@@ -1,26 +1,48 @@
 class_name LootDrop
 extends Area2D
 
-## World pickup spawned by defeated enemies/bosses, colored by rarity.
+## World pickup spawned by defeated enemies/bosses, using slot sprites and rarity glow.
+
+const TEX_WEAPON := preload("res://assets/sprites/props/loot_weapon.png")
+const TEX_ARMOR := preload("res://assets/sprites/props/loot_armor.png")
+const TEX_ACCESSORY := preload("res://assets/sprites/props/loot_accessory.png")
 
 @export var item_data: EquipmentData
 
-@onready var orb_poly: Polygon2D = $Polygon2D
+@onready var glow_spr: Sprite2D = $Glow
+@onready var item_spr: Sprite2D = $Sprite2D
+
+var _bob_timer: float = 0.0
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
-	if item_data:
-		orb_poly.color = item_data.get_rarity_color()
+	_apply_visual()
 
 func setup(data: EquipmentData) -> void:
 	item_data = data
-	if orb_poly and item_data:
-		orb_poly.color = item_data.get_rarity_color()
+	if is_node_ready():
+		_apply_visual()
+
+func _apply_visual() -> void:
+	if item_data == null:
+		return
+	var col := item_data.get_rarity_color()
+	glow_spr.modulate = Color(col.r, col.g, col.b, 0.65)
+	match item_data.slot:
+		EquipmentData.Slot.WEAPON:
+			item_spr.texture = TEX_WEAPON
+		EquipmentData.Slot.ARMOR:
+			item_spr.texture = TEX_ARMOR
+		EquipmentData.Slot.ACCESSORY:
+			item_spr.texture = TEX_ACCESSORY
 
 func _process(delta: float) -> void:
-	orb_poly.rotation += 2.2 * delta
+	_bob_timer += delta * 4.0
+	item_spr.position.y = sin(_bob_timer) * 3.0
+	glow_spr.scale = Vector2(0.28 + sin(_bob_timer * 1.3) * 0.03, 0.28 + sin(_bob_timer * 1.3) * 0.03)
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and item_data != null:
+		AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.2, -4.0)
 		GameManager.try_equip_loot(item_data)
 		queue_free()

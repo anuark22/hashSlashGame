@@ -32,6 +32,7 @@ var _boss_triggered: bool = false
 
 func _ready() -> void:
 	_populate_world_richly()
+	_apply_biome_atmosphere()
 	hud.bind_hero(hero)
 	hud.set_quest(quest_key)
 	hud.show_banner(intro_key, 3.8)
@@ -40,9 +41,65 @@ func _ready() -> void:
 
 	if ResourceLoader.exists(ambience_path):
 		AudioManager.play_ambience(load(ambience_path))
-	if ResourceLoader.exists(music_path):
-		AudioManager.play_music(load(music_path))
+	var chosen_music := _select_biome_music()
+	if ResourceLoader.exists(chosen_music):
+		AudioManager.play_music(load(chosen_music))
 	GameManager.save_checkpoint(scene_file_path, hero.global_position)
+
+func _select_biome_music() -> String:
+	var idx := _parse_map_index()
+	if idx == 1:
+		return "res://assets/audio/music/theme_lost_village.ogg"
+	elif idx == 2 or idx == 5:
+		return "res://assets/audio/music/theme_swamp.ogg"
+	elif idx == 6:
+		return "res://assets/audio/music/theme_dream.ogg"
+	elif idx == 9:
+		return "res://assets/audio/music/theme_plain.ogg"
+	return music_path
+
+func _apply_biome_atmosphere() -> void:
+	var idx := _parse_map_index()
+	var mod := CanvasModulate.new()
+	var p_color := Color(1.0, 0.92, 0.45, 0.85)
+	var p_grav := Vector2(0.0, -8.0)
+
+	match idx:
+		1:
+			mod.color = Color(0.92, 0.94, 0.88)
+			p_color = Color(1.0, 0.95, 0.42, 0.90) # fireflies
+		2, 5:
+			mod.color = Color(0.82, 0.94, 0.84)
+			p_color = Color(0.45, 0.95, 0.55, 0.75) # swamp spores
+		3, 4:
+			mod.color = Color(0.80, 0.82, 0.94)
+			p_color = Color(0.55, 0.75, 1.0, 0.65) # crypt dust
+		6, 8:
+			mod.color = Color(0.86, 0.88, 0.95)
+			p_color = Color(0.75, 0.88, 1.0, 0.65) # misty motes
+		7, 9, 10:
+			mod.color = Color(0.96, 0.84, 0.80)
+			p_color = Color(1.0, 0.48, 0.16, 0.85) # rising embers
+			p_grav = Vector2(12.0, -28.0)
+		_:
+			mod.color = Color(0.92, 0.92, 0.92)
+	add_child(mod)
+
+	if hero != null:
+		var amb := CPUParticles2D.new()
+		amb.z_index = 20
+		amb.amount = 28
+		amb.lifetime = 3.2
+		amb.preprocess = 1.5
+		amb.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		amb.emission_rect_extents = Vector2(280.0, 170.0)
+		amb.gravity = p_grav
+		amb.initial_velocity_min = 6.0
+		amb.initial_velocity_max = 18.0
+		amb.scale_amount_min = 1.5
+		amb.scale_amount_max = 3.0
+		amb.color = p_color
+		hero.add_child(amb)
 
 func _process(_delta: float) -> void:
 	if not _boss_triggered and hero != null and boss != null:
