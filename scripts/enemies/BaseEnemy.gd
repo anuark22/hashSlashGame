@@ -19,8 +19,13 @@ const LOOT_SCENE := preload("res://scenes/interactables/LootDrop.tscn")
 var _target: Node2D = null
 var _knockback_velocity: Vector2 = Vector2.ZERO
 var _flash_timer: float = 0.0
+var _anim_timer: float = 0.0
+var _base_sprite_pos: Vector2 = Vector2.ZERO
+var _base_sprite_scale: Vector2 = Vector2.ONE
 
 func _ready() -> void:
+	_base_sprite_pos = sprite_poly.position
+	_base_sprite_scale = sprite_poly.scale
 	var hp_mult := GameManager.difficulty.enemy_hp_mult if GameManager.difficulty else 1.0
 	health_component.setup(base_max_hp * hp_mult, 4.0)
 	hurtbox.hit_received.connect(_on_hit_received)
@@ -43,10 +48,23 @@ func _physics_process(delta: float) -> void:
 		var dir := (_target.global_position - global_position).normalized()
 		var spd := base_speed * (GameManager.difficulty.enemy_speed_mult if GameManager.difficulty else 1.0)
 		velocity = dir * spd if global_position.distance_to(_target.global_position) > 22.0 else Vector2.ZERO
+		_animate_enemy(delta, dir.x)
 	else:
 		velocity = Vector2.ZERO
+		_animate_enemy(delta, 0.0)
 
 	move_and_slide()
+
+func _animate_enemy(delta: float, facing_x: float) -> void:
+	if sprite_poly is Sprite2D and absf(facing_x) > 0.08:
+		(sprite_poly as Sprite2D).flip_h = facing_x < 0.0
+	_anim_timer += delta
+	if velocity.length() > 8.0:
+		sprite_poly.position = _base_sprite_pos + Vector2(0.0, -absf(sin(_anim_timer * 10.0)) * 2.0)
+		sprite_poly.scale = _base_sprite_scale
+	else:
+		sprite_poly.position = _base_sprite_pos
+		sprite_poly.scale = Vector2(_base_sprite_scale.x, _base_sprite_scale.y * (1.0 + sin(_anim_timer * 3.5) * 0.025))
 
 func _on_hit_received(attack_data: Dictionary) -> void:
 	_flash_timer = 0.10

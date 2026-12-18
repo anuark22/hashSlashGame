@@ -41,8 +41,10 @@ func _physics_process(delta: float) -> void:
 			if _fire_timer <= 0.0:
 				_fire_at_target(dir)
 				_fire_timer = fire_cooldown
+		_animate_enemy(delta, dir.x)
 	else:
 		velocity = Vector2.ZERO
+		_animate_enemy(delta, 0.0)
 
 	move_and_slide()
 

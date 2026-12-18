@@ -30,7 +30,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(240, 150)
+custom_minimum_size = Vector2(280, 178)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="CenterContainer/Panel"]
@@ -69,7 +69,7 @@ size_flags_horizontal = 3
 text = "Music"
 
 [node name="MusicSlider" type="HSlider" parent="CenterContainer/Panel/Margin/VBox/MusicRow"]
-custom_minimum_size = Vector2(95, 16)
+custom_minimum_size = Vector2(115, 18)
 layout_mode = 2
 max_value = 1.0
 step = 0.05
@@ -84,7 +84,7 @@ size_flags_horizontal = 3
 text = "SFX & Wind"
 
 [node name="SfxSlider" type="HSlider" parent="CenterContainer/Panel/Margin/VBox/SfxRow"]
-custom_minimum_size = Vector2(95, 16)
+custom_minimum_size = Vector2(115, 18)
 layout_mode = 2
 max_value = 1.0
 step = 0.05
@@ -95,5 +95,6 @@ layout_mode = 2
 text = "Touch Controls"
 
 [node name="CloseBtn" type="Button" parent="CenterContainer/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(140, 26)
 layout_mode = 2
 text = "Close"

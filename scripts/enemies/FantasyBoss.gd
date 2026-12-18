@@ -47,6 +47,8 @@ func _physics_process(delta: float) -> void:
 
 	if _telegraph_timer > 0.0:
 		_telegraph_timer -= delta
+		var pulse := 0.85 + 0.25 * (1.0 - (_telegraph_timer / 0.65))
+		telegraph_ring.scale = Vector2(pulse, pulse)
 		if _telegraph_timer <= 0.0:
 			_detonate_shockwave()
 		return

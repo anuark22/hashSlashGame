@@ -44,6 +44,7 @@ var _afterimage_timer: float = 0.0
 var _shake_strength: float = 0.0
 var _anim_timer: float = 0.0
 var _has_anim_sheet: bool = false
+var _attack_duration: float = 0.18
 
 func _ready() -> void:
 	if GameManager.use_pending_spawn:
@@ -93,7 +94,8 @@ func _update_sprite_animation(delta: float) -> void:
 	if _has_anim_sheet:
 		body_poly.position = Vector2(0.0, -14.0)
 		if _attack_timer > 0.0:
-			var atk_idx: int = clampi(int((1.0 - (_attack_timer / 0.24)) * 4.0), 0, 3)
+			var prog: float = clampf(1.0 - (_attack_timer / maxf(_attack_duration, 0.01)), 0.0, 0.99)
+			var atk_idx: int = clampi(int(prog * 4.0), 0, 3)
 			body_poly.frame = 4 + atk_idx
 			body_poly.scale = Vector2(0.56, 0.56)
 		elif velocity.length() > 10.0:
@@ -217,7 +219,8 @@ func _perform_dash() -> void:
 func _perform_basic_attack() -> void:
 	_combo_step = (_combo_step % 3) + 1
 	_combo_reset_timer = 0.75
-	_attack_timer = 0.16
+	_attack_duration = 0.18
+	_attack_timer = _attack_duration
 
 	var hid := _hero_id()
 	var base_atk := _get_total_attack()
@@ -250,7 +253,8 @@ func _perform_basic_attack() -> void:
 
 func _perform_skill_1() -> void:
 	_skill_1_cd_timer = skill_1_cooldown
-	_attack_timer = 0.22
+	_attack_duration = 0.22
+	_attack_timer = _attack_duration
 	var hid := _hero_id()
 	var base_atk := _get_total_attack()
 	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.0)
@@ -291,12 +295,18 @@ func _perform_ultimate() -> void:
 
 	match hid:
 		"lyra":
+			_attack_duration = 0.24
+			_attack_timer = _attack_duration
 			for i in range(12):
 				_spawn_projectile(Vector2.RIGHT.rotated(i * TAU / 12.0), base_atk * 1.5, Color(0.8, 0.4, 1.0), 340.0, 1)
 		"seraphina":
+			_attack_duration = 0.24
+			_attack_timer = _attack_duration
 			for i in range(14):
 				_spawn_projectile(Vector2.RIGHT.rotated(i * TAU / 14.0), base_atk * 1.6, Color(0.3, 0.95, 1.0), 230.0, 2)
 		"sylvan":
+			_attack_duration = 0.24
+			_attack_timer = _attack_duration
 			_spawn_projectile(facing_dir, base_atk * 3.5, Color(1.0, 0.95, 0.35), 380.0, 8)
 			health_component.heal(health_component.max_hp * 0.25)
 		"valeria":
@@ -308,7 +318,8 @@ func _perform_ultimate() -> void:
 			_trigger_melee_burst(base_atk * 3.0, Color(1.0, 0.85, 0.15, 1.0))
 
 func _trigger_melee_burst(dmg: float, arc_color: Color) -> void:
-	_attack_timer = 0.25
+	_attack_duration = 0.25
+	_attack_timer = _attack_duration
 	_swing_weapon()
 	attack_hitbox.damage = dmg
 	attack_hitbox.crit_chance = _get_total_crit()
@@ -335,6 +346,7 @@ func _spawn_afterimage() -> void:
 	var ghost := Sprite2D.new()
 	ghost.texture = body_poly.texture
 	ghost.hframes = body_poly.hframes
+	ghost.vframes = body_poly.vframes
 	ghost.frame = body_poly.frame
 	ghost.position = visual_root.global_position + body_poly.position
 	ghost.scale = Vector2(visual_root.scale.x * body_poly.scale.x, body_poly.scale.y)
