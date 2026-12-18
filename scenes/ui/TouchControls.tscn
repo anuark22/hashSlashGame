@@ -96,6 +96,7 @@ offset_top = 56.0
 offset_right = 140.0
 offset_bottom = 104.0
 texture_normal = ExtResource("3_atk")
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="BtnSkill1" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
@@ -105,6 +106,7 @@ offset_top = 68.0
 offset_right = 82.0
 offset_bottom = 106.0
 texture_normal = ExtResource("4_sk1")
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="BtnDash" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
@@ -114,6 +116,7 @@ offset_top = 24.0
 offset_right = 86.0
 offset_bottom = 62.0
 texture_normal = ExtResource("5_dsh")
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="BtnJump" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
@@ -123,6 +126,7 @@ offset_top = 10.0
 offset_right = 134.0
 offset_bottom = 48.0
 texture_normal = ExtResource("6_jmp")
+ignore_texture_size = true
 stretch_mode = 5
 
 [node name="BtnUltimate" type="TextureButton" parent="SafeArea/HBox/RightZone/ActionArc"]
@@ -132,4 +136,5 @@ offset_top = 42.0
 offset_right = 42.0
 offset_bottom = 80.0
 texture_normal = ExtResource("7_ult")
+ignore_texture_size = true
 stretch_mode = 5
