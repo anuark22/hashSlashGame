@@ -31,6 +31,13 @@ func _ready() -> void:
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty() and players[0] is BaseHero:
 		var hero := players[0] as BaseHero
+		var hid := hero._hero_id()
+		var sk_path := "res://assets/sprites/ui/icon_skill_%s.png" % hid
+		var ult_path := "res://assets/sprites/ui/icon_ult_%s.png" % hid
+		if ResourceLoader.exists(sk_path):
+			btn_skill1.texture_normal = load(sk_path) as Texture2D
+		if ResourceLoader.exists(ult_path):
+			btn_ultimate.texture_normal = load(ult_path) as Texture2D
 		hero.skill_cooldown_updated.connect(_on_cooldown_updated)
 		hero.combo_system.ultimate_charge_changed.connect(_on_ult_charge_changed)
 		_on_ult_charge_changed(hero.combo_system.ultimate_charge, hero.combo_system.charge_required)

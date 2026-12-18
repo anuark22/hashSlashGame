@@ -1,6 +1,7 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/interactables/SpikeHazard.gd" id="1_spike"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/spike_trap.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_trap"]
 size = Vector2(36, 20)
@@ -10,9 +11,8 @@ collision_layer = 32
 collision_mask = 2
 script = ExtResource("1_spike")
 
-[node name="Polygon2D" type="Polygon2D" parent="."]
-color = Color(0.55, 0.16, 0.18, 0.85)
-polygon = PackedVector2Array(-18, -10, 18, -10, 18, 10, -18, 10)
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("RectangleShape2D_trap")

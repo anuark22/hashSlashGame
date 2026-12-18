@@ -124,9 +124,14 @@ func _populate_world_richly() -> void:
 		Vector2(2920.0, -115.0),
 		Vector2(3180.0, 125.0)
 	]
+	var keep_clear: Array[Vector2] = [Vector2.ZERO]
+	for child in get_children():
+		if child is Node2D and (child.name.begins_with("Secret") or child.name.begins_with("Hidden") or child.name.begins_with("Checkpoint") or child.name.begins_with("Lore") or child.name.begins_with("Portal")):
+			keep_clear.append((child as Node2D).position)
+
 	for i in range(ruin_spots.size()):
 		var pos := ruin_spots[i]
-		if pos.x >= max_x - 100.0:
+		if pos.x >= max_x - 100.0 or _is_near_any(pos, keep_clear, 130.0):
 			continue
 		var tex_path: String = ruin_paths[i % ruin_paths.size()]
 		var burning := (i % 2 == 0)
@@ -137,7 +142,6 @@ func _populate_world_richly() -> void:
 	var tree_lg := "res://assets/sprites/props/tree_oak_lg.png"
 	var tree_md := "res://assets/sprites/props/tree_oak_md.png"
 	var bush := "res://assets/sprites/props/bush_dark.png"
-	var stump := "res://assets/sprites/props/tree_stump.png"
 	var log_prop := "res://assets/sprites/props/fallen_log.png"
 	var rock := "res://assets/sprites/props/rock_moss.png"
 
@@ -147,6 +151,8 @@ func _populate_world_richly() -> void:
 			for y_band in [-360.0, -290.0, 290.0, 365.0]:
 				var jx: float = float(x_step) + rng.randf_range(-28.0, 28.0)
 				var jy: float = float(y_band) + rng.randf_range(-24.0, 24.0)
+				if _is_near_any(Vector2(jx, jy), keep_clear, 125.0):
+					continue
 				var tpath := tree_lg if rng.randf() < 0.6 else tree_md
 				var sc := rng.randf_range(1.45, 1.85)
 				_spawn_obstacle_prop(props_root, tpath, Vector2(jx, jy), Vector2(sc, sc), Vector2(22.0, 14.0), false)
@@ -158,17 +164,17 @@ func _populate_world_richly() -> void:
 			var px := rng.randf_range(160.0, max_x - 120.0)
 			var side := -1.0 if (k % 2 == 0) else 1.0
 			var py := side * rng.randf_range(85.0, 250.0)
-			if Vector2(px, py).distance_to(Vector2.ZERO) < 150.0:
+			if _is_near_any(Vector2(px, py), keep_clear, 145.0):
 				continue
 			var roll := rng.randf()
-			if roll < 0.52:
+			if roll < 0.58:
 				_spawn_obstacle_prop(props_root, tree_lg if rng.randf() < 0.5 else tree_md, Vector2(px, py), Vector2(1.55, 1.55), Vector2(20.0, 12.0), false)
-			elif roll < 0.72:
+			elif roll < 0.78:
 				_spawn_obstacle_prop(props_root, log_prop, Vector2(px, py), Vector2(1.5, 1.5), Vector2(16.0, 26.0), false)
-			elif roll < 0.88:
-				_spawn_prop_sprite(props_root, stump, Vector2(px, py), 1.5)
+			elif roll < 0.90:
+				_spawn_prop_sprite(props_root, bush, Vector2(px, py), 1.5)
 			else:
-				_spawn_prop_sprite(props_root, rock, Vector2(px, py), 1.35)
+				_spawn_prop_sprite(props_root, rock, Vector2(px, py), 1.2)
 	else:
 		# Dense dungeon/fortress pillars, rubble, pots & braziers
 		for x_step in range(-200, int(max_x) + 300, 140):
@@ -176,6 +182,12 @@ func _populate_world_richly() -> void:
 				var px := float(x_step) + rng.randf_range(-20.0, 20.0)
 				_spawn_obstacle_prop(props_root, "res://assets/sprites/props/pillar_stone.png", Vector2(px, y_band), Vector2(1.4, 1.4), Vector2(22.0, 14.0), rng.randf() < 0.3)
 				_spawn_prop_sprite(props_root, "res://assets/sprites/props/pot_clay.png", Vector2(px + 26.0, y_band + 14.0), 1.5)
+
+func _is_near_any(pos: Vector2, points: Array[Vector2], radius: float) -> bool:
+	for p in points:
+		if pos.distance_to(p) < radius:
+			return true
+	return false
 
 func _parse_map_index() -> int:
 	var digits := ""

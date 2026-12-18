@@ -45,6 +45,8 @@ var _shake_strength: float = 0.0
 var _anim_timer: float = 0.0
 var _has_anim_sheet: bool = false
 var _attack_duration: float = 0.18
+var _idle_texture: Texture2D = null
+var _anim_texture: Texture2D = null
 
 func _ready() -> void:
 	if GameManager.use_pending_spawn:
@@ -57,17 +59,21 @@ func _ready() -> void:
 		combo_system.charge_required = stats.ultimate_charge_required
 		var anim_sheet_path := "res://assets/sprites/heroes/hero_%s_sheet.png" % stats.hero_id
 		var sheet_path := "res://assets/sprites/heroes/hero_%s.png" % stats.hero_id
+		if ResourceLoader.exists(sheet_path):
+			_idle_texture = load(sheet_path) as Texture2D
 		if ResourceLoader.exists(anim_sheet_path):
-			body_poly.texture = load(anim_sheet_path) as Texture2D
+			_anim_texture = load(anim_sheet_path) as Texture2D
+			_has_anim_sheet = true
+		if _idle_texture != null:
+			body_poly.texture = _idle_texture
+			body_poly.hframes = 1
+			body_poly.vframes = 1
+			body_poly.frame = 0
+		elif _anim_texture != null:
+			body_poly.texture = _anim_texture
 			body_poly.hframes = 4
 			body_poly.vframes = 2
 			body_poly.frame = 0
-			_has_anim_sheet = true
-		elif ResourceLoader.exists(sheet_path):
-			body_poly.texture = load(sheet_path) as Texture2D
-			body_poly.hframes = 1
-			body_poly.vframes = 1
-			_has_anim_sheet = false
 		var wpn_path := "res://assets/sprites/weapons/wpn_%s.png" % stats.hero_id
 		if ResourceLoader.exists(wpn_path):
 			weapon_sprite.texture = load(wpn_path) as Texture2D
@@ -94,14 +100,26 @@ func _update_sprite_animation(delta: float) -> void:
 	if _has_anim_sheet:
 		body_poly.position = Vector2(0.0, -14.0)
 		if _attack_timer > 0.0:
+			if body_poly.texture != _anim_texture:
+				body_poly.texture = _anim_texture
+				body_poly.hframes = 4
+				body_poly.vframes = 2
 			var prog: float = clampf(1.0 - (_attack_timer / maxf(_attack_duration, 0.01)), 0.0, 0.99)
 			var atk_idx: int = clampi(int(prog * 4.0), 0, 3)
 			body_poly.frame = 4 + atk_idx
 			body_poly.scale = Vector2(0.56, 0.56)
 		elif velocity.length() > 10.0:
+			if body_poly.texture != _anim_texture:
+				body_poly.texture = _anim_texture
+				body_poly.hframes = 4
+				body_poly.vframes = 2
 			body_poly.frame = int(_anim_timer * 10.0) % 4
 			body_poly.scale = Vector2(0.56, 0.56)
 		else:
+			if _idle_texture != null and body_poly.texture != _idle_texture:
+				body_poly.texture = _idle_texture
+				body_poly.hframes = 1
+				body_poly.vframes = 1
 			body_poly.frame = 0
 			body_poly.scale = Vector2(0.56, 0.56 + sin(_anim_timer * 3.0) * 0.015)
 		return
