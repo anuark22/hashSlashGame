@@ -32,8 +32,11 @@ func _ready() -> void:
 	if not players.is_empty() and players[0] is BaseHero:
 		var hero := players[0] as BaseHero
 		var hid := hero._hero_id()
+		var atk_path := "res://assets/sprites/ui/icon_attack_%s.png" % hid
 		var sk_path := "res://assets/sprites/ui/icon_skill_%s.png" % hid
 		var ult_path := "res://assets/sprites/ui/icon_ult_%s.png" % hid
+		if ResourceLoader.exists(atk_path):
+			btn_attack.texture_normal = load(atk_path) as Texture2D
 		if ResourceLoader.exists(sk_path):
 			btn_skill1.texture_normal = load(sk_path) as Texture2D
 		if ResourceLoader.exists(ult_path):
