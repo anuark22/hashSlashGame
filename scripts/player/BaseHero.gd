@@ -43,6 +43,7 @@ var _lifesteal_timer: float = 0.0
 var _afterimage_timer: float = 0.0
 var _shake_strength: float = 0.0
 var _anim_timer: float = 0.0
+var _has_anim_sheet: bool = false
 
 func _ready() -> void:
 	if GameManager.use_pending_spawn:
@@ -53,9 +54,19 @@ func _ready() -> void:
 	if stats != null:
 		health_component.setup(stats.max_hp, stats.defense)
 		combo_system.charge_required = stats.ultimate_charge_required
+		var anim_sheet_path := "res://assets/sprites/heroes/hero_%s_sheet.png" % stats.hero_id
 		var sheet_path := "res://assets/sprites/heroes/hero_%s.png" % stats.hero_id
-		if ResourceLoader.exists(sheet_path):
+		if ResourceLoader.exists(anim_sheet_path):
+			body_poly.texture = load(anim_sheet_path) as Texture2D
+			body_poly.hframes = 4
+			body_poly.vframes = 2
+			body_poly.frame = 0
+			_has_anim_sheet = true
+		elif ResourceLoader.exists(sheet_path):
 			body_poly.texture = load(sheet_path) as Texture2D
+			body_poly.hframes = 1
+			body_poly.vframes = 1
+			_has_anim_sheet = false
 		var wpn_path := "res://assets/sprites/weapons/wpn_%s.png" % stats.hero_id
 		if ResourceLoader.exists(wpn_path):
 			weapon_sprite.texture = load(wpn_path) as Texture2D
@@ -79,6 +90,19 @@ func _physics_process(delta: float) -> void:
 func _update_sprite_animation(delta: float) -> void:
 	_anim_timer += delta
 	body_poly.rotation = 0.0
+	if _has_anim_sheet:
+		body_poly.position = Vector2(0.0, -14.0)
+		if _attack_timer > 0.0:
+			var atk_idx: int = clampi(int((1.0 - (_attack_timer / 0.24)) * 4.0), 0, 3)
+			body_poly.frame = 4 + atk_idx
+			body_poly.scale = Vector2(0.56, 0.56)
+		elif velocity.length() > 10.0:
+			body_poly.frame = int(_anim_timer * 10.0) % 4
+			body_poly.scale = Vector2(0.56, 0.56)
+		else:
+			body_poly.frame = 0
+			body_poly.scale = Vector2(0.56, 0.56 + sin(_anim_timer * 3.0) * 0.015)
+		return
 	if _attack_timer > 0.0:
 		body_poly.position = Vector2(4.0, -14.0)
 		body_poly.scale = Vector2(0.58, 0.54)
