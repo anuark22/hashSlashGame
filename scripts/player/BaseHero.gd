@@ -64,7 +64,20 @@ func _ready() -> void:
 		if ResourceLoader.exists(anim_sheet_path):
 			_anim_texture = load(anim_sheet_path) as Texture2D
 			_has_anim_sheet = true
-		if _idle_texture != null and (stats.hero_id == "kaelen" or stats.hero_id == "lyra"):
+		var slash_map := {
+			"kaelen": "res://assets/sprites/vfx/slash_fire.png",
+			"lyra": "res://assets/sprites/vfx/slash_shadow.png",
+			"seraphina": "res://assets/sprites/vfx/slash_frost.png",
+			"thrain": "res://assets/sprites/vfx/slash_gold.png",
+			"sylvan": "res://assets/sprites/vfx/slash_emerald.png",
+			"valeria": "res://assets/sprites/vfx/slash_blood.png",
+			"eldrin": "res://assets/sprites/vfx/slash_chrono.png"
+		}
+		var sl_path := String(slash_map.get(stats.hero_id, "res://assets/sprites/vfx/slash_crimson.png"))
+		if ResourceLoader.exists(sl_path):
+			slash_arc.texture = load(sl_path) as Texture2D
+
+		if _idle_texture != null:
 			body_poly.texture = _idle_texture
 			body_poly.hframes = 1
 			body_poly.vframes = 1
@@ -74,11 +87,6 @@ func _ready() -> void:
 			body_poly.hframes = 4
 			body_poly.vframes = 2
 			body_poly.frame = 4
-		elif _idle_texture != null:
-			body_poly.texture = _idle_texture
-			body_poly.hframes = 1
-			body_poly.vframes = 1
-			body_poly.frame = 0
 		var wpn_path := "res://assets/sprites/weapons/wpn_%s.png" % stats.hero_id
 		if ResourceLoader.exists(wpn_path):
 			weapon_sprite.texture = load(wpn_path) as Texture2D
@@ -121,14 +129,13 @@ func _update_sprite_animation(delta: float) -> void:
 			body_poly.frame = int(_anim_timer * 10.0) % 4
 			body_poly.scale = Vector2(0.56, 0.56)
 		else:
-			var use_separate_idle := (_idle_texture != null and (_hero_id() == "kaelen" or _hero_id() == "lyra"))
-			if use_separate_idle:
+			if _idle_texture != null:
 				if body_poly.texture != _idle_texture:
 					body_poly.texture = _idle_texture
 					body_poly.hframes = 1
 					body_poly.vframes = 1
 				body_poly.frame = 0
-			else:
+			elif _anim_texture != null:
 				if body_poly.texture != _anim_texture:
 					body_poly.texture = _anim_texture
 					body_poly.hframes = 4

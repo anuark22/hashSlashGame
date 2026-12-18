@@ -21,12 +21,23 @@ var _knockback_velocity: Vector2 = Vector2.ZERO
 var _flash_timer: float = 0.0
 var _anim_timer: float = 0.0
 var _attack_sfx_cd: float = 0.0
+var _attack_anim_timer: float = 0.0
+var _has_anim_sheet: bool = false
 var _base_sprite_pos: Vector2 = Vector2.ZERO
 var _base_sprite_scale: Vector2 = Vector2.ONE
 
 func _ready() -> void:
 	_base_sprite_pos = sprite_poly.position
 	_base_sprite_scale = sprite_poly.scale
+	if not is_boss_enemy and sprite_poly is Sprite2D:
+		var spr := sprite_poly as Sprite2D
+		var esheet := "res://assets/sprites/enemies/enemy_ranged_sheet.png" if self is RangedEnemy else "res://assets/sprites/enemies/enemy_melee_sheet.png"
+		if ResourceLoader.exists(esheet):
+			spr.texture = load(esheet) as Texture2D
+			spr.hframes = 4
+			spr.vframes = 2
+			spr.frame = 0
+			_has_anim_sheet = true
 	var hp_mult := GameManager.difficulty.enemy_hp_mult if GameManager.difficulty else 1.0
 	health_component.setup(base_max_hp * hp_mult, 4.0)
 	hurtbox.hit_received.connect(_on_hit_received)
@@ -55,6 +66,7 @@ func _physics_process(delta: float) -> void:
 		elif dist <= 28.0 and not is_boss_enemy:
 			AudioManager.play_sfx_path("res://assets/audio/sfx/enemy_attack.wav", 0.14, -4.0)
 			_attack_sfx_cd = 1.35
+			_attack_anim_timer = 0.36
 		_animate_enemy(delta, dir.x)
 	else:
 		velocity = Vector2.ZERO
@@ -66,6 +78,20 @@ func _animate_enemy(delta: float, facing_x: float) -> void:
 	if sprite_poly is Sprite2D and absf(facing_x) > 0.08:
 		(sprite_poly as Sprite2D).flip_h = facing_x < 0.0
 	_anim_timer += delta
+	if _attack_anim_timer > 0.0:
+		_attack_anim_timer = maxf(0.0, _attack_anim_timer - delta)
+	if _has_anim_sheet and sprite_poly is Sprite2D:
+		var spr := sprite_poly as Sprite2D
+		spr.position = _base_sprite_pos
+		spr.scale = _base_sprite_scale
+		if _attack_anim_timer > 0.0:
+			var idx: int = clampi(int((1.0 - (_attack_anim_timer / 0.36)) * 4.0), 0, 3)
+			spr.frame = 4 + idx
+		elif velocity.length() > 8.0:
+			spr.frame = int(_anim_timer * 7.0) % 4
+		else:
+			spr.frame = 0
+		return
 	if velocity.length() > 8.0:
 		sprite_poly.position = _base_sprite_pos + Vector2(0.0, -absf(sin(_anim_timer * 10.0)) * 2.0)
 		sprite_poly.scale = _base_sprite_scale

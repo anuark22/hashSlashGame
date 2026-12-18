@@ -196,8 +196,8 @@ func _populate_world_richly() -> void:
 		_spawn_prop_sprite(props_root, "res://assets/sprites/props/crate_wood.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 1.4)
 
 	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
-	var tree_lg := "res://assets/sprites/props/tree_oak_lg.png"
-	var tree_md := "res://assets/sprites/props/tree_oak_md.png"
+	var tree_lg := "res://assets/sprites/props/tree_swamp_dead.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/tree_oak.png"
+	var tree_md := "res://assets/sprites/props/tree_oak_md.png" if map_idx == 1 else "res://assets/sprites/props/tree_swamp_dead.png"
 	var bush := "res://assets/sprites/props/bush_dark.png"
 	var log_prop := "res://assets/sprites/props/fallen_log.png"
 	var rock := "res://assets/sprites/props/rock_moss.png"

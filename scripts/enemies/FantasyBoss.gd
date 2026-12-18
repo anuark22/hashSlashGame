@@ -31,6 +31,19 @@ func _ready() -> void:
 	telegraph_ring.color = ring_color
 	telegraph_ring.visible = false
 	health_component.health_changed.connect(_on_hp_changed)
+	if sprite_poly is Sprite2D:
+		var spr := sprite_poly as Sprite2D
+		var bsheet := ""
+		if boss_name_key.contains("VORLAG"):
+			bsheet = "res://assets/sprites/enemies/boss_vorlag_sheet.png"
+		elif boss_name_key.contains("MALAKOR"):
+			bsheet = "res://assets/sprites/enemies/boss_malakor_sheet.png"
+		if not bsheet.is_empty() and ResourceLoader.exists(bsheet):
+			spr.texture = load(bsheet) as Texture2D
+			spr.hframes = 4
+			spr.vframes = 2
+			spr.frame = 0
+			_has_anim_sheet = true
 
 func awaken() -> void:
 	if is_awakened:
@@ -67,6 +80,7 @@ func _physics_process(delta: float) -> void:
 		_action_timer = action_cooldown * (0.65 if extra else (0.78 if _phase_2 else 1.0))
 
 func _fire_radial(count: int) -> void:
+	_attack_anim_timer = 0.36
 	AudioManager.play_sfx_path("res://assets/audio/sfx/boss_attack.wav", 0.08, 0.5)
 	var dmg := base_damage * 0.75 * (GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0)
 	for i in range(count):
@@ -82,6 +96,7 @@ func _summon_minion() -> void:
 	get_parent().add_child(m)
 
 func _start_telegraph() -> void:
+	_attack_anim_timer = 0.36
 	_telegraph_timer = 0.65
 	telegraph_ring.visible = true
 	AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.12, -2.0)

@@ -49,6 +49,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 func _fire_at_target(dir: Vector2) -> void:
+	_attack_anim_timer = 0.36
 	AudioManager.play_sfx_path("res://assets/audio/sfx/ranged_attack.ogg", 0.12, -2.5)
 	var proj := PROJECTILE_SCENE.instantiate() as Projectile
 	proj.is_player_projectile = false
