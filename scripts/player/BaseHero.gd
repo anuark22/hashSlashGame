@@ -300,38 +300,46 @@ func _perform_basic_attack() -> void:
 		_spawn_projectile(facing_dir, final_atk * 0.65, Color(1.0, 0.5, 0.15), 240.0, 1)
 
 func _spawn_skill_vfx(hid: String, is_ult: bool) -> void:
-	var vfx_map := {
+	var skill_map := {
 		"kaelen": "res://assets/sprites/vfx/skill_vfx_fire.png",
 		"lyra": "res://assets/sprites/vfx/skill_vfx_shadow.png",
 		"seraphina": "res://assets/sprites/vfx/skill_vfx_frost.png",
 		"thrain": "res://assets/sprites/vfx/skill_vfx_radiant.png",
 		"sylvan": "res://assets/sprites/vfx/skill_vfx_emerald.png",
-		"valeria": "res://assets/sprites/vfx/skill_vfx_shadow.png",
+		"valeria": "res://assets/sprites/vfx/skill_vfx_blood.png",
 		"eldrin": "res://assets/sprites/vfx/skill_vfx_chrono.png"
 	}
-	var path := String(vfx_map.get(hid, "res://assets/sprites/vfx/skill_vfx_fire.png"))
+	var ult_map := {
+		"kaelen": "res://assets/sprites/vfx/ult_vfx_kaelen.png",
+		"lyra": "res://assets/sprites/vfx/ult_vfx_lyra.png",
+		"seraphina": "res://assets/sprites/vfx/ult_vfx_seraphina.png",
+		"thrain": "res://assets/sprites/vfx/ult_vfx_thrain.png",
+		"sylvan": "res://assets/sprites/vfx/ult_vfx_sylvan.png",
+		"valeria": "res://assets/sprites/vfx/ult_vfx_valeria.png",
+		"eldrin": "res://assets/sprites/vfx/ult_vfx_eldrin.png"
+	}
+	var table := ult_map if is_ult else skill_map
+	var path := String(table.get(hid, "res://assets/sprites/vfx/skill_vfx_fire.png"))
 	if not ResourceLoader.exists(path):
 		return
 	var spr := Sprite2D.new()
 	spr.texture = load(path) as Texture2D
 	spr.z_index = 25
 	spr.global_position = global_position + (facing_dir * 26.0 if not is_ult else Vector2.ZERO)
-	if hid == "valeria":
-		spr.modulate = Color(1.0, 0.25, 0.35, 0.92)
-	else:
-		spr.modulate = Color(1.0, 1.0, 1.0, 0.92)
-	var start_s := 0.35 if not is_ult else 0.45
-	var end_s := 1.05 if not is_ult else 1.75
+	spr.modulate = Color(1.0, 1.0, 1.0, 0.94)
+	var start_s := 0.38 if not is_ult else 0.45
+	var end_s := 1.10 if not is_ult else 1.85
 	spr.scale = Vector2(start_s, start_s)
 	var mat := CanvasItemMaterial.new()
 	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	spr.material = mat
 	get_parent().add_child(spr)
 
+	var dur := 0.38 if not is_ult else 0.56
 	var tw := spr.create_tween().set_parallel(true)
-	tw.tween_property(spr, "scale", Vector2(end_s, end_s), 0.36 if not is_ult else 0.52).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	tw.tween_property(spr, "rotation", spr.rotation + (PI * 0.65 if is_ult else PI * 0.3), 0.36 if not is_ult else 0.52)
-	tw.tween_property(spr, "modulate:a", 0.0, 0.36 if not is_ult else 0.52).set_ease(Tween.EASE_IN)
+	tw.tween_property(spr, "scale", Vector2(end_s, end_s), dur).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(spr, "rotation", spr.rotation + (PI * 0.72 if is_ult else PI * 0.3), dur)
+	tw.tween_property(spr, "modulate:a", 0.0, dur).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(spr.queue_free)
 
 func _perform_skill_1() -> void:
