@@ -28,14 +28,25 @@ var _boss_name_key: String = ""
 var _quest_key: String = ""
 var _last_combo: int = 0
 var _banner_timer: float = 0.0
+var _gear_btn: Button = null
+var _gear_overlay: ColorRect = null
+var _gear_cards_box: VBoxContainer = null
+var _gear_title: Label = null
 
 func _ready() -> void:
 	boss_box.visible = false
 	banner_label.visible = false
 	settings_btn.pressed.connect(func(): settings_menu.open_menu())
 	menu_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/HeroSelect.tscn"))
+	_setup_gear_overlay()
 	LocalizationManager.language_changed.connect(_on_language_changed)
 	_on_language_changed("")
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_I or event.keycode == KEY_TAB:
+			_toggle_gear_overlay()
+			get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
 	if _banner_timer > 0.0:
@@ -118,11 +129,152 @@ func _update_hero_label() -> void:
 func _on_language_changed(_locale: String) -> void:
 	settings_btn.text = tr("UI_SETTINGS")
 	menu_btn.text = tr("UI_BACK_MENU")
+	if _gear_btn != null:
+		_gear_btn.text = "EQUIPO" if TranslationServer.get_locale().begins_with("es") else "GEAR"
+	if _gear_title != null:
+		_gear_title.text = "EQUIPAMIENTO" if TranslationServer.get_locale().begins_with("es") else "EQUIPMENT"
 	_update_hero_label()
 	if not _boss_name_key.is_empty():
 		boss_label.text = tr(_boss_name_key)
 	if not _quest_key.is_empty() and quest_label.visible:
 		quest_label.text = tr(_quest_key)
+
+func _setup_gear_overlay() -> void:
+	var btn_row := settings_btn.get_parent()
+	_gear_btn = Button.new()
+	_gear_btn.text = "GEAR"
+	_gear_btn.focus_mode = Control.FOCUS_NONE
+	_gear_btn.pressed.connect(_toggle_gear_overlay)
+	btn_row.add_child(_gear_btn)
+	btn_row.move_child(_gear_btn, 0)
+
+	_gear_overlay = ColorRect.new()
+	_gear_overlay.color = Color(0.03, 0.02, 0.04, 0.80)
+	_gear_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gear_overlay.visible = false
+	_gear_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_gear_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gear_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(440, 310)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.10, 0.08, 0.12, 0.96)
+	style.border_color = Color(0.76, 0.58, 0.24, 1.0)
+	style.set_border_width_all(3)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(18)
+	panel.add_theme_stylebox_override("panel", style)
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 12)
+	panel.add_child(vbox)
+
+	var header := HBoxContainer.new()
+	_gear_title = Label.new()
+	_gear_title.text = "EQUIPMENT"
+	_gear_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gear_title.add_theme_font_size_override("font_size", 22)
+	_gear_title.add_theme_color_override("font_color", Color(0.96, 0.80, 0.36))
+	header.add_child(_gear_title)
+
+	var close_btn := Button.new()
+	close_btn.text = "X"
+	close_btn.custom_minimum_size = Vector2(36, 36)
+	close_btn.pressed.connect(_toggle_gear_overlay)
+	header.add_child(close_btn)
+	vbox.add_child(header)
+
+	_gear_cards_box = VBoxContainer.new()
+	_gear_cards_box.add_theme_constant_override("separation", 10)
+	vbox.add_child(_gear_cards_box)
+
+func _toggle_gear_overlay() -> void:
+	if _gear_overlay == null:
+		return
+	var opening := not _gear_overlay.visible
+	_gear_overlay.visible = opening
+	get_tree().paused = opening
+	if opening:
+		_refresh_gear_cards()
+
+func _refresh_gear_cards() -> void:
+	if _gear_cards_box == null:
+		return
+	for ch in _gear_cards_box.get_children():
+		ch.queue_free()
+	var is_es: bool = TranslationServer.get_locale().begins_with("es")
+
+	# 1. Weapon card
+	var wpn := GameManager.equipped_weapon
+	var w_name := tr(wpn.name_key) if wpn != null else ("Ninguna" if is_es else "None")
+	var w_stats := ("+%.0f ATK  +%.0f%% CRIT" % [wpn.bonus_attack, wpn.bonus_crit * 100.0]) if wpn != null else ("Base" if not is_es else "Base")
+	var w_tex := "res://assets/sprites/props/weapon_hell_greatsword.png" if (wpn != null and wpn.bonus_attack >= 12.0) else "res://assets/sprites/props/loot_weapon.png"
+	_add_gear_card("ARMA" if is_es else "WEAPON", w_name, w_stats, w_tex, Color(0.95, 0.72, 0.25))
+
+	# 2. Armor card
+	var arm := GameManager.equipped_armor
+	var a_name := tr(arm.name_key) if arm != null else ("Ninguna" if is_es else "None")
+	var a_stats := ("+%.0f DEF  +%.0f HP" % [arm.bonus_def, arm.bonus_hp]) if arm != null else "-"
+	var a_tex := "res://assets/sprites/props/relic_spectral_shield.png" if (arm != null and arm.rarity >= EquipmentData.Rarity.RARE) else "res://assets/sprites/props/loot_armor.png"
+	var a_col := arm.get_rarity_color() if arm != null else Color(0.65, 0.65, 0.70)
+	_add_gear_card("ARMADURA" if is_es else "ARMOR", a_name, a_stats, a_tex, a_col)
+
+	# 3. Accessory card
+	var acc := GameManager.equipped_accessory
+	var c_name := tr(acc.name_key) if acc != null else ("Ninguno" if is_es else "None")
+	var c_stats := ("+%.0f%% CRIT  +%.0f SPD" % [acc.bonus_crit * 100.0, acc.bonus_spd]) if acc != null else "-"
+	var c_tex := "res://assets/sprites/props/relic_cursed_crown.png" if (acc != null and acc.rarity >= EquipmentData.Rarity.RARE) else "res://assets/sprites/props/loot_accessory.png"
+	var c_col := acc.get_rarity_color() if acc != null else Color(0.65, 0.65, 0.70)
+	_add_gear_card("ACCESORIO" if is_es else "ACCESSORY", c_name, c_stats, c_tex, c_col)
+
+func _add_gear_card(slot_label: String, item_name: String, stats_text: String, icon_path: String, border_col: Color) -> void:
+	var card := PanelContainer.new()
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.15, 0.13, 0.18, 0.95)
+	st.border_color = border_col
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(6)
+	st.set_content_margin_all(10)
+	card.add_theme_stylebox_override("panel", st)
+
+	var hbox := HBoxContainer.new()
+	hbox.add_theme_constant_override("separation", 14)
+	card.add_child(hbox)
+
+	var icon := TextureRect.new()
+	icon.custom_minimum_size = Vector2(48, 48)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	if ResourceLoader.exists(icon_path):
+		icon.texture = load(icon_path) as Texture2D
+	hbox.add_child(icon)
+
+	var info := VBoxContainer.new()
+	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var l_slot := Label.new()
+	l_slot.text = slot_label
+	l_slot.add_theme_font_size_override("font_size", 11)
+	l_slot.add_theme_color_override("font_color", border_col)
+	info.add_child(l_slot)
+
+	var l_name := Label.new()
+	l_name.text = item_name
+	l_name.add_theme_font_size_override("font_size", 16)
+	info.add_child(l_name)
+
+	var l_stat := Label.new()
+	l_stat.text = stats_text
+	l_stat.add_theme_font_size_override("font_size", 13)
+	l_stat.add_theme_color_override("font_color", Color(0.82, 0.92, 0.84))
+	info.add_child(l_stat)
+	hbox.add_child(info)
+
+	_gear_cards_box.add_child(card)
 	_update_weapon_label()
 	_on_souls_changed(GameManager.souls)
 	_on_combo_changed(_last_combo)
