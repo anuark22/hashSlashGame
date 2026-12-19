@@ -160,6 +160,8 @@ func _populate_world_richly() -> void:
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, -96.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, 88.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", Vector2(max_x - 52.0, 26.0), 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.55)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", Vector2(max_x - 105.0, -78.0), 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", Vector2(max_x - 105.0, 78.0), 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/blood_fountain.png", Vector2(max_x - 140.0, 132.0), 0.85, Color(1.0, 0.18, 0.22), 0.95, 0.58)
 	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", Vector2(max_x - 135.0, -135.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
 
@@ -175,10 +177,10 @@ func _populate_world_richly() -> void:
 	if not is_outdoor_forest:
 		ruin_paths = [
 			"res://assets/sprites/props/ruin_tower.png",
-			"res://assets/sprites/props/ruin_wall.png",
+			"res://assets/sprites/props/broken_pillar.png",
 			"res://assets/sprites/props/demon_statue.png",
-			"res://assets/sprites/props/pillar_stone.png",
-			"res://assets/sprites/props/obsidian_obelisk.png",
+			"res://assets/sprites/props/sarcophagus_moss.png",
+			"res://assets/sprites/props/magic_obelisk.png",
 			"res://assets/sprites/props/blood_fountain.png"
 		]
 
@@ -210,15 +212,15 @@ func _populate_world_richly() -> void:
 		if i % 3 == 0:
 			_spawn_prop_sprite(props_root, "res://assets/sprites/props/gravestone_gothic.png" if (i % 2 == 0) else "res://assets/sprites/props/bone_shrine.png", pos + Vector2(-48.0, 22.0), 0.92)
 		elif i % 3 == 1:
-			_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", pos + Vector2(46.0, 18.0), 0.95, Color(0.25, 1.0, 0.58), 0.9, 0.55)
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png" if (i % 2 == 0) else "res://assets/sprites/props/soul_lantern.png", pos + Vector2(46.0, 18.0), 0.92, Color(1.0, 0.56, 0.16) if (i % 2 == 0) else Color(0.25, 1.0, 0.58), 1.0, 0.58)
 		elif is_outdoor_forest:
 			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/cursed_well.png", pos + Vector2(54.0, 22.0), Vector2(0.85, 0.85), Vector2(30.0, 16.0), false)
 		else:
-			_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", pos + Vector2(48.0, 20.0), 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.52)
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/magic_obelisk.png" if (i % 2 == 0) else "res://assets/sprites/props/ritual_candle.png", pos + Vector2(48.0, 20.0), 0.85 if (i % 2 == 0) else 0.72, Color(0.25, 0.88, 1.0) if (i % 2 == 0) else Color(1.0, 0.62, 0.24), 0.88, 0.55)
 
 	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
-	var tree_lg := "res://assets/sprites/props/tree_swamp_dead.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/tree_oak.png"
-	var tree_md := "res://assets/sprites/props/tree_oak_md.png" if map_idx == 1 else "res://assets/sprites/props/tree_swamp_dead.png"
+	var tree_lg := "res://assets/sprites/props/dead_willow.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/oak_dark.png"
+	var tree_md := "res://assets/sprites/props/oak_dark.png" if (map_idx == 1 or map_idx == 8) else "res://assets/sprites/props/dead_willow.png"
 	var bush := "res://assets/sprites/props/bush_dark.png"
 	var log_prop := "res://assets/sprites/props/fallen_log.png"
 	var rock := "res://assets/sprites/props/rock_moss.png"
@@ -265,9 +267,12 @@ func _populate_world_richly() -> void:
 		for x_step in range(-200, int(max_x) + 300, 140):
 			for y_band in [-250.0, 250.0]:
 				var px := float(x_step) + rng.randf_range(-20.0, 20.0)
-				_spawn_obstacle_prop(props_root, "res://assets/sprites/props/pillar_stone.png", Vector2(px, y_band), Vector2(1.4, 1.4), Vector2(22.0, 14.0), rng.randf() < 0.3)
-				var decor := "res://assets/sprites/props/pot_clay.png" if rng.randf() < 0.5 else (grave if rng.randf() < 0.5 else "res://assets/sprites/props/soul_lantern.png")
-				_spawn_prop_sprite(props_root, decor, Vector2(px + 26.0, y_band + 14.0), 1.1 if decor.ends_with("pot_clay.png") else 0.9)
+				_spawn_obstacle_prop(props_root, "res://assets/sprites/props/broken_pillar.png", Vector2(px, y_band), Vector2(1.05, 1.05), Vector2(22.0, 14.0), rng.randf() < 0.22)
+				var decor := "res://assets/sprites/props/sarcophagus_moss.png" if rng.randf() < 0.3 else ("res://assets/sprites/props/iron_brazier_lit.png" if rng.randf() < 0.5 else grave)
+				if decor.ends_with("iron_brazier_lit.png"):
+					_spawn_glow_prop(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.85, Color(1.0, 0.56, 0.16), 0.9, 0.52)
+				else:
+					_spawn_prop_sprite(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.85)
 
 func _is_near_any(pos: Vector2, points: Array[Vector2], radius: float) -> bool:
 	for p in points:
