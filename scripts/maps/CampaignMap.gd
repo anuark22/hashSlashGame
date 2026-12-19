@@ -314,24 +314,41 @@ func _spawn_side_path(center: Vector2) -> void:
 
 func _spawn_detour_pack(center: Vector2, map_idx: int, rng: RandomNumberGenerator) -> void:
 	var count := 3 + mini(2, map_idx / 3)
-	var variant_scripts: Array[String] = [
-		"res://scripts/enemies/DasherEnemy.gd",
-		"res://scripts/enemies/BomberEnemy.gd",
-		"res://scripts/enemies/BruteEnemy.gd",
-		"res://scripts/enemies/CasterEnemy.gd"
+	var variants: Array[Dictionary] = [
+		{"script": "res://scripts/enemies/DasherEnemy.gd", "tex": ""},
+		{"script": "res://scripts/enemies/BomberEnemy.gd", "tex": ""},
+		{"script": "res://scripts/enemies/BruteEnemy.gd", "tex": ""},
+		{"script": "res://scripts/enemies/CasterEnemy.gd", "tex": ""},
+		{"script": "res://scripts/enemies/DasherEnemy.gd", "tex": "res://assets/sprites/enemies/enemy_plague_hound.png"},
+		{"script": "res://scripts/enemies/CasterEnemy.gd", "tex": "res://assets/sprites/enemies/enemy_wraith.png"},
+		{"script": "res://scripts/enemies/BruteEnemy.gd", "tex": "res://assets/sprites/enemies/enemy_golem.png"},
+		{"script": "res://scripts/enemies/BomberEnemy.gd", "tex": "res://assets/sprites/enemies/enemy_corrupt_paladin.png"}
 	]
 	for i in range(count):
 		var scene := ENEMY_RANGED_SCENE if (i == count - 1 and map_idx >= 2) else ENEMY_MELEE_SCENE
 		var enemy := scene.instantiate() as BaseEnemy
+		var elite_tex := ""
 		if scene == ENEMY_MELEE_SCENE and i >= 1:
-			var v_idx := (map_idx + i) % variant_scripts.size()
-			var scr := load(variant_scripts[v_idx]) as Script
+			var v_idx := (map_idx * 2 + i) % variants.size()
+			var entry: Dictionary = variants[v_idx]
+			var scr := load(String(entry["script"])) as Script
 			if scr != null:
 				enemy.set_script(scr)
+			elite_tex = String(entry["tex"])
 		enemy.global_position = center + Vector2(rng.randf_range(-55.0, 55.0), rng.randf_range(-32.0, 32.0))
 		enemy.base_max_hp *= (1.0 + float(map_idx - 1) * 0.18)
 		enemy.base_damage *= (1.0 + float(map_idx - 1) * 0.12)
 		add_child(enemy)
+		if not elite_tex.is_empty() and ResourceLoader.exists(elite_tex):
+			var spr := enemy.get_node_or_null("Polygon2D") as Sprite2D
+			if spr != null:
+				spr.region_enabled = false
+				spr.texture = load(elite_tex) as Texture2D
+				spr.hframes = 1
+				spr.vframes = 1
+				spr.scale = Vector2(0.88, 0.88)
+				spr.modulate = Color.WHITE
+				enemy.set("_has_anim_sheet", false)
 
 func _spawn_obstacle_prop(parent: Node2D, tex_path: String, pos: Vector2, sc: Vector2, col_size: Vector2, burning: bool) -> void:
 	if not ResourceLoader.exists(tex_path):
