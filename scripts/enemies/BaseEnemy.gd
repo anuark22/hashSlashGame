@@ -109,6 +109,45 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	sprite_poly.modulate = Color(3.0, 3.0, 3.0)
 	var push_dir := (global_position - (attack_data.origin as Vector2)).normalized()
 	_knockback_velocity = push_dir * float(attack_data.knockback)
+	var dmg_val: int = maxi(1, int(round(float(attack_data.get("damage", 10.0)))))
+	var is_crit: bool = bool(attack_data.get("is_crit", false))
+	_spawn_damage_number(dmg_val, is_crit)
+	_spawn_hit_sparks(is_crit)
+
+func _spawn_damage_number(amount: int, is_crit: bool) -> void:
+	var lbl := Label.new()
+	lbl.text = "%d!" % amount if is_crit else str(amount)
+	lbl.z_index = 50
+	lbl.global_position = global_position + Vector2(randf_range(-10.0, 10.0), -34.0)
+	lbl.add_theme_font_size_override("font_size", 14 if is_crit else 10)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.22) if is_crit else Color(1.0, 1.0, 1.0))
+	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.05))
+	lbl.add_theme_constant_override("outline_size", 2)
+	get_parent().add_child(lbl)
+	var tw := lbl.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 24.0, 0.55)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.55)
+	tw.chain().tween_callback(lbl.queue_free)
+
+func _spawn_hit_sparks(is_crit: bool) -> void:
+	var sp := CPUParticles2D.new()
+	sp.global_position = global_position + Vector2(0.0, -16.0)
+	sp.z_index = 45
+	sp.one_shot = true
+	sp.explosiveness = 1.0
+	sp.amount = 10 if is_crit else 5
+	sp.lifetime = 0.28
+	sp.spread = 180.0
+	sp.initial_velocity_min = 40.0
+	sp.initial_velocity_max = 95.0
+	sp.gravity = Vector2(0.0, 120.0)
+	sp.scale_amount_min = 2.0
+	sp.scale_amount_max = 4.0
+	sp.color = Color(1.0, 0.82, 0.20) if is_crit else Color(1.0, 0.42, 0.25)
+	get_parent().add_child(sp)
+	sp.emitting = true
+	get_tree().create_timer(0.45).timeout.connect(sp.queue_free)
 
 func _on_died() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/death_boss.wav" if is_boss_enemy else "res://assets/audio/sfx/death_enemy.wav", 0.10, 1.5 if is_boss_enemy else -1.5)

@@ -21,6 +21,7 @@ const ENEMY_MELEE_SCENE := preload("res://scenes/enemies/BaseEnemy.tscn")
 const ENEMY_RANGED_SCENE := preload("res://scenes/enemies/RangedEnemy.tscn")
 const PATH_TEX := preload("res://assets/sprites/tilesets/path_cobble.png")
 const LIGHT_TEX := preload("res://assets/sprites/vfx/light_radial.png")
+const LOOT_DROP_SCENE := preload("res://scenes/interactables/LootDrop.tscn")
 
 @onready var hero: BaseHero = $BaseHero
 @onready var hud: HUD = $HUD
@@ -150,7 +151,7 @@ func _populate_world_richly() -> void:
 			continue
 		_spawn_side_path(dpos)
 		_spawn_detour_pack(dpos, map_idx, rng)
-		_spawn_prop_sprite(props_root, "res://assets/sprites/props/chest_closed.png", dpos + Vector2(0.0, -34.0), 0.65)
+		_spawn_treasure_chest(props_root, dpos + Vector2(0.0, -34.0))
 
 	# Atmospheric banners & blood altar marking the Boss Arena entrance
 	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 40.0, -110.0), 0.95)
@@ -199,7 +200,7 @@ func _populate_world_richly() -> void:
 		var tex_path: String = ruin_paths[i % ruin_paths.size()]
 		var burning := (i % 2 == 0)
 		_spawn_obstacle_prop(props_root, tex_path, pos, Vector2(1.45, 1.45), Vector2(44.0, 20.0), burning)
-		_spawn_prop_sprite(props_root, "res://assets/sprites/props/crate_wood.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 1.4)
+		_spawn_breakable_prop(props_root, "res://assets/sprites/props/barrel_wood.png" if (i % 2 == 0) else "res://assets/sprites/props/urn_runic.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 0.52)
 
 	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
 	var tree_lg := "res://assets/sprites/props/tree_swamp_dead.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/tree_oak.png"
@@ -363,3 +364,81 @@ func _attach_fire_vfx(target: Node2D, offset_pos: Vector2) -> void:
 	smoke.scale_amount_max = 9.0
 	smoke.color = Color(0.18, 0.16, 0.16, 0.55)
 	target.add_child(smoke)
+
+func _spawn_treasure_chest(parent: Node2D, pos: Vector2) -> void:
+	var area := Area2D.new()
+	area.position = pos
+	area.collision_layer = 32
+	area.collision_mask = 2
+
+	var spr := Sprite2D.new()
+	spr.texture = load("res://assets/sprites/props/chest_closed.png") as Texture2D
+	spr.scale = Vector2(0.65, 0.65)
+	area.add_child(spr)
+
+	var shape := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = 22.0
+	shape.shape = c
+	area.add_child(shape)
+
+	var state := {"opened": false}
+	area.body_entered.connect(func(body: Node2D):
+		if not state["opened"] and body.is_in_group("player"):
+			state["opened"] = true
+			spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
+			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.08, 1.0)
+			GameManager.add_souls(20)
+			var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
+			drop.global_position = area.global_position + Vector2(0.0, 18.0)
+			drop.setup(EquipmentData.roll_random_drop(true, 1.25))
+			call_deferred("add_child", drop)
+	)
+	parent.add_child(area)
+
+func _spawn_breakable_prop(parent: Node2D, tex_path: String, pos: Vector2, sc: float) -> void:
+	if not ResourceLoader.exists(tex_path):
+		return
+	var area := Area2D.new()
+	area.position = pos
+	area.collision_layer = 16
+	area.collision_mask = 8
+
+	var spr := Sprite2D.new()
+	spr.texture = load(tex_path) as Texture2D
+	spr.scale = Vector2(sc, sc)
+	area.add_child(spr)
+
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(24.0, 24.0)
+	shape.shape = rect
+	area.add_child(shape)
+
+	var broken := {"done": false}
+	area.area_entered.connect(func(other: Area2D):
+		if broken["done"]:
+			return
+		if other is HitboxComponent:
+			broken["done"] = true
+			AudioManager.play_sfx_path("res://assets/audio/sfx/wall_break.ogg", 0.14, -2.0)
+			GameManager.add_souls(randi_range(6, 12))
+			var sp := CPUParticles2D.new()
+			sp.global_position = area.global_position
+			sp.one_shot = true
+			sp.explosiveness = 1.0
+			sp.amount = 10
+			sp.lifetime = 0.35
+			sp.spread = 180.0
+			sp.initial_velocity_min = 35.0
+			sp.initial_velocity_max = 90.0
+			sp.gravity = Vector2(0.0, 180.0)
+			sp.scale_amount_min = 2.5
+			sp.scale_amount_max = 4.5
+			sp.color = Color(0.58, 0.42, 0.24) if tex_path.contains("barrel") else Color(0.32, 0.85, 0.95)
+			get_parent().add_child(sp)
+			sp.emitting = true
+			get_tree().create_timer(0.5).timeout.connect(sp.queue_free)
+			area.queue_free()
+	)
+	parent.add_child(area)

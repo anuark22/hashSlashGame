@@ -96,6 +96,7 @@ func _ready() -> void:
 	attack_shape.disabled = true
 	slash_arc.visible = false
 	attack_hitbox.hit_landed.connect(_on_attack_hit_landed)
+	health_component.damaged.connect(_on_hero_damaged)
 	health_component.died.connect(_on_died)
 	GameManager.equipment_changed.connect(_apply_equipment_stats)
 	_apply_equipment_stats()
@@ -463,6 +464,23 @@ func _on_attack_hit_landed(_target: Node2D, final_damage: float, _is_crit: bool)
 	combo_system.register_hit(ult_bonus)
 	if lifesteal_pct > 0.0:
 		health_component.heal(final_damage * lifesteal_pct)
+
+func _on_hero_damaged(amount: float, _is_crit: bool) -> void:
+	_shake_strength = maxf(_shake_strength, 3.5)
+	var lbl := Label.new()
+	lbl.text = "-%d" % maxi(1, int(round(amount)))
+	lbl.z_index = 55
+	lbl.global_position = global_position + Vector2(randf_range(-8.0, 8.0), -36.0)
+	lbl.add_theme_font_size_override("font_size", 11)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.26, 0.26))
+	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02))
+	lbl.add_theme_constant_override("outline_size", 2)
+	get_parent().add_child(lbl)
+	var tw := lbl.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 20.0, 0.50)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.50)
+	tw.chain().tween_callback(lbl.queue_free)
 
 func _on_died() -> void:
 	set_physics_process(false)
