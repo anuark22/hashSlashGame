@@ -201,6 +201,12 @@ func _populate_world_richly() -> void:
 		var burning := (i % 2 == 0)
 		_spawn_obstacle_prop(props_root, tex_path, pos, Vector2(1.45, 1.45), Vector2(44.0, 20.0), burning)
 		_spawn_breakable_prop(props_root, "res://assets/sprites/props/barrel_wood.png" if (i % 2 == 0) else "res://assets/sprites/props/urn_runic.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 0.52)
+		if i % 3 == 0:
+			_spawn_prop_sprite(props_root, "res://assets/sprites/props/gravestone_gothic.png", pos + Vector2(-48.0, 22.0), 0.95)
+		elif i % 3 == 1:
+			_spawn_prop_sprite(props_root, "res://assets/sprites/props/soul_lantern.png", pos + Vector2(46.0, 18.0), 0.95)
+		elif is_outdoor_forest:
+			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/cursed_well.png", pos + Vector2(54.0, 22.0), Vector2(0.85, 0.85), Vector2(30.0, 16.0), false)
 
 	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
 	var tree_lg := "res://assets/sprites/props/tree_swamp_dead.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/tree_oak.png"
@@ -208,6 +214,9 @@ func _populate_world_richly() -> void:
 	var bush := "res://assets/sprites/props/bush_dark.png"
 	var log_prop := "res://assets/sprites/props/fallen_log.png"
 	var rock := "res://assets/sprites/props/rock_moss.png"
+	var mush_a := "res://assets/sprites/props/mushroom_glow.png"
+	var mush_b := "res://assets/sprites/props/mushroom_glow_tall.png"
+	var grave := "res://assets/sprites/props/gravestone_gothic.png"
 
 	if is_outdoor_forest:
 		# Dense top & bottom forest walls
@@ -222,6 +231,8 @@ func _populate_world_richly() -> void:
 				_spawn_obstacle_prop(props_root, tpath, Vector2(jx, jy), Vector2(sc, sc), Vector2(22.0, 14.0), false)
 				if rng.randf() < 0.55:
 					_spawn_prop_sprite(props_root, bush, Vector2(jx + rng.randf_range(-34, 34), jy + 18.0), 1.5)
+				elif rng.randf() < 0.35:
+					_spawn_prop_sprite(props_root, mush_a if rng.randf() < 0.5 else mush_b, Vector2(jx + rng.randf_range(-26, 26), jy + 20.0), 0.72)
 
 		# Playable-zone tree clusters & fallen logs that create winding lanes
 		for k in range(34):
@@ -231,21 +242,24 @@ func _populate_world_richly() -> void:
 			if _is_near_any(Vector2(px, py), keep_clear, 145.0):
 				continue
 			var roll := rng.randf()
-			if roll < 0.58:
+			if roll < 0.52:
 				_spawn_obstacle_prop(props_root, tree_lg if rng.randf() < 0.5 else tree_md, Vector2(px, py), Vector2(1.55, 1.55), Vector2(20.0, 12.0), false)
-			elif roll < 0.78:
+			elif roll < 0.70:
 				_spawn_obstacle_prop(props_root, log_prop, Vector2(px, py), Vector2(1.5, 1.5), Vector2(16.0, 26.0), false)
-			elif roll < 0.90:
+			elif roll < 0.82:
 				_spawn_prop_sprite(props_root, bush, Vector2(px, py), 1.5)
+			elif roll < 0.92:
+				_spawn_prop_sprite(props_root, mush_a if rng.randf() < 0.5 else mush_b, Vector2(px, py), 0.78)
 			else:
-				_spawn_prop_sprite(props_root, rock, Vector2(px, py), 1.2)
+				_spawn_prop_sprite(props_root, rock if rng.randf() < 0.5 else grave, Vector2(px, py), 1.0)
 	else:
 		# Dense dungeon/fortress pillars, rubble, pots & braziers
 		for x_step in range(-200, int(max_x) + 300, 140):
 			for y_band in [-250.0, 250.0]:
 				var px := float(x_step) + rng.randf_range(-20.0, 20.0)
 				_spawn_obstacle_prop(props_root, "res://assets/sprites/props/pillar_stone.png", Vector2(px, y_band), Vector2(1.4, 1.4), Vector2(22.0, 14.0), rng.randf() < 0.3)
-				_spawn_prop_sprite(props_root, "res://assets/sprites/props/pot_clay.png", Vector2(px + 26.0, y_band + 14.0), 1.5)
+				var decor := "res://assets/sprites/props/pot_clay.png" if rng.randf() < 0.5 else (grave if rng.randf() < 0.5 else "res://assets/sprites/props/soul_lantern.png")
+				_spawn_prop_sprite(props_root, decor, Vector2(px + 26.0, y_band + 14.0), 1.1 if decor.ends_with("pot_clay.png") else 0.9)
 
 func _is_near_any(pos: Vector2, points: Array[Vector2], radius: float) -> bool:
 	for p in points:
