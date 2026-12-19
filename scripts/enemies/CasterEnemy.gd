@@ -3,7 +3,7 @@ extends BaseEnemy
 
 ## Necromancer Acolyte: keeps mid-range and fires a 3-orb shadow fan volley.
 
-const PROJ_SCENE := preload("res://scenes/vfx/Projectile.tscn")
+const PROJ_SCENE := preload("res://scenes/combat/Projectile.tscn")
 
 var _cast_cd: float = 2.8
 
@@ -47,6 +47,8 @@ func _fire_fan() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/arcane_zap.ogg", 0.12, -2.5)
 	for deg in [-22.0, 0.0, 22.0]:
 		var p := PROJ_SCENE.instantiate() as Projectile
+		p.is_player_projectile = false
 		p.global_position = global_position + base_dir * 18.0
-		p.setup(base_dir.rotated(deg_to_rad(deg)), base_damage, Color(0.65, 0.35, 1.0), 185.0, false, 0)
 		get_parent().add_child(p)
+		var dmg := base_damage * (GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0)
+		p.setup(base_dir.rotated(deg_to_rad(deg)), dmg, 0.0, Color(0.65, 0.35, 1.0), 185.0, 0)

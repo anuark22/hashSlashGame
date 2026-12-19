@@ -195,3 +195,11 @@ func _test_scene_instantiation() -> void:
 			_assert(spr != null and not spr.region_enabled, "Enemy sprite region disabled for sheet: %s" % s.get_file())
 		if inst:
 			inst.free()
+	for es in [
+		"res://scripts/enemies/DasherEnemy.gd",
+		"res://scripts/enemies/BomberEnemy.gd",
+		"res://scripts/enemies/BruteEnemy.gd",
+		"res://scripts/enemies/CasterEnemy.gd"
+	]:
+		var scr := load(es) as Script
+		_assert(scr != null and scr.can_instantiate(), "Enemy script valid: %s" % es.get_file())

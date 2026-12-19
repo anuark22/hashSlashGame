@@ -98,4 +98,8 @@
 [PASS] Scene & script valid: TorchProp.tscn
 [PASS] Scene & script valid: CheckpointShrine.tscn
 [PASS] Scene & script valid: Projectile.tscn
-=== RESULT: 99 PASSED, 0 FAILED ===
+[PASS] Enemy script valid: DasherEnemy.gd
+[PASS] Enemy script valid: BomberEnemy.gd
+[PASS] Enemy script valid: BruteEnemy.gd
+[PASS] Enemy script valid: CasterEnemy.gd
+=== RESULT: 103 PASSED, 0 FAILED ===
