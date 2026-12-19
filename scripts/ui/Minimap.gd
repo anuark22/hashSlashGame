@@ -10,12 +10,20 @@ extends PanelContainer
 @onready var canvas: Control = $Canvas
 
 var _hero: Node2D = null
+var _route_points: Array[Vector2] = []
 
 func _ready() -> void:
 	canvas.draw.connect(_on_canvas_draw)
 
 func bind_hero(hero: Node2D) -> void:
 	_hero = hero
+
+func set_route(points: Array[Vector2], bounds_min: Vector2, bounds_max: Vector2) -> void:
+	_route_points = points.duplicate()
+	map_min = bounds_min
+	map_max = bounds_max
+	if canvas != null:
+		canvas.queue_redraw()
 
 func _process(_delta: float) -> void:
 	canvas.queue_redraw()
@@ -29,6 +37,14 @@ func _on_canvas_draw() -> void:
 	var root := get_tree().current_scene
 	if root == null:
 		return
+
+	# Winding trajectory line
+	if _route_points.size() >= 2:
+		var mapped := PackedVector2Array()
+		for p in _route_points:
+			mapped.append(_world_to_map(p))
+		canvas.draw_polyline(mapped, Color(0.55, 0.48, 0.36, 0.85), 3.0, true)
+		canvas.draw_polyline(mapped, Color(0.82, 0.72, 0.52, 0.55), 1.4, true)
 
 	# Enemies
 	for node in root.get_children():

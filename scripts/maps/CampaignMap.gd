@@ -30,11 +30,26 @@ const LOOT_DROP_SCENE := preload("res://scenes/interactables/LootDrop.tscn")
 @onready var portal: PortalGate = $PortalGate
 
 var _boss_triggered: bool = false
+var _route_points: Array[Vector2] = []
+var _route_min: Vector2 = Vector2(-900.0, -560.0)
+var _route_max: Vector2 = Vector2(4900.0, 560.0)
+var _boss_trigger_pos: Vector2 = Vector2(3550.0, 0.0)
+var _secret_pos: Vector2 = Vector2(2260.0, -270.0)
+var _detour_centers: Array[Vector2] = []
+
+func get_route_points() -> Array[Vector2]:
+	return _route_points
+
+func get_route_bounds() -> Rect2:
+	return Rect2(_route_min, _route_max - _route_min)
 
 func _ready() -> void:
+	_build_winding_route()
 	_populate_world_richly()
 	_apply_biome_atmosphere()
 	hud.bind_hero(hero)
+	if hud.minimap != null and hud.minimap.has_method("set_route"):
+		hud.minimap.set_route(_route_points, _route_min, _route_max)
 	hud.set_quest(quest_key)
 	hud.show_banner(intro_key, 3.8)
 	boss.boss_defeated.connect(_on_boss_defeated)
@@ -104,7 +119,9 @@ func _apply_biome_atmosphere() -> void:
 
 func _process(_delta: float) -> void:
 	if not _boss_triggered and hero != null and boss != null:
-		if hero.global_position.x >= boss_trigger_x:
+		var near_trigger := hero.global_position.distance_to(_boss_trigger_pos) <= 210.0
+		var near_boss := hero.global_position.distance_to(boss.global_position) <= 270.0
+		if near_trigger or near_boss:
 			_boss_triggered = true
 			if boss.has_method("awaken"):
 				boss.awaken()
@@ -123,6 +140,388 @@ func _on_boss_defeated() -> void:
 		hud.show_boon_choices()
 	portal.activate()
 
+func _get_map_waypoints(map_idx: int) -> Array[Vector2]:
+	match map_idx:
+		1: # Oakhaven — Gentle uphill curving forest climb
+			return [
+				Vector2(-240, 260),
+				Vector2(260, 220),
+				Vector2(680, 40),
+				Vector2(1180, -140),
+				Vector2(1680, -280),
+				Vector2(2180, -120),
+				Vector2(2660, 90),
+				Vector2(3160, -160),
+				Vector2(3640, -300),
+				Vector2(4100, -300)
+			]
+		2: # Whispering Mire — Wide serpentine swamp S-curves
+			return [
+				Vector2(-240, 0),
+				Vector2(280, 280),
+				Vector2(780, 320),
+				Vector2(1180, -120),
+				Vector2(1620, -360),
+				Vector2(2120, -220),
+				Vector2(2480, 260),
+				Vector2(2980, 320),
+				Vector2(3460, 0),
+				Vector2(3980, -80)
+			]
+		3: # Catacombs — Angular subterranean zigzag halls
+			return [
+				Vector2(-240, 220),
+				Vector2(460, 220),
+				Vector2(460, -240),
+				Vector2(1180, -240),
+				Vector2(1180, 260),
+				Vector2(1980, 260),
+				Vector2(1980, -280),
+				Vector2(2820, -280),
+				Vector2(3180, 0),
+				Vector2(3720, 0)
+			]
+		4: # Sunken Crypts — Deep descending loop climbing to the sanctum
+			return [
+				Vector2(-240, -260),
+				Vector2(380, -180),
+				Vector2(720, 220),
+				Vector2(1240, 420),
+				Vector2(1860, 360),
+				Vector2(2280, 40),
+				Vector2(2560, -320),
+				Vector2(3080, -360),
+				Vector2(3540, -120),
+				Vector2(4020, -120)
+			]
+		5: # Emerald Blight — Winding spiral spore trail
+			return [
+				Vector2(-240, 120),
+				Vector2(280, -260),
+				Vector2(860, -340),
+				Vector2(1320, 40),
+				Vector2(1740, 340),
+				Vector2(2280, 180),
+				Vector2(2560, -240),
+				Vector2(3120, -340),
+				Vector2(3580, 40),
+				Vector2(4060, 40)
+			]
+		6: # Clockwork Abbey — Grand diagonal stair-step ascent
+			return [
+				Vector2(-240, 420),
+				Vector2(420, 420),
+				Vector2(680, 120),
+				Vector2(1320, 120),
+				Vector2(1620, -180),
+				Vector2(2260, -180),
+				Vector2(2560, -480),
+				Vector2(3220, -480),
+				Vector2(3620, -480),
+				Vector2(4040, -480)
+			]
+		7: # Magma Forges — Steep mountain switchback climb
+			return [
+				Vector2(-240, 520),
+				Vector2(620, 480),
+				Vector2(980, 240),
+				Vector2(420, 0),
+				Vector2(820, -260),
+				Vector2(1580, -320),
+				Vector2(1240, -620),
+				Vector2(1980, -780),
+				Vector2(2680, -780),
+				Vector2(3180, -780)
+			]
+		8: # Bastion — Fortified L-turn ramparts & gatehouse
+			return [
+				Vector2(-240, 320),
+				Vector2(680, 320),
+				Vector2(1460, 320),
+				Vector2(1860, 260),
+				Vector2(1860, -260),
+				Vector2(1860, -620),
+				Vector2(2460, -620),
+				Vector2(3060, -460),
+				Vector2(3540, -460),
+				Vector2(3980, -460)
+			]
+		9: # Ashen Ramparts — High-altitude alpine ridge zig-zag
+			return [
+				Vector2(-240, 480),
+				Vector2(380, 220),
+				Vector2(980, 380),
+				Vector2(1480, 0),
+				Vector2(2040, -180),
+				Vector2(2360, -520),
+				Vector2(2920, -420),
+				Vector2(3320, -740),
+				Vector2(3820, -740),
+				Vector2(4220, -740)
+			]
+		_: # Map 10 Citadel — Grand ceremonial ascending causeway
+			return [
+				Vector2(-240, 540),
+				Vector2(360, 380),
+				Vector2(980, 440),
+				Vector2(1420, 140),
+				Vector2(1080, -160),
+				Vector2(1680, -420),
+				Vector2(2360, -340),
+				Vector2(2880, -680),
+				Vector2(3480, -720),
+				Vector2(4040, -720)
+			]
+
+func _get_route_texture(map_idx: int) -> Texture2D:
+	if map_idx in [2, 5]:
+		var bridge := "res://assets/sprites/tilesets/path_wood_bridge.png"
+		if ResourceLoader.exists(bridge):
+			return load(bridge) as Texture2D
+	elif map_idx in [6, 7, 8, 9, 10]:
+		var stairs := "res://assets/sprites/tilesets/path_stone_stairs.png"
+		if ResourceLoader.exists(stairs):
+			return load(stairs) as Texture2D
+	return PATH_TEX
+
+func _sample_route(t: float) -> Vector2:
+	if _route_points.is_empty():
+		return Vector2.ZERO
+	if _route_points.size() == 1:
+		return _route_points[0]
+	var total := 0.0
+	var seg_lens: Array[float] = []
+	for i in range(_route_points.size() - 1):
+		var l := _route_points[i].distance_to(_route_points[i + 1])
+		seg_lens.append(l)
+		total += l
+	if total <= 0.001:
+		return _route_points[0]
+	var target := clampf(t, 0.0, 1.0) * total
+	var acc := 0.0
+	for i in range(seg_lens.size()):
+		var l := seg_lens[i]
+		if acc + l >= target:
+			var local_t := (target - acc) / maxf(l, 0.001)
+			return _route_points[i].lerp(_route_points[i + 1], local_t)
+		acc += l
+	return _route_points[_route_points.size() - 1]
+
+func _sample_route_tangent(t: float) -> Vector2:
+	var a := _sample_route(maxf(0.0, t - 0.02))
+	var b := _sample_route(minf(1.0, t + 0.02))
+	var d := b - a
+	return d.normalized() if d.length_squared() > 0.0001 else Vector2.RIGHT
+
+func _dist_to_route(pos: Vector2) -> float:
+	if _route_points.is_empty():
+		return 9999.0
+	var best := 999999.0
+	for i in range(_route_points.size() - 1):
+		var a := _route_points[i]
+		var b := _route_points[i + 1]
+		var closest := Geometry2D.get_closest_point_to_segment(pos, a, b)
+		best = minf(best, pos.distance_to(closest))
+	return best
+
+func _build_winding_route() -> void:
+	var map_idx := _parse_map_index()
+	_route_points = _get_map_waypoints(map_idx)
+
+	var min_x := _route_points[0].x
+	var max_x := _route_points[0].x
+	var min_y := _route_points[0].y
+	var max_y := _route_points[0].y
+	for p in _route_points:
+		min_x = minf(min_x, p.x)
+		max_x = maxf(max_x, p.x)
+		min_y = minf(min_y, p.y)
+		max_y = maxf(max_y, p.y)
+
+	_route_min = Vector2(min_x - 620.0, min_y - 520.0)
+	_route_max = Vector2(max_x + 760.0, max_y + 520.0)
+
+	# Expand Ground polygon to cover the entire winding map + margin
+	var ground := get_node_or_null("Ground") as Polygon2D
+	if ground != null:
+		ground.polygon = PackedVector2Array([
+			Vector2(_route_min.x - 160.0, _route_min.y - 160.0),
+			Vector2(_route_max.x + 160.0, _route_min.y - 160.0),
+			Vector2(_route_max.x + 160.0, _route_max.y + 160.0),
+			Vector2(_route_min.x - 160.0, _route_max.y + 160.0)
+		])
+
+	# Hide old straight CobbleMain road if present
+	var old_cobble := get_node_or_null("CobbleMain") as CanvasItem
+	if old_cobble != null:
+		old_cobble.visible = false
+
+	# Rebuild LongArenaBounds collision walls to match the winding bounding box
+	var bounds := get_node_or_null("LongArenaBounds") as StaticBody2D
+	if bounds != null:
+		var bw := _route_max.x - _route_min.x
+		var bh := _route_max.y - _route_min.y
+		var cx := (_route_min.x + _route_max.x) * 0.5
+		var cy := (_route_min.y + _route_max.y) * 0.5
+		var top_w := bounds.get_node_or_null("TopWall") as CollisionShape2D
+		var bot_w := bounds.get_node_or_null("BottomWall") as CollisionShape2D
+		var left_w := bounds.get_node_or_null("LeftWall") as CollisionShape2D
+		var right_w := bounds.get_node_or_null("RightWall") as CollisionShape2D
+		if top_w != null:
+			top_w.position = Vector2(cx, _route_min.y + 12.0)
+			var hs := RectangleShape2D.new()
+			hs.size = Vector2(bw + 40.0, 24.0)
+			top_w.shape = hs
+			if bot_w != null:
+				bot_w.position = Vector2(cx, _route_max.y - 12.0)
+				bot_w.shape = hs
+		if left_w != null:
+			left_w.position = Vector2(_route_min.x + 12.0, cy)
+			var vs := RectangleShape2D.new()
+			vs.size = Vector2(24.0, bh + 40.0)
+			left_w.shape = vs
+			if right_w != null:
+				right_w.position = Vector2(_route_max.x - 12.0, cy)
+				right_w.shape = vs
+
+	# Clear old straight-line placeholder trees/houses/rocks in Props
+	var props_root := get_node_or_null("Props") as Node2D
+	if props_root != null:
+		for ch in props_root.get_children():
+			var n := String(ch.name)
+			if n.begins_with("Tree") or n.begins_with("House") or n.begins_with("Rock"):
+				ch.queue_free()
+
+	# Render the winding main road (border + tiled texture)
+	var packed := PackedVector2Array(_route_points)
+	var road_border := Line2D.new()
+	road_border.name = "WindingRoadBorder"
+	road_border.z_index = -9
+	road_border.points = packed
+	road_border.width = 166.0
+	road_border.joint_mode = Line2D.LINE_JOINT_ROUND
+	road_border.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	road_border.end_cap_mode = Line2D.LINE_CAP_ROUND
+	if map_idx in [7, 9, 10] and ResourceLoader.exists("res://assets/sprites/tilesets/wall_cliff_mountain.png"):
+		road_border.texture = load("res://assets/sprites/tilesets/wall_cliff_mountain.png") as Texture2D
+		road_border.texture_mode = Line2D.LINE_TEXTURE_TILE
+		road_border.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		road_border.default_color = Color(0.75, 0.72, 0.70, 0.92)
+	else:
+		road_border.default_color = Color(0.14, 0.12, 0.10, 0.65)
+	add_child(road_border)
+
+	var road := Line2D.new()
+	road.name = "WindingRoad"
+	road.z_index = -9
+	road.points = packed
+	road.width = 144.0
+	road.texture = _get_route_texture(map_idx)
+	road.texture_mode = Line2D.LINE_TEXTURE_TILE
+	road.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	road.joint_mode = Line2D.LINE_JOINT_ROUND
+	road.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	road.end_cap_mode = Line2D.LINE_CAP_ROUND
+	road.default_color = Color(0.95, 0.92, 0.88, 0.98)
+	add_child(road)
+
+	# Render a wide stone plaza at the Boss Arena end
+	var boss_pos := _route_points[_route_points.size() - 1]
+	var plaza := Polygon2D.new()
+	plaza.name = "BossArenaPlaza"
+	plaza.z_index = -9
+	plaza.texture = PATH_TEX
+	plaza.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	plaza.color = Color(0.86, 0.82, 0.80, 0.96)
+	var p_pts := PackedVector2Array()
+	for i in range(16):
+		var a := float(i) * TAU / 16.0
+		p_pts.append(boss_pos + Vector2(cos(a) * 280.0, sin(a) * 210.0))
+	plaza.polygon = p_pts
+	add_child(plaza)
+
+	# Update Camera2D limits on the hero so climbing vertically works smoothly
+	if hero != null:
+		hero.position = _route_points[0]
+		var cam := hero.get_node_or_null("Camera2D") as Camera2D
+		if cam != null:
+			cam.limit_left = int(_route_min.x)
+			cam.limit_top = int(_route_min.y)
+			cam.limit_right = int(_route_max.x)
+			cam.limit_bottom = int(_route_max.y)
+
+	# Position Boss, Portal, Trigger, Checkpoint, Secret Chamber along the curve
+	var end_dir := _sample_route_tangent(0.98)
+	if absf(end_dir.x) < 0.2:
+		end_dir = Vector2.RIGHT
+	_boss_trigger_pos = _sample_route(0.85)
+	if boss != null:
+		boss.position = boss_pos
+	if portal != null:
+		portal.position = boss_pos + end_dir * 235.0
+
+	var chk := get_node_or_null("CheckpointShrine") as Node2D
+	if chk != null:
+		var chk_t := 0.74
+		var chk_tan := _sample_route_tangent(chk_t)
+		var chk_norm := Vector2(-chk_tan.y, chk_tan.x)
+		chk.position = _sample_route(chk_t) + chk_norm * 58.0
+
+	# Secret chamber branches off ~48% along the route
+	var sec_anchor := _sample_route(0.48)
+	var sec_tan := _sample_route_tangent(0.48)
+	var sec_norm := Vector2(-sec_tan.y, sec_tan.x)
+	if sec_norm.y > 0.0:
+		sec_norm = -sec_norm
+	_secret_pos = sec_anchor + sec_norm * 245.0
+	var secret := get_node_or_null("SecretChamber") as Node2D
+	if secret != null:
+		secret.position = _secret_pos
+	var hwall := get_node_or_null("HiddenWall1") as Node2D
+	if hwall != null:
+		hwall.position = sec_anchor + sec_norm * 165.0
+	if lore_scroll != null:
+		lore_scroll.position = _secret_pos
+
+	# Distribute existing Wave enemies, Spikes, and Torches along the winding curve
+	var wave_nodes: Array[Node2D] = []
+	var spike_nodes: Array[Node2D] = []
+	var torch_nodes: Array[Node2D] = []
+	for ch in get_children():
+		if ch is Node2D:
+			var n := String(ch.name)
+			if n.begins_with("Wave"):
+				wave_nodes.append(ch as Node2D)
+			elif n.begins_with("Spike"):
+				spike_nodes.append(ch as Node2D)
+			elif n.begins_with("Torch"):
+				torch_nodes.append(ch as Node2D)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(name) + 77
+	for i in range(wave_nodes.size()):
+		var t := lerpf(0.10, 0.78, float(i) / maxf(1.0, float(wave_nodes.size() - 1)))
+		var base_p := _sample_route(t)
+		var tang := _sample_route_tangent(t)
+		var nrm := Vector2(-tang.y, tang.x)
+		wave_nodes[i].position = base_p + nrm * rng.randf_range(-44.0, 44.0)
+
+	for i in range(spike_nodes.size()):
+		var t := lerpf(0.18, 0.70, float(i) / maxf(1.0, float(spike_nodes.size() - 1)))
+		spike_nodes[i].position = _sample_route(t)
+
+	for i in range(torch_nodes.size()):
+		var t := lerpf(0.05, 0.90, float(i) / maxf(1.0, float(torch_nodes.size() - 1)))
+		var tang := _sample_route_tangent(t)
+		var nrm := Vector2(-tang.y, tang.x)
+		torch_nodes[i].position = _sample_route(t) + nrm * (82.0 if (i % 2 == 0) else -82.0)
+
+	# Keep AtmosphereParticles centered over the full route bounding box
+	var atm := get_node_or_null("AtmosphereParticles") as CPUParticles2D
+	if atm != null:
+		atm.position = (_route_min + _route_max) * 0.5
+		atm.emission_rect_extents = (_route_max - _route_min) * 0.5
+
 func _populate_world_richly() -> void:
 	var props_root := get_node_or_null("Props") as Node2D
 	if props_root == null:
@@ -136,36 +535,50 @@ func _populate_world_richly() -> void:
 
 	var map_idx := _parse_map_index()
 	var is_outdoor_forest := map_idx in [1, 2, 5, 8]
-	var max_x := maxf(1800.0, boss_trigger_x - 160.0)
+	var is_mountain := map_idx in [7, 9, 10]
+	var boss_pos := _route_points[_route_points.size() - 1] if not _route_points.is_empty() else Vector2(4100.0, 0.0)
 
-	# 1. Branched side paths & enemy clearings so traversal is never a straight line
-	var detours: Array[Vector2] = [
-		Vector2(420.0, -210.0),
-		Vector2(980.0, 215.0),
-		Vector2(1560.0, -215.0),
-		Vector2(2180.0, 210.0),
-		Vector2(2760.0, -205.0)
-	]
-	for dpos in detours:
-		if dpos.x >= max_x - 180.0:
-			continue
-		_spawn_side_path(dpos)
+	# 1. Branched side paths & enemy clearings curving off the winding main route
+	_detour_centers.clear()
+	var detour_ts: Array[float] = [0.22, 0.36, 0.60, 0.72]
+	for idx_d in range(detour_ts.size()):
+		var t: float = detour_ts[idx_d]
+		var anchor := _sample_route(t)
+		var tang := _sample_route_tangent(t)
+		var nrm := Vector2(-tang.y, tang.x)
+		var side := -1.0 if (idx_d % 2 == 0) else 1.0
+		var dpos := anchor + nrm * (side * 225.0)
+		_detour_centers.append(dpos)
+		_spawn_side_path_segment(anchor, dpos)
 		_spawn_detour_pack(dpos, map_idx, rng)
-		_spawn_treasure_chest(props_root, dpos + Vector2(0.0, -34.0))
+		_spawn_treasure_chest(props_root, dpos + nrm * (side * 34.0))
 
-	# Atmospheric banners, ruined gothic arch, soul lanterns, blood fountain & candles marking the Boss Arena entrance
-	_spawn_prop_sprite(props_root, "res://assets/sprites/props/ruined_arch.png", Vector2(max_x - 35.0, -32.0), 1.25)
-	_spawn_prop_sprite(props_root, "res://assets/sprites/props/skull_banner.png", Vector2(max_x - 85.0, -110.0), 0.95)
-	_spawn_prop_sprite(props_root, "res://assets/sprites/props/skull_banner.png", Vector2(max_x - 85.0, 110.0), 0.95)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, -96.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, 88.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", Vector2(max_x - 52.0, 26.0), 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.55)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", Vector2(max_x - 105.0, -78.0), 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", Vector2(max_x - 105.0, 78.0), 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/blood_fountain.png", Vector2(max_x - 140.0, 132.0), 0.85, Color(1.0, 0.18, 0.22), 0.95, 0.58)
-	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", Vector2(max_x - 135.0, -135.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
+	# Atmospheric banners, ruined gothic arch, soul lanterns, blood fountain & candles framing Boss Arena entry
+	var gate_pos := _boss_trigger_pos
+	var gate_tan := _sample_route_tangent(0.85)
+	var gate_nrm := Vector2(-gate_tan.y, gate_tan.x)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/ruined_arch.png", gate_pos + Vector2(0.0, -28.0), 1.25)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/skull_banner.png", gate_pos + gate_nrm * 105.0, 0.95)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/skull_banner.png", gate_pos - gate_nrm * 105.0, 0.95)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", gate_pos + gate_tan * 45.0 + gate_nrm * 96.0, 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", gate_pos + gate_tan * 45.0 - gate_nrm * 96.0, 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", gate_pos - gate_tan * 28.0 + gate_nrm * 32.0, 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.55)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", gate_pos - gate_tan * 42.0 + gate_nrm * 82.0, 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", gate_pos - gate_tan * 42.0 - gate_nrm * 82.0, 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/blood_fountain.png", boss_pos + Vector2(-145.0, 145.0), 0.85, Color(1.0, 0.18, 0.22), 0.95, 0.58)
+	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", boss_pos + Vector2(-145.0, -145.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
 
-	# 2. Ruined & burning structures WITH collision along the route
+	# Keep clear list (spawn, boss arena, secret chamber, detours, checkpoint, portal)
+	var keep_clear: Array[Vector2] = [boss_pos, _secret_pos, _boss_trigger_pos]
+	if not _route_points.is_empty():
+		keep_clear.append(_route_points[0])
+	for d in _detour_centers:
+		keep_clear.append(d)
+	for child in get_children():
+		if child is Node2D and (child.name.begins_with("Secret") or child.name.begins_with("Hidden") or child.name.begins_with("Checkpoint") or child.name.begins_with("Lore") or child.name.begins_with("Portal")):
+			keep_clear.append((child as Node2D).position)
+
+	# 2. Ruined & burning structures WITH collision lining the winding route
 	var ruin_paths: Array[String] = [
 		"res://assets/sprites/props/ruin_cottage.png",
 		"res://assets/sprites/props/broken_cart.png",
@@ -184,43 +597,27 @@ func _populate_world_richly() -> void:
 			"res://assets/sprites/props/blood_fountain.png"
 		]
 
-	var ruin_spots: Array[Vector2] = [
-		Vector2(290.0, -110.0),
-		Vector2(620.0, 125.0),
-		Vector2(880.0, -125.0),
-		Vector2(1240.0, 95.0),
-		Vector2(1480.0, -110.0),
-		Vector2(1820.0, 120.0),
-		Vector2(2080.0, -120.0),
-		Vector2(2440.0, 110.0),
-		Vector2(2920.0, -115.0),
-		Vector2(3180.0, 125.0)
-	]
-	var keep_clear: Array[Vector2] = [Vector2.ZERO]
-	for child in get_children():
-		if child is Node2D and (child.name.begins_with("Secret") or child.name.begins_with("Hidden") or child.name.begins_with("Checkpoint") or child.name.begins_with("Lore") or child.name.begins_with("Portal")):
-			keep_clear.append((child as Node2D).position)
-
-	for i in range(ruin_spots.size()):
-		var pos := ruin_spots[i]
-		if pos.x >= max_x - 100.0 or _is_near_any(pos, keep_clear, 130.0):
+	for i in range(10):
+		var t := lerpf(0.08, 0.80, float(i) / 9.0)
+		var anchor := _sample_route(t)
+		var tang := _sample_route_tangent(t)
+		var nrm := Vector2(-tang.y, tang.x)
+		var side := -1.0 if (i % 2 == 0) else 1.0
+		var pos := anchor + nrm * (side * rng.randf_range(128.0, 158.0))
+		if _is_near_any(pos, keep_clear, 140.0):
 			continue
 		var tex_path: String = ruin_paths[i % ruin_paths.size()]
 		var burning := (i % 2 == 0)
-		_spawn_obstacle_prop(props_root, tex_path, pos, Vector2(1.45, 1.45), Vector2(44.0, 20.0), burning)
-		_spawn_breakable_prop(props_root, "res://assets/sprites/props/barrel_wood.png" if (i % 2 == 0) else "res://assets/sprites/props/urn_runic.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 0.52)
+		_spawn_obstacle_prop(props_root, tex_path, pos, Vector2(1.42, 1.42), Vector2(44.0, 20.0), burning)
+		_spawn_breakable_prop(props_root, "res://assets/sprites/props/barrel_wood.png" if (i % 2 == 0) else "res://assets/sprites/props/urn_runic.png", anchor + nrm * (side * 86.0), 0.52)
 		if i % 3 == 0:
-			_spawn_prop_sprite(props_root, "res://assets/sprites/props/demon_skull_trophy.png" if (i % 2 == 0) else "res://assets/sprites/props/bone_shrine.png", pos + Vector2(-48.0, 22.0), 0.90)
+			_spawn_prop_sprite(props_root, "res://assets/sprites/props/demon_skull_trophy.png" if (i % 2 == 0) else "res://assets/sprites/props/bone_shrine.png", pos + Vector2(-42.0, 20.0), 0.90)
 		elif i % 3 == 1:
-			_spawn_glow_prop(props_root, "res://assets/sprites/props/lantern_post.png" if is_outdoor_forest else "res://assets/sprites/props/iron_brazier_lit.png", pos + Vector2(46.0, 18.0), 0.92, Color(1.0, 0.62, 0.22), 1.05, 0.60)
-		elif map_idx >= 7:
-			_spawn_glow_prop(props_root, "res://assets/sprites/props/burning_stump.png", pos + Vector2(54.0, 20.0), 0.90, Color(1.0, 0.45, 0.14), 1.0, 0.60)
-		elif is_outdoor_forest:
-			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/cursed_well.png", pos + Vector2(54.0, 22.0), Vector2(0.85, 0.85), Vector2(30.0, 16.0), false)
-		else:
-			_spawn_glow_prop(props_root, "res://assets/sprites/props/magic_obelisk.png" if (i % 2 == 0) else "res://assets/sprites/props/ritual_candle.png", pos + Vector2(48.0, 20.0), 0.85 if (i % 2 == 0) else 0.72, Color(0.25, 0.88, 1.0) if (i % 2 == 0) else Color(1.0, 0.62, 0.24), 0.88, 0.55)
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/lantern_post.png" if is_outdoor_forest else "res://assets/sprites/props/iron_brazier_lit.png", pos + Vector2(42.0, 18.0), 0.92, Color(1.0, 0.62, 0.22), 1.05, 0.60)
+		elif is_mountain:
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/burning_stump.png", pos + Vector2(48.0, 20.0), 0.90, Color(1.0, 0.45, 0.14), 1.0, 0.60)
 
-	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
+	# 3. Dense corridor-aware forest walls, mountain cliffs, or dungeon pillars guiding the player
 	var tree_lg := "res://assets/sprites/props/dead_willow.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/oak_dark.png"
 	var tree_md := "res://assets/sprites/props/oak_dark.png" if (map_idx == 1 or map_idx == 8) else "res://assets/sprites/props/dead_willow.png"
 	var bush := "res://assets/sprites/props/swamp_reeds.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/pine_dark.png"
@@ -231,53 +628,55 @@ func _populate_world_richly() -> void:
 	var grave := "res://assets/sprites/props/gravestone_gothic.png"
 	var crystal := "res://assets/sprites/props/arcane_crystal.png"
 
-	if is_outdoor_forest:
-		# Dense top & bottom forest walls
-		for x_step in range(-400, int(max_x) + 450, 82):
-			for y_band in [-360.0, -290.0, 290.0, 365.0]:
-				var jx: float = float(x_step) + rng.randf_range(-28.0, 28.0)
-				var jy: float = float(y_band) + rng.randf_range(-24.0, 24.0)
-				if _is_near_any(Vector2(jx, jy), keep_clear, 125.0):
-					continue
-				var tpath := tree_lg if rng.randf() < 0.6 else tree_md
-				var sc := rng.randf_range(1.45, 1.85)
-				_spawn_obstacle_prop(props_root, tpath, Vector2(jx, jy), Vector2(sc, sc), Vector2(22.0, 14.0), false)
-				if rng.randf() < 0.55:
-					_spawn_prop_sprite(props_root, bush, Vector2(jx + rng.randf_range(-34, 34), jy + 18.0), 1.5)
-				elif rng.randf() < 0.35:
-					_spawn_prop_sprite(props_root, mush_a if rng.randf() < 0.5 else mush_b, Vector2(jx + rng.randf_range(-26, 26), jy + 20.0), 0.72)
-
-		# Playable-zone tree clusters & fallen logs that create winding lanes
-		for k in range(34):
-			var px := rng.randf_range(160.0, max_x - 120.0)
-			var side := -1.0 if (k % 2 == 0) else 1.0
-			var py := side * rng.randf_range(85.0, 250.0)
-			if _is_near_any(Vector2(px, py), keep_clear, 145.0):
-				continue
-			var roll := rng.randf()
-			if roll < 0.52:
-				_spawn_obstacle_prop(props_root, tree_lg if rng.randf() < 0.5 else tree_md, Vector2(px, py), Vector2(1.55, 1.55), Vector2(20.0, 12.0), false)
-			elif roll < 0.70:
-				_spawn_obstacle_prop(props_root, log_prop, Vector2(px, py), Vector2(1.5, 1.5), Vector2(16.0, 26.0), false)
-			elif roll < 0.82:
-				_spawn_prop_sprite(props_root, bush, Vector2(px, py), 1.5)
-			elif roll < 0.92:
-				_spawn_glow_prop(props_root, mush_a if rng.randf() < 0.5 else mush_b, Vector2(px, py), 0.78, Color(0.22, 0.88, 1.0), 0.55, 0.42)
-			else:
-				_spawn_prop_sprite(props_root, rock if rng.randf() < 0.5 else grave, Vector2(px, py), 1.0)
-	else:
-		# Dense dungeon/fortress pillars, rubble, pots & braziers
-		for x_step in range(-200, int(max_x) + 300, 140):
-			for y_band in [-250.0, 250.0]:
-				var px := float(x_step) + rng.randf_range(-20.0, 20.0)
-				_spawn_obstacle_prop(props_root, "res://assets/sprites/props/broken_pillar.png", Vector2(px, y_band), Vector2(1.05, 1.05), Vector2(22.0, 14.0), rng.randf() < 0.22)
-				var decor := "res://assets/sprites/props/sarcophagus_moss.png" if rng.randf() < 0.25 else (crystal if rng.randf() < 0.45 else ("res://assets/sprites/props/iron_brazier_lit.png" if rng.randf() < 0.72 else grave))
-				if decor.ends_with("iron_brazier_lit.png"):
-					_spawn_glow_prop(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.85, Color(1.0, 0.56, 0.16), 0.9, 0.52)
-				elif decor.ends_with("arcane_crystal.png"):
-					_spawn_glow_prop(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.82, Color(0.76, 0.34, 1.0), 0.85, 0.52)
+	var step_x := 112.0 if is_outdoor_forest else 128.0
+	var step_y := 104.0 if is_outdoor_forest else 124.0
+	var y_cur := _route_min.y + 80.0
+	while y_cur < _route_max.y - 60.0:
+		var x_cur := _route_min.x + 80.0
+		while x_cur < _route_max.x - 60.0:
+			var p := Vector2(x_cur + rng.randf_range(-28.0, 28.0), y_cur + rng.randf_range(-24.0, 24.0))
+			var d_route := _dist_to_route(p)
+			# Only populate dense walls just outside the walkable corridor (keep performance crisp by capping outer void)
+			if d_route >= 118.0 and d_route <= 360.0 and p.distance_to(boss_pos) > 280.0 and not _is_near_any(p, keep_clear, 130.0):
+				if is_outdoor_forest:
+					var tpath := tree_lg if rng.randf() < 0.58 else tree_md
+					var sc := rng.randf_range(1.42, 1.82)
+					_spawn_obstacle_prop(props_root, tpath, p, Vector2(sc, sc), Vector2(22.0, 14.0), false)
+					if rng.randf() < 0.42:
+						_spawn_prop_sprite(props_root, bush, p + Vector2(rng.randf_range(-32, 32), 18.0), 1.45)
+					elif rng.randf() < 0.22:
+						_spawn_glow_prop(props_root, mush_a if rng.randf() < 0.5 else mush_b, p + Vector2(rng.randf_range(-24, 24), 20.0), 0.72, Color(0.22, 0.88, 1.0), 0.55, 0.42)
+				elif is_mountain:
+					var roll := rng.randf()
+					if roll < 0.62:
+						_spawn_obstacle_prop(props_root, rock, p, Vector2(rng.randf_range(1.35, 1.85), rng.randf_range(1.35, 1.85)), Vector2(28.0, 18.0), false)
+					elif roll < 0.82:
+						_spawn_obstacle_prop(props_root, "res://assets/sprites/props/broken_pillar.png", p, Vector2(1.1, 1.1), Vector2(22.0, 14.0), rng.randf() < 0.35)
+					else:
+						_spawn_glow_prop(props_root, "res://assets/sprites/props/burning_stump.png" if rng.randf() < 0.5 else "res://assets/sprites/props/iron_brazier_lit.png", p, 0.88, Color(1.0, 0.48, 0.14), 0.95, 0.56)
 				else:
-					_spawn_prop_sprite(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.85)
+					var roll := rng.randf()
+					if roll < 0.55:
+						_spawn_obstacle_prop(props_root, "res://assets/sprites/props/broken_pillar.png", p, Vector2(1.05, 1.05), Vector2(22.0, 14.0), rng.randf() < 0.20)
+					elif roll < 0.78:
+						_spawn_glow_prop(props_root, crystal if rng.randf() < 0.5 else "res://assets/sprites/props/iron_brazier_lit.png", p, 0.84, Color(0.76, 0.34, 1.0) if rng.randf() < 0.5 else Color(1.0, 0.56, 0.16), 0.85, 0.52)
+					else:
+						_spawn_prop_sprite(props_root, grave if rng.randf() < 0.5 else log_prop, p, 0.92)
+			x_cur += step_x
+		y_cur += step_y
+
+func _spawn_side_path_segment(from_pos: Vector2, to_pos: Vector2) -> void:
+	var branch := Line2D.new()
+	branch.z_index = -9
+	branch.points = PackedVector2Array([from_pos, to_pos])
+	branch.width = 76.0
+	branch.texture = PATH_TEX
+	branch.texture_mode = Line2D.LINE_TEXTURE_TILE
+	branch.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	branch.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	branch.end_cap_mode = Line2D.LINE_CAP_ROUND
+	branch.default_color = Color(0.84, 0.80, 0.76, 0.92)
+	add_child(branch)
 
 func _is_near_any(pos: Vector2, points: Array[Vector2], radius: float) -> bool:
 	for p in points:
