@@ -153,10 +153,13 @@ func _populate_world_richly() -> void:
 		_spawn_detour_pack(dpos, map_idx, rng)
 		_spawn_treasure_chest(props_root, dpos + Vector2(0.0, -34.0))
 
-	# Atmospheric banners & blood altar marking the Boss Arena entrance
-	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 40.0, -110.0), 0.95)
-	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 40.0, 110.0), 0.95)
-	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", Vector2(max_x - 120.0, -130.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
+	# Atmospheric banners, ruined gothic arch, soul lanterns & blood altar marking the Boss Arena entrance
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/ruined_arch.png", Vector2(max_x - 35.0, -32.0), 1.25)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 85.0, -110.0), 0.95)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 85.0, 110.0), 0.95)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, -96.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, 88.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
+	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", Vector2(max_x - 135.0, -135.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
 
 	# 2. Ruined & burning structures WITH collision along the route
 	var ruin_paths: Array[String] = [
@@ -204,7 +207,7 @@ func _populate_world_richly() -> void:
 		if i % 3 == 0:
 			_spawn_prop_sprite(props_root, "res://assets/sprites/props/gravestone_gothic.png", pos + Vector2(-48.0, 22.0), 0.95)
 		elif i % 3 == 1:
-			_spawn_prop_sprite(props_root, "res://assets/sprites/props/soul_lantern.png", pos + Vector2(46.0, 18.0), 0.95)
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", pos + Vector2(46.0, 18.0), 0.95, Color(0.25, 1.0, 0.58), 0.9, 0.55)
 		elif is_outdoor_forest:
 			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/cursed_well.png", pos + Vector2(54.0, 22.0), Vector2(0.85, 0.85), Vector2(30.0, 16.0), false)
 
@@ -249,7 +252,7 @@ func _populate_world_richly() -> void:
 			elif roll < 0.82:
 				_spawn_prop_sprite(props_root, bush, Vector2(px, py), 1.5)
 			elif roll < 0.92:
-				_spawn_prop_sprite(props_root, mush_a if rng.randf() < 0.5 else mush_b, Vector2(px, py), 0.78)
+				_spawn_glow_prop(props_root, mush_a if rng.randf() < 0.5 else mush_b, Vector2(px, py), 0.78, Color(0.22, 0.88, 1.0), 0.55, 0.42)
 			else:
 				_spawn_prop_sprite(props_root, rock if rng.randf() < 0.5 else grave, Vector2(px, py), 1.0)
 	else:
@@ -456,3 +459,22 @@ func _spawn_breakable_prop(parent: Node2D, tex_path: String, pos: Vector2, sc: f
 			area.queue_free()
 	)
 	parent.add_child(area)
+
+func _spawn_glow_prop(parent: Node2D, tex_path: String, pos: Vector2, sc: float, glow_color: Color, glow_scale: float, glow_energy: float) -> void:
+	if not ResourceLoader.exists(tex_path):
+		return
+	var holder := Node2D.new()
+	holder.position = pos
+	var spr := Sprite2D.new()
+	spr.texture = load(tex_path) as Texture2D
+	spr.scale = Vector2(sc, sc)
+	holder.add_child(spr)
+
+	var light := PointLight2D.new()
+	light.texture = LIGHT_TEX
+	light.color = glow_color
+	light.texture_scale = glow_scale
+	light.energy = glow_energy
+	light.position = Vector2(0.0, -8.0)
+	holder.add_child(light)
+	parent.add_child(holder)
