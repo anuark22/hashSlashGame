@@ -113,6 +113,9 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	var is_crit: bool = bool(attack_data.get("is_crit", false))
 	_spawn_damage_number(dmg_val, is_crit)
 	_spawn_hit_sparks(is_crit)
+	if is_crit:
+		Engine.time_scale = 0.08
+		get_tree().create_timer(0.045, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
 
 func _spawn_damage_number(amount: int, is_crit: bool) -> void:
 	var lbl := Label.new()
@@ -164,3 +167,50 @@ func _try_spawn_loot() -> void:
 		drop.global_position = global_position
 		drop.setup(item)
 		get_parent().call_deferred("add_child", drop)
+	if not is_boss_enemy and randf() <= 0.18:
+		call_deferred("_spawn_hp_potion", global_position + Vector2(randf_range(-16.0, 16.0), 8.0))
+
+func _spawn_hp_potion(pos: Vector2) -> void:
+	if not ResourceLoader.exists("res://assets/sprites/props/potion_hp.png"):
+		return
+	var area := Area2D.new()
+	area.global_position = pos
+	area.collision_layer = 32
+	area.collision_mask = 2
+	var glow := Sprite2D.new()
+	glow.texture = load("res://assets/sprites/vfx/light_radial.png") as Texture2D
+	glow.scale = Vector2(0.24, 0.24)
+	glow.modulate = Color(1.0, 0.25, 0.30, 0.55)
+	area.add_child(glow)
+	var spr := Sprite2D.new()
+	spr.texture = load("res://assets/sprites/props/potion_hp.png") as Texture2D
+	spr.scale = Vector2(0.42, 0.42)
+	area.add_child(spr)
+	var shape := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = 14.0
+	shape.shape = c
+	area.add_child(shape)
+	area.body_entered.connect(func(body: Node2D):
+		if body is BaseHero:
+			var hero := body as BaseHero
+			var heal_amt := hero.health_component.max_hp * 0.25
+			hero.health_component.heal(heal_amt)
+			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.12, 0.0)
+			var lbl := Label.new()
+			lbl.text = "+%d HP" % int(round(heal_amt))
+			lbl.z_index = 55
+			lbl.global_position = hero.global_position + Vector2(-14.0, -38.0)
+			lbl.add_theme_font_size_override("font_size", 11)
+			lbl.add_theme_color_override("font_color", Color(0.32, 0.98, 0.45))
+			lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.08, 0.04))
+			lbl.add_theme_constant_override("outline_size", 2)
+			hero.get_parent().add_child(lbl)
+			var tw := lbl.create_tween()
+			tw.set_parallel(true)
+			tw.tween_property(lbl, "position:y", lbl.position.y - 22.0, 0.55)
+			tw.tween_property(lbl, "modulate:a", 0.0, 0.55)
+			tw.chain().tween_callback(lbl.queue_free)
+			area.queue_free()
+	)
+	get_parent().add_child(area)

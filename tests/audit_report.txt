@@ -74,7 +74,9 @@
 [PASS] Scene & script valid: Map10_Citadel.tscn
 [PASS] Scene & script valid: BaseHero.tscn
 [PASS] Scene & script valid: BaseEnemy.tscn
+[PASS] Enemy sprite region disabled for sheet: BaseEnemy.tscn
 [PASS] Scene & script valid: RangedEnemy.tscn
+[PASS] Enemy sprite region disabled for sheet: RangedEnemy.tscn
 [PASS] Scene & script valid: BossVorlag.tscn
 [PASS] Scene & script valid: BossVaelen.tscn
 [PASS] Scene & script valid: BossIgnis.tscn
@@ -96,4 +98,4 @@
 [PASS] Scene & script valid: TorchProp.tscn
 [PASS] Scene & script valid: CheckpointShrine.tscn
 [PASS] Scene & script valid: Projectile.tscn
-=== RESULT: 97 PASSED, 0 FAILED ===
+=== RESULT: 99 PASSED, 0 FAILED ===
