@@ -153,12 +153,14 @@ func _populate_world_richly() -> void:
 		_spawn_detour_pack(dpos, map_idx, rng)
 		_spawn_treasure_chest(props_root, dpos + Vector2(0.0, -34.0))
 
-	# Atmospheric banners, ruined gothic arch, soul lanterns & blood altar marking the Boss Arena entrance
+	# Atmospheric banners, ruined gothic arch, soul lanterns, blood fountain & candles marking the Boss Arena entrance
 	_spawn_prop_sprite(props_root, "res://assets/sprites/props/ruined_arch.png", Vector2(max_x - 35.0, -32.0), 1.25)
 	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 85.0, -110.0), 0.95)
 	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 85.0, 110.0), 0.95)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, -96.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, 88.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", Vector2(max_x - 52.0, 26.0), 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.55)
+	_spawn_glow_prop(props_root, "res://assets/sprites/props/blood_fountain.png", Vector2(max_x - 140.0, 132.0), 0.85, Color(1.0, 0.18, 0.22), 0.95, 0.58)
 	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", Vector2(max_x - 135.0, -135.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
 
 	# 2. Ruined & burning structures WITH collision along the route
@@ -174,9 +176,10 @@ func _populate_world_richly() -> void:
 		ruin_paths = [
 			"res://assets/sprites/props/ruin_tower.png",
 			"res://assets/sprites/props/ruin_wall.png",
-			"res://assets/sprites/props/statue_moss.png",
+			"res://assets/sprites/props/demon_statue.png",
 			"res://assets/sprites/props/pillar_stone.png",
-			"res://assets/sprites/props/obsidian_obelisk.png"
+			"res://assets/sprites/props/obsidian_obelisk.png",
+			"res://assets/sprites/props/blood_fountain.png"
 		]
 
 	var ruin_spots: Array[Vector2] = [
@@ -205,11 +208,13 @@ func _populate_world_richly() -> void:
 		_spawn_obstacle_prop(props_root, tex_path, pos, Vector2(1.45, 1.45), Vector2(44.0, 20.0), burning)
 		_spawn_breakable_prop(props_root, "res://assets/sprites/props/barrel_wood.png" if (i % 2 == 0) else "res://assets/sprites/props/urn_runic.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 0.52)
 		if i % 3 == 0:
-			_spawn_prop_sprite(props_root, "res://assets/sprites/props/gravestone_gothic.png", pos + Vector2(-48.0, 22.0), 0.95)
+			_spawn_prop_sprite(props_root, "res://assets/sprites/props/gravestone_gothic.png" if (i % 2 == 0) else "res://assets/sprites/props/bone_shrine.png", pos + Vector2(-48.0, 22.0), 0.92)
 		elif i % 3 == 1:
 			_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", pos + Vector2(46.0, 18.0), 0.95, Color(0.25, 1.0, 0.58), 0.9, 0.55)
 		elif is_outdoor_forest:
 			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/cursed_well.png", pos + Vector2(54.0, 22.0), Vector2(0.85, 0.85), Vector2(30.0, 16.0), false)
+		else:
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", pos + Vector2(48.0, 20.0), 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.52)
 
 	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
 	var tree_lg := "res://assets/sprites/props/tree_swamp_dead.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/tree_oak.png"
