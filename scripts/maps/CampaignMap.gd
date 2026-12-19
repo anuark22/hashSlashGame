@@ -155,8 +155,8 @@ func _populate_world_richly() -> void:
 
 	# Atmospheric banners, ruined gothic arch, soul lanterns, blood fountain & candles marking the Boss Arena entrance
 	_spawn_prop_sprite(props_root, "res://assets/sprites/props/ruined_arch.png", Vector2(max_x - 35.0, -32.0), 1.25)
-	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 85.0, -110.0), 0.95)
-	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 85.0, 110.0), 0.95)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/skull_banner.png", Vector2(max_x - 85.0, -110.0), 0.95)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/skull_banner.png", Vector2(max_x - 85.0, 110.0), 0.95)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, -96.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", Vector2(max_x + 28.0, 88.0), 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", Vector2(max_x - 52.0, 26.0), 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.55)
@@ -167,12 +167,12 @@ func _populate_world_richly() -> void:
 
 	# 2. Ruined & burning structures WITH collision along the route
 	var ruin_paths: Array[String] = [
+		"res://assets/sprites/props/ruin_cottage.png",
 		"res://assets/sprites/props/ruin_house_1.png",
-		"res://assets/sprites/props/ruin_house_2.png",
-		"res://assets/sprites/props/ruin_lodge.png",
-		"res://assets/sprites/props/ruin_shack.png",
+		"res://assets/sprites/props/ruin_cottage.png",
+		"res://assets/sprites/props/burned_barricade.png",
 		"res://assets/sprites/props/ruin_tower.png",
-		"res://assets/sprites/props/ruin_wall.png"
+		"res://assets/sprites/props/cursed_well.png"
 	]
 	if not is_outdoor_forest:
 		ruin_paths = [
@@ -221,12 +221,13 @@ func _populate_world_richly() -> void:
 	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
 	var tree_lg := "res://assets/sprites/props/dead_willow.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/oak_dark.png"
 	var tree_md := "res://assets/sprites/props/oak_dark.png" if (map_idx == 1 or map_idx == 8) else "res://assets/sprites/props/dead_willow.png"
-	var bush := "res://assets/sprites/props/bush_dark.png"
-	var log_prop := "res://assets/sprites/props/fallen_log.png"
-	var rock := "res://assets/sprites/props/rock_moss.png"
+	var bush := "res://assets/sprites/props/pine_dark.png"
+	var log_prop := "res://assets/sprites/props/moss_trunk.png"
+	var rock := "res://assets/sprites/props/moss_rock.png"
 	var mush_a := "res://assets/sprites/props/mushroom_glow.png"
 	var mush_b := "res://assets/sprites/props/mushroom_glow_tall.png"
 	var grave := "res://assets/sprites/props/gravestone_gothic.png"
+	var crystal := "res://assets/sprites/props/arcane_crystal.png"
 
 	if is_outdoor_forest:
 		# Dense top & bottom forest walls
@@ -268,9 +269,11 @@ func _populate_world_richly() -> void:
 			for y_band in [-250.0, 250.0]:
 				var px := float(x_step) + rng.randf_range(-20.0, 20.0)
 				_spawn_obstacle_prop(props_root, "res://assets/sprites/props/broken_pillar.png", Vector2(px, y_band), Vector2(1.05, 1.05), Vector2(22.0, 14.0), rng.randf() < 0.22)
-				var decor := "res://assets/sprites/props/sarcophagus_moss.png" if rng.randf() < 0.3 else ("res://assets/sprites/props/iron_brazier_lit.png" if rng.randf() < 0.5 else grave)
+				var decor := "res://assets/sprites/props/sarcophagus_moss.png" if rng.randf() < 0.25 else (crystal if rng.randf() < 0.45 else ("res://assets/sprites/props/iron_brazier_lit.png" if rng.randf() < 0.72 else grave))
 				if decor.ends_with("iron_brazier_lit.png"):
 					_spawn_glow_prop(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.85, Color(1.0, 0.56, 0.16), 0.9, 0.52)
+				elif decor.ends_with("arcane_crystal.png"):
+					_spawn_glow_prop(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.82, Color(0.76, 0.34, 1.0), 0.85, 0.52)
 				else:
 					_spawn_prop_sprite(props_root, decor, Vector2(px + 28.0, y_band + 16.0), 0.85)
 
