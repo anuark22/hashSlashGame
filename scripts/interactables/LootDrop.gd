@@ -4,8 +4,11 @@ extends Area2D
 ## World pickup spawned by defeated enemies/bosses, using slot sprites and rarity glow.
 
 const TEX_WEAPON := preload("res://assets/sprites/props/loot_weapon.png")
+const TEX_WEAPON_RARE := preload("res://assets/sprites/props/weapon_hell_greatsword.png")
 const TEX_ARMOR := preload("res://assets/sprites/props/loot_armor.png")
+const TEX_ARMOR_RARE := preload("res://assets/sprites/props/relic_spectral_shield.png")
 const TEX_ACCESSORY := preload("res://assets/sprites/props/loot_accessory.png")
+const TEX_ACCESSORY_RARE := preload("res://assets/sprites/props/relic_cursed_crown.png")
 
 @export var item_data: EquipmentData
 
@@ -27,14 +30,16 @@ func _apply_visual() -> void:
 	if item_data == null:
 		return
 	var col := item_data.get_rarity_color()
-	glow_spr.modulate = Color(col.r, col.g, col.b, 0.65)
+	glow_spr.modulate = Color(col.r, col.g, col.b, 0.72 if item_data.rarity >= EquipmentData.Rarity.RARE else 0.58)
+	var is_rare := item_data.rarity >= EquipmentData.Rarity.RARE
 	match item_data.slot:
 		EquipmentData.Slot.WEAPON:
-			item_spr.texture = TEX_WEAPON
+			item_spr.texture = TEX_WEAPON_RARE if is_rare else TEX_WEAPON
 		EquipmentData.Slot.ARMOR:
-			item_spr.texture = TEX_ARMOR
+			item_spr.texture = TEX_ARMOR_RARE if is_rare else TEX_ARMOR
 		EquipmentData.Slot.ACCESSORY:
-			item_spr.texture = TEX_ACCESSORY
+			item_spr.texture = TEX_ACCESSORY_RARE if is_rare else TEX_ACCESSORY
+	item_spr.scale = Vector2(0.55, 0.55) if is_rare else Vector2(0.75, 0.75)
 
 func _process(delta: float) -> void:
 	_bob_timer += delta * 4.0
