@@ -168,15 +168,15 @@ func _populate_world_richly() -> void:
 	# 2. Ruined & burning structures WITH collision along the route
 	var ruin_paths: Array[String] = [
 		"res://assets/sprites/props/ruin_cottage.png",
-		"res://assets/sprites/props/ruin_house_1.png",
+		"res://assets/sprites/props/broken_cart.png",
 		"res://assets/sprites/props/ruin_cottage.png",
 		"res://assets/sprites/props/burned_barricade.png",
-		"res://assets/sprites/props/ruin_tower.png",
+		"res://assets/sprites/props/knight_statue.png",
 		"res://assets/sprites/props/cursed_well.png"
 	]
 	if not is_outdoor_forest:
 		ruin_paths = [
-			"res://assets/sprites/props/ruin_tower.png",
+			"res://assets/sprites/props/knight_statue.png",
 			"res://assets/sprites/props/broken_pillar.png",
 			"res://assets/sprites/props/demon_statue.png",
 			"res://assets/sprites/props/sarcophagus_moss.png",
@@ -210,9 +210,11 @@ func _populate_world_richly() -> void:
 		_spawn_obstacle_prop(props_root, tex_path, pos, Vector2(1.45, 1.45), Vector2(44.0, 20.0), burning)
 		_spawn_breakable_prop(props_root, "res://assets/sprites/props/barrel_wood.png" if (i % 2 == 0) else "res://assets/sprites/props/urn_runic.png", pos + Vector2(rng.randf_range(-42, 42), 26.0), 0.52)
 		if i % 3 == 0:
-			_spawn_prop_sprite(props_root, "res://assets/sprites/props/gravestone_gothic.png" if (i % 2 == 0) else "res://assets/sprites/props/bone_shrine.png", pos + Vector2(-48.0, 22.0), 0.92)
+			_spawn_prop_sprite(props_root, "res://assets/sprites/props/demon_skull_trophy.png" if (i % 2 == 0) else "res://assets/sprites/props/bone_shrine.png", pos + Vector2(-48.0, 22.0), 0.90)
 		elif i % 3 == 1:
-			_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png" if (i % 2 == 0) else "res://assets/sprites/props/soul_lantern.png", pos + Vector2(46.0, 18.0), 0.92, Color(1.0, 0.56, 0.16) if (i % 2 == 0) else Color(0.25, 1.0, 0.58), 1.0, 0.58)
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/lantern_post.png" if is_outdoor_forest else "res://assets/sprites/props/iron_brazier_lit.png", pos + Vector2(46.0, 18.0), 0.92, Color(1.0, 0.62, 0.22), 1.05, 0.60)
+		elif map_idx >= 7:
+			_spawn_glow_prop(props_root, "res://assets/sprites/props/burning_stump.png", pos + Vector2(54.0, 20.0), 0.90, Color(1.0, 0.45, 0.14), 1.0, 0.60)
 		elif is_outdoor_forest:
 			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/cursed_well.png", pos + Vector2(54.0, 22.0), Vector2(0.85, 0.85), Vector2(30.0, 16.0), false)
 		else:
@@ -221,7 +223,7 @@ func _populate_world_richly() -> void:
 	# 3. Dense forest canopy & undergrowth (or dungeon pillars/ruins)
 	var tree_lg := "res://assets/sprites/props/dead_willow.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/oak_dark.png"
 	var tree_md := "res://assets/sprites/props/oak_dark.png" if (map_idx == 1 or map_idx == 8) else "res://assets/sprites/props/dead_willow.png"
-	var bush := "res://assets/sprites/props/pine_dark.png"
+	var bush := "res://assets/sprites/props/swamp_reeds.png" if (map_idx == 2 or map_idx == 5) else "res://assets/sprites/props/pine_dark.png"
 	var log_prop := "res://assets/sprites/props/moss_trunk.png"
 	var rock := "res://assets/sprites/props/moss_rock.png"
 	var mush_a := "res://assets/sprites/props/mushroom_glow.png"
