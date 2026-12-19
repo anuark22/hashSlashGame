@@ -12,9 +12,23 @@ const SUPPORTED_LOCALES := ["en", "es"]
 var current_mode: String = "auto" # "auto", "en", or "es"
 
 func _ready() -> void:
-	_load_csv_translations()
+	_load_translations()
 	_load_saved_preference()
 	apply_language(current_mode)
+
+func _load_translations() -> void:
+	# Compiled .translation resources are always bundled inside APK/PCK exports
+	var loaded_any := false
+	for loc in SUPPORTED_LOCALES:
+		var tres_path := "res://assets/localization/translations.%s.translation" % loc
+		if ResourceLoader.exists(tres_path):
+			var tr_res := ResourceLoader.load(tres_path) as Translation
+			if tr_res != null:
+				TranslationServer.add_translation(tr_res)
+				loaded_any = true
+	if loaded_any:
+		return
+	_load_csv_translations()
 
 func _load_csv_translations() -> void:
 	if not FileAccess.file_exists(CSV_PATH):

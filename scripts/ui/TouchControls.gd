@@ -4,7 +4,7 @@ extends Control
 ## Responsive mobile touch controls for landscape screens (16:9 to 20:9).
 ## Features ornate circular icon buttons with press animations & cooldown dimming.
 
-@export var joystick_radius: float = 28.0
+@export var joystick_radius: float = 40.0
 
 @onready var joystick_base: Control = $SafeArea/HBox/LeftZone/JoystickBase
 @onready var joystick_knob: Control = $SafeArea/HBox/LeftZone/JoystickBase/Knob
@@ -21,6 +21,8 @@ var _joy_origin: Vector2 = Vector2.ZERO
 func _ready() -> void:
 	add_to_group("touch_controls")
 	visible = GameManager.is_mobile_ui_visible
+	_reset_joystick()
+	_release_all_actions()
 	_bind_action_button(btn_attack, "attack")
 	_bind_action_button(btn_skill1, "skill_1")
 	_bind_action_button(btn_dash, "dash")
@@ -94,7 +96,22 @@ func _update_joystick(pos: Vector2) -> void:
 	joystick_knob.position = (joystick_base.size * 0.5) - (joystick_knob.size * 0.5) + offset
 	GameManager.touch_move_vector = offset / joystick_radius
 
+func _exit_tree() -> void:
+	_reset_joystick()
+	_release_all_actions()
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_reset_joystick()
+		_release_all_actions()
+
+func _release_all_actions() -> void:
+	for act in ["attack", "skill_1", "dash", "jump", "ultimate"]:
+		if InputMap.has_action(act) and Input.is_action_pressed(act):
+			Input.action_release(act)
+
 func _reset_joystick() -> void:
 	_joy_touch_index = -1
-	joystick_knob.position = (joystick_base.size * 0.5) - (joystick_knob.size * 0.5)
+	if joystick_knob != null and joystick_base != null:
+		joystick_knob.position = (joystick_base.size * 0.5) - (joystick_knob.size * 0.5)
 	GameManager.touch_move_vector = Vector2.ZERO
