@@ -299,6 +299,41 @@ func _perform_basic_attack() -> void:
 	if _ultimate_buff_timer > 0.0 and (hid == "kaelen" or hid == "thrain"):
 		_spawn_projectile(facing_dir, final_atk * 0.65, Color(1.0, 0.5, 0.15), 240.0, 1)
 
+func _spawn_skill_vfx(hid: String, is_ult: bool) -> void:
+	var vfx_map := {
+		"kaelen": "res://assets/sprites/vfx/skill_vfx_fire.png",
+		"lyra": "res://assets/sprites/vfx/skill_vfx_shadow.png",
+		"seraphina": "res://assets/sprites/vfx/skill_vfx_frost.png",
+		"thrain": "res://assets/sprites/vfx/skill_vfx_radiant.png",
+		"sylvan": "res://assets/sprites/vfx/skill_vfx_emerald.png",
+		"valeria": "res://assets/sprites/vfx/skill_vfx_shadow.png",
+		"eldrin": "res://assets/sprites/vfx/skill_vfx_chrono.png"
+	}
+	var path := String(vfx_map.get(hid, "res://assets/sprites/vfx/skill_vfx_fire.png"))
+	if not ResourceLoader.exists(path):
+		return
+	var spr := Sprite2D.new()
+	spr.texture = load(path) as Texture2D
+	spr.z_index = 25
+	spr.global_position = global_position + (facing_dir * 26.0 if not is_ult else Vector2.ZERO)
+	if hid == "valeria":
+		spr.modulate = Color(1.0, 0.25, 0.35, 0.92)
+	else:
+		spr.modulate = Color(1.0, 1.0, 1.0, 0.92)
+	var start_s := 0.35 if not is_ult else 0.45
+	var end_s := 1.05 if not is_ult else 1.75
+	spr.scale = Vector2(start_s, start_s)
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	spr.material = mat
+	get_parent().add_child(spr)
+
+	var tw := spr.create_tween().set_parallel(true)
+	tw.tween_property(spr, "scale", Vector2(end_s, end_s), 0.36 if not is_ult else 0.52).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(spr, "rotation", spr.rotation + (PI * 0.65 if is_ult else PI * 0.3), 0.36 if not is_ult else 0.52)
+	tw.tween_property(spr, "modulate:a", 0.0, 0.36 if not is_ult else 0.52).set_ease(Tween.EASE_IN)
+	tw.chain().tween_callback(spr.queue_free)
+
 func _perform_skill_1() -> void:
 	_skill_1_cd_timer = skill_1_cooldown
 	_attack_duration = 0.22
@@ -307,6 +342,7 @@ func _perform_skill_1() -> void:
 	var base_atk := _get_total_attack()
 	var sk_sfx := "res://assets/audio/sfx/skill_%s.ogg" % hid
 	AudioManager.play_sfx_path(sk_sfx if ResourceLoader.exists(sk_sfx) else "res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.0)
+	_spawn_skill_vfx(hid, false)
 
 	match hid:
 		"lyra":
@@ -341,6 +377,7 @@ func _perform_ultimate() -> void:
 	var base_atk := _get_total_attack()
 	var ult_sfx := "res://assets/audio/sfx/ult_%s.ogg" % hid
 	AudioManager.play_sfx_path(ult_sfx if ResourceLoader.exists(ult_sfx) else "res://assets/audio/sfx/explosion_blast.ogg", 0.05, 1.5)
+	_spawn_skill_vfx(hid, true)
 	_shake_strength = 6.5
 
 	match hid:
