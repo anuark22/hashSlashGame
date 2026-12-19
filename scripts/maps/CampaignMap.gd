@@ -311,10 +311,21 @@ func _spawn_side_path(center: Vector2) -> void:
 	add_child(poly)
 
 func _spawn_detour_pack(center: Vector2, map_idx: int, rng: RandomNumberGenerator) -> void:
-	var count := 2 + mini(2, map_idx / 3)
+	var count := 3 + mini(2, map_idx / 3)
+	var variant_scripts: Array[String] = [
+		"res://scripts/enemies/DasherEnemy.gd",
+		"res://scripts/enemies/BomberEnemy.gd",
+		"res://scripts/enemies/BruteEnemy.gd",
+		"res://scripts/enemies/CasterEnemy.gd"
+	]
 	for i in range(count):
 		var scene := ENEMY_RANGED_SCENE if (i == count - 1 and map_idx >= 2) else ENEMY_MELEE_SCENE
 		var enemy := scene.instantiate() as BaseEnemy
+		if scene == ENEMY_MELEE_SCENE and i >= 1:
+			var v_idx := (map_idx + i) % variant_scripts.size()
+			var scr := load(variant_scripts[v_idx]) as Script
+			if scr != null:
+				enemy.set_script(scr)
 		enemy.global_position = center + Vector2(rng.randf_range(-55.0, 55.0), rng.randf_range(-32.0, 32.0))
 		enemy.base_max_hp *= (1.0 + float(map_idx - 1) * 0.18)
 		enemy.base_damage *= (1.0 + float(map_idx - 1) * 0.12)
