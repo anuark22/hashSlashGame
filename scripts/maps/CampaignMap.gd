@@ -150,6 +150,12 @@ func _populate_world_richly() -> void:
 			continue
 		_spawn_side_path(dpos)
 		_spawn_detour_pack(dpos, map_idx, rng)
+		_spawn_prop_sprite(props_root, "res://assets/sprites/props/chest_closed.png", dpos + Vector2(0.0, -34.0), 0.65)
+
+	# Atmospheric banners & blood altar marking the Boss Arena entrance
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 40.0, -110.0), 0.95)
+	_spawn_prop_sprite(props_root, "res://assets/sprites/props/banner_demon.png", Vector2(max_x - 40.0, 110.0), 0.95)
+	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", Vector2(max_x - 120.0, -130.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
 
 	# 2. Ruined & burning structures WITH collision along the route
 	var ruin_paths: Array[String] = [
