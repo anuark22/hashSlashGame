@@ -161,13 +161,7 @@ func _setup_gear_overlay() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(440, 310)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.10, 0.08, 0.12, 0.96)
-	style.border_color = Color(0.76, 0.58, 0.24, 1.0)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(18)
-	panel.add_theme_stylebox_override("panel", style)
+	panel.theme = load("res://assets/ui/game_theme.tres") as Theme
 	center.add_child(panel)
 
 	var vbox := VBoxContainer.new()
