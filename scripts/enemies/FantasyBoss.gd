@@ -46,6 +46,14 @@ func _ready() -> void:
 			bsheet = "res://assets/sprites/enemies/boss_morwen_sheet.png"
 		elif boss_name_key.contains("KORGATH"):
 			bsheet = "res://assets/sprites/enemies/boss_korgath_sheet.png"
+		elif boss_name_key.contains("THORNMAW"):
+			bsheet = "res://assets/sprites/enemies/boss_thornmaw_sheet.png"
+		elif boss_name_key.contains("CHRONOS"):
+			bsheet = "res://assets/sprites/enemies/boss_chronoshusk_sheet.png"
+		elif boss_name_key.contains("GORGAR"):
+			bsheet = "res://assets/sprites/enemies/boss_gorgar_sheet.png"
+		elif boss_name_key.contains("VESPERA"):
+			bsheet = "res://assets/sprites/enemies/boss_vespera_sheet.png"
 		if not bsheet.is_empty() and ResourceLoader.exists(bsheet):
 			spr.texture = load(bsheet) as Texture2D
 			spr.hframes = 4
