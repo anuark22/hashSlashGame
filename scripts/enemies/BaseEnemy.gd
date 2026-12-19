@@ -33,10 +33,15 @@ func _ready() -> void:
 		var spr := sprite_poly as Sprite2D
 		var esheet := "res://assets/sprites/enemies/enemy_ranged_sheet.png" if self is RangedEnemy else "res://assets/sprites/enemies/enemy_melee_sheet.png"
 		if ResourceLoader.exists(esheet):
+			spr.region_enabled = false
 			spr.texture = load(esheet) as Texture2D
 			spr.hframes = 4
 			spr.vframes = 2
 			spr.frame = 0
+			spr.scale = Vector2(0.62, 0.62)
+			spr.position = Vector2(0.0, -18.0)
+			_base_sprite_pos = spr.position
+			_base_sprite_scale = spr.scale
 			_has_anim_sheet = true
 	var hp_mult := GameManager.difficulty.enemy_hp_mult if GameManager.difficulty else 1.0
 	health_component.setup(base_max_hp * hp_mult, 4.0)

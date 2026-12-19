@@ -55,10 +55,15 @@ func _ready() -> void:
 		elif boss_name_key.contains("VESPERA"):
 			bsheet = "res://assets/sprites/enemies/boss_vespera_sheet.png"
 		if not bsheet.is_empty() and ResourceLoader.exists(bsheet):
+			spr.region_enabled = false
 			spr.texture = load(bsheet) as Texture2D
 			spr.hframes = 4
 			spr.vframes = 2
 			spr.frame = 0
+			spr.scale = Vector2(0.76, 0.76)
+			spr.position = Vector2(0.0, -28.0)
+			_base_sprite_pos = spr.position
+			_base_sprite_scale = spr.scale
 			_has_anim_sheet = true
 
 func awaken() -> void:

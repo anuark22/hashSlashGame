@@ -190,5 +190,8 @@ func _test_scene_instantiation() -> void:
 		var packed := load(s) as PackedScene
 		var inst := packed.instantiate() if packed else null
 		_assert(inst != null and inst.get_script() != null, "Scene & script valid: %s" % s.get_file())
+		if inst and (s.ends_with("BaseEnemy.tscn") or s.ends_with("RangedEnemy.tscn")):
+			var spr := inst.get_node_or_null("Polygon2D") as Sprite2D
+			_assert(spr != null and not spr.region_enabled, "Enemy sprite region disabled for sheet: %s" % s.get_file())
 		if inst:
 			inst.free()
