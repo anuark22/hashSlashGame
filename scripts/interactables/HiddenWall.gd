@@ -23,6 +23,8 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	wall_poly.modulate = Color(1.0, 0.85, 0.7)
 	if _current_hits >= hits_to_break:
 		AudioManager.play_sfx_path("res://assets/audio/sfx/wall_break.ogg", 0.08, 0.0)
+		GameManager.run_secrets += 1
+		GameManager.unlock_achievement("secret_finder")
 		GameManager.add_souls(soul_bonus)
 		revealed.emit()
 		queue_free()

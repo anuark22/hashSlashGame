@@ -202,6 +202,11 @@ func _spawn_hit_sparks(is_crit: bool) -> void:
 
 func _on_died() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/death_boss.wav" if is_boss_enemy else "res://assets/audio/sfx/death_enemy.wav", 0.10, 1.5 if is_boss_enemy else -1.5)
+	GameManager.run_kills += 1
+	GameManager.unlock_achievement("first_blood")
+	if is_boss_enemy:
+		GameManager.run_bosses += 1
+		GameManager.unlock_achievement("boss_slayer")
 	GameManager.add_souls(soul_reward)
 	_try_spawn_loot()
 	queue_free()

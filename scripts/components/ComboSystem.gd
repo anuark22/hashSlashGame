@@ -25,6 +25,12 @@ func _process(delta: float) -> void:
 
 func register_hit(bonus_charge: float = 0.0) -> void:
 	combo_count += 1
+	if combo_count > GameManager.run_max_combo:
+		GameManager.run_max_combo = combo_count
+	if combo_count >= 10:
+		GameManager.unlock_achievement("combo_b")
+	if combo_count >= 25:
+		GameManager.unlock_achievement("combo_s")
 	_decay_timer = combo_decay_seconds
 	combo_changed.emit(combo_count)
 

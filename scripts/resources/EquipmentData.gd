@@ -25,6 +25,16 @@ enum Rarity {
 @export var bonus_def: float = 0.0
 @export var bonus_spd: float = 0.0
 @export var bonus_crit: float = 0.0
+@export var custom_name_en: String = ""
+@export var custom_name_es: String = ""
+
+func get_display_name() -> String:
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	if is_es and not custom_name_es.is_empty():
+		return custom_name_es
+	if not is_es and not custom_name_en.is_empty():
+		return custom_name_en
+	return tr(name_key)
 
 func get_power_score() -> float:
 	return bonus_atk * 2.5 + bonus_def * 2.0 + bonus_hp * 0.4 + bonus_spd * 0.3 + bonus_crit * 150.0
@@ -81,20 +91,33 @@ static func roll_random_drop(is_boss: bool = false, luck_mult: float = 1.0) -> E
 	item.rarity = rolled_rarity
 
 	var slot_pick := randi() % 3
+	var r_idx := clampi(int(rolled_rarity), 0, 4)
 	if slot_pick == 0:
 		item.slot = Slot.ARMOR
 		item.name_key = "EQ_ARMOR_PLATE"
+		var a_en := ["Worn Leather", "Iron Cuirass", "Bastion Plate", "Spectral Aegis", "Ashen Sovereign Mail"]
+		var a_es := ["Cuero Gastado", "Coraza de Hierro", "Placas del Bastión", "Égida Espectral", "Malla del Soberano"]
+		item.custom_name_en = a_en[r_idx]
+		item.custom_name_es = a_es[r_idx]
 		item.bonus_hp = round(15.0 * mult)
 		item.bonus_def = round(4.0 * mult)
 	elif slot_pick == 1:
 		item.slot = Slot.ACCESSORY
 		item.name_key = "EQ_RING_FURY"
+		var c_en := ["Copper Band", "Hunter's Signet", "Runic Charm", "Eclipse Ring", "Crown of Embers"]
+		var c_es := ["Sortija de Cobre", "Sello del Cazador", "Amuleto Rúnico", "Anillo del Eclipse", "Corona de Ascuas"]
+		item.custom_name_en = c_en[r_idx]
+		item.custom_name_es = c_es[r_idx]
 		item.bonus_crit = snappedf(0.03 * mult, 0.01)
 		item.bonus_spd = round(8.0 * mult)
 		item.bonus_atk = round(2.0 * mult)
 	else:
 		item.slot = Slot.WEAPON
 		item.name_key = "EQ_BLADE_DROP"
+		var w_en := ["Rusted Saber", "Steel Claymore", "Duskfang Blade", "Hellfire Greatsword", "Dawnbreaker of Vaeloria"]
+		var w_es := ["Sable Oxidado", "Mandoble de Acero", "Hoja Colmillo", "Espadón Infernal", "Rompealbas de Vaeloria"]
+		item.custom_name_en = w_en[r_idx]
+		item.custom_name_es = w_es[r_idx]
 		item.bonus_atk = round(4.0 * mult)
 		item.bonus_crit = snappedf(0.02 * mult, 0.01)
 

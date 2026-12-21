@@ -202,6 +202,11 @@ func bind_hero(hero: BaseHero) -> void:
 	GameManager.souls_changed.connect(_on_souls_changed)
 	GameManager.equipment_changed.connect(_update_weapon_label)
 	GameManager.loot_notification.connect(func(msg: String): show_raw_banner(msg, 3.0))
+	GameManager.achievement_unlocked.connect(func(_id: String, title: String, reward: int):
+		var is_es := TranslationServer.get_locale().begins_with("es")
+		show_raw_banner(("🏆 LOGRO: %s  (+%d Almas)" if is_es else "🏆 ACHIEVEMENT: %s  (+%d Souls)") % [title, reward], 4.2)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.03, 2.0)
+	)
 
 	_on_health_changed(hero.health_component.current_hp, hero.health_component.max_hp)
 	_on_ult_changed(hero.combo_system.ultimate_charge, hero.combo_system.charge_required)
@@ -350,7 +355,7 @@ func _refresh_gear_cards() -> void:
 
 	# 2. Armor card
 	var arm := GameManager.equipped_armor
-	var a_name := tr(arm.name_key) if arm != null else ("Ninguna" if is_es else "None")
+	var a_name := arm.get_display_name() if arm != null else ("Ninguna" if is_es else "None")
 	var a_stats := ("+%.0f DEF  +%.0f HP" % [arm.bonus_def, arm.bonus_hp]) if arm != null else "-"
 	var a_tex := "res://assets/sprites/props/relic_spectral_shield.png" if (arm != null and arm.rarity >= EquipmentData.Rarity.RARE) else "res://assets/sprites/props/loot_armor.png"
 	var a_col := arm.get_rarity_color() if arm != null else Color(0.65, 0.65, 0.70)
@@ -358,7 +363,7 @@ func _refresh_gear_cards() -> void:
 
 	# 3. Accessory card
 	var acc := GameManager.equipped_accessory
-	var c_name := tr(acc.name_key) if acc != null else ("Ninguno" if is_es else "None")
+	var c_name := acc.get_display_name() if acc != null else ("Ninguno" if is_es else "None")
 	var c_stats := ("+%.0f%% CRIT  +%.0f SPD" % [acc.bonus_crit * 100.0, acc.bonus_spd]) if acc != null else "-"
 	var c_tex := "res://assets/sprites/props/relic_cursed_crown.png" if (acc != null and acc.rarity >= EquipmentData.Rarity.RARE) else "res://assets/sprites/props/loot_accessory.png"
 	var c_col := acc.get_rarity_color() if acc != null else Color(0.65, 0.65, 0.70)

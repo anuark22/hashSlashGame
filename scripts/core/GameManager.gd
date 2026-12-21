@@ -10,6 +10,7 @@ signal weapon_equipped(weapon: WeaponData)
 signal equipment_changed()
 signal loot_notification(message: String)
 signal upgrades_changed()
+signal achievement_unlocked(ach_id: String, title: String, reward_souls: int)
 
 const SAVE_PATH := "user://save.cfg"
 const RUN_SAVE_PATH := "user://run_save.cfg"
@@ -30,6 +31,56 @@ var perm_upgrades: Dictionary = {
 	"swiftness": 0,
 	"fortune": 0
 }
+var unlocked_achievements: Dictionary = {}
+var run_kills: int = 0
+var run_bosses: int = 0
+var run_max_combo: int = 0
+var run_perfect_dodges: int = 0
+var run_secrets: int = 0
+var run_start_msec: int = 0
+
+const ACHIEVEMENT_DEFS := {
+	"first_blood": {"es": "Primera Sangre", "en": "First Blood", "reward": 20},
+	"boss_slayer": {"es": "Cazador de Jefes", "en": "Boss Slayer", "reward": 60},
+	"combo_b": {"es": "Racha de Acero (x10)", "en": "Steel Streak (x10)", "reward": 25},
+	"combo_s": {"es": "Maestro del Combo (x25)", "en": "Combo Master (x25)", "reward": 75},
+	"dodge_master": {"es": "Sombra Intocable (3 Esquivas)", "en": "Untouchable (3 Dodges)", "reward": 40},
+	"secret_finder": {"es": "Buscador de Secretos", "en": "Secret Finder", "reward": 50},
+	"legendary_find": {"es": "Reliquia Legendaria", "en": "Legendary Relic", "reward": 80},
+	"champion": {"es": "Vencedor de Vaeloria", "en": "Champion of Vaeloria", "reward": 150}
+}
+
+func unlock_achievement(ach_id: String) -> void:
+	if bool(unlocked_achievements.get(ach_id, false)) or not ACHIEVEMENT_DEFS.has(ach_id):
+		return
+	unlocked_achievements[ach_id] = true
+	var info: Dictionary = ACHIEVEMENT_DEFS[ach_id]
+	var reward: int = int(info.get("reward", 20))
+	var title: String = String(info["es" if TranslationServer.get_locale().begins_with("es") else "en"])
+	souls += reward
+	souls_changed.emit(souls)
+	_save_data()
+	achievement_unlocked.emit(ach_id, title, reward)
+
+func reset_run_stats() -> void:
+	run_kills = 0
+	run_bosses = 0
+	run_max_combo = 0
+	run_perfect_dodges = 0
+	run_secrets = 0
+	run_start_msec = Time.get_ticks_msec()
+
+func get_run_elapsed_sec() -> int:
+	if run_start_msec <= 0:
+		return 0
+	return maxi(0, (Time.get_ticks_msec() - run_start_msec) / 1000)
+
+func format_run_summary() -> String:
+	var secs := get_run_elapsed_sec()
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	if is_es:
+		return "Bajas: %d  |  Combo máx: %d  |  Esquivas: %d  |  Secretos: %d  |  %dm %02ds" % [run_kills, run_max_combo, run_perfect_dodges, run_secrets, secs / 60, secs % 60]
+	return "Kills: %d  |  Max Combo: %d  |  Dodges: %d  |  Secrets: %d  |  %dm %02ds" % [run_kills, run_max_combo, run_perfect_dodges, run_secrets, secs / 60, secs % 60]
 
 ## Virtual touch input vector updated by TouchControls on mobile
 var touch_move_vector: Vector2 = Vector2.ZERO
@@ -89,6 +140,9 @@ func _load_save_data() -> void:
 		souls = int(cfg.get_value("meta", "souls", 0))
 		for k in perm_upgrades.keys():
 			perm_upgrades[k] = int(cfg.get_value("upgrades", k, 0))
+		if cfg.has_section("achievements"):
+			for aid in cfg.get_section_keys("achievements"):
+				unlocked_achievements[aid] = bool(cfg.get_value("achievements", aid, false))
 
 func _save_data() -> void:
 	var cfg := ConfigFile.new()
@@ -96,6 +150,8 @@ func _save_data() -> void:
 	cfg.set_value("meta", "souls", souls)
 	for k in perm_upgrades.keys():
 		cfg.set_value("upgrades", k, perm_upgrades[k])
+	for aid in unlocked_achievements.keys():
+		cfg.set_value("achievements", aid, bool(unlocked_achievements[aid]))
 	cfg.save(SAVE_PATH)
 
 func equip_weapon(weapon: WeaponData) -> void:
@@ -121,13 +177,16 @@ func try_equip_loot(item: EquipmentData) -> void:
 				weapon_equipped.emit(equipped_weapon)
 				equipped = true
 
+	var item_name := item.get_display_name()
 	if equipped:
 		equipment_changed.emit()
-		loot_notification.emit(tr("LOOT_EQUIPPED") % [tr(item.get_rarity_key()), tr(item.name_key)])
+		loot_notification.emit(tr("LOOT_EQUIPPED") % [tr(item.get_rarity_key()), item_name])
 	else:
 		var salvage_souls := 10 + int(item.rarity) * 12
 		add_souls(salvage_souls)
-		loot_notification.emit(tr("LOOT_SALVAGED") % [tr(item.name_key), salvage_souls])
+		loot_notification.emit(tr("LOOT_SALVAGED") % [item_name, salvage_souls])
+	if item.rarity == EquipmentData.Rarity.LEGENDARY:
+		unlock_achievement("legendary_find")
 
 func add_boon(boon: BoonData) -> void:
 	active_boons.append(boon)
@@ -139,6 +198,7 @@ func reset_run_state(clear_save: bool = true) -> void:
 	equipped_accessory = null
 	active_boons.clear()
 	use_pending_spawn = false
+	reset_run_stats()
 	if clear_save:
 		clear_run_save()
 

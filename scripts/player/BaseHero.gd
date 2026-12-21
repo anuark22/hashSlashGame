@@ -330,6 +330,9 @@ func _check_perfect_dodge() -> void:
 
 func _trigger_perfect_dodge() -> void:
 	_perfect_dodge_cd = 0.75
+	GameManager.run_perfect_dodges += 1
+	if GameManager.run_perfect_dodges >= 3:
+		GameManager.unlock_achievement("dodge_master")
 	combo_system.add_bonus_charge(15.0)
 	GameManager.trigger_hitstop(0.32, 0.09)
 	_shake_strength = maxf(_shake_strength, 2.5)
