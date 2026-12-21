@@ -162,6 +162,7 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	_spawn_damage_number(dmg_val, is_crit)
 	_spawn_hit_sparks(is_crit)
 	if is_crit:
+		AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.5)
 		GameManager.trigger_hitstop(0.08, 0.045)
 
 func _spawn_damage_number(amount: int, is_crit: bool) -> void:

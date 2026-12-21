@@ -27,6 +27,7 @@ func _on_body_entered(body: Node2D) -> void:
 			GameManager.save_checkpoint(scene_path, global_position)
 		if not _used:
 			_used = true
+			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.04, 1.2)
 			if glow != null:
 				glow.color = Color(0.28, 1.0, 0.62, 1.0)
 			GameManager.loot_notification.emit(tr("UI_CHECKPOINT_SAVED"))

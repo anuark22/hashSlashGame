@@ -33,10 +33,13 @@ func open_choices() -> void:
 		cards_row.add_child(btn)
 
 	visible = true
+	AudioManager.set_ducked(true)
 	get_tree().paused = true
 
 func _on_card_picked(boon: BoonData) -> void:
+	AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.0)
 	GameManager.add_boon(boon)
 	visible = false
+	AudioManager.set_ducked(false)
 	get_tree().paused = false
 	boon_chosen.emit(boon)

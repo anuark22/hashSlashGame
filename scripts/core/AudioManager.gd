@@ -8,7 +8,9 @@ extends Node
 const SETTINGS_PATH := "user://settings.cfg"
 const SFX_POOL_SIZE := 12
 
-var _music_player: AudioStreamPlayer
+var _music_players: Array[AudioStreamPlayer] = []
+var _active_music_idx: int = 0
+var _music_ducked: bool = false
 var _ambience_player: AudioStreamPlayer
 var _sfx_pool: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
@@ -21,10 +23,15 @@ func _ready() -> void:
 	_load_volumes()
 
 func _setup_players() -> void:
-	_music_player = AudioStreamPlayer.new()
-	_music_player.bus = &"Music"
-	_music_player.finished.connect(func(): _music_player.play())
-	add_child(_music_player)
+	for i in range(2):
+		var mp := AudioStreamPlayer.new()
+		mp.bus = &"Music"
+		mp.finished.connect(func():
+			if mp.playing == false and i == _active_music_idx and mp.stream != null:
+				mp.play()
+		)
+		add_child(mp)
+		_music_players.append(mp)
 
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.bus = &"Ambience"
@@ -37,16 +44,43 @@ func _setup_players() -> void:
 		add_child(p)
 		_sfx_pool.append(p)
 
-func play_music(stream: AudioStream, fade_sec: float = 1.0) -> void:
-	if stream == null:
+func _music_target_db() -> float:
+	return -19.0 if _music_ducked else -12.0
+
+func set_ducked(ducked: bool, fade_sec: float = 0.25) -> void:
+	_music_ducked = ducked
+	if _music_players.is_empty():
 		return
-	if _music_player.stream == stream and _music_player.playing:
+	var active := _music_players[_active_music_idx]
+	if active.playing:
+		var tw := create_tween()
+		tw.tween_property(active, "volume_db", _music_target_db(), fade_sec)
+
+func play_music(stream: AudioStream, fade_sec: float = 1.2) -> void:
+	if stream == null or _music_players.is_empty():
 		return
-	_music_player.stream = stream
-	_music_player.volume_db = -30.0
-	_music_player.play()
-	var tw := create_tween()
-	tw.tween_property(_music_player, "volume_db", -12.0, fade_sec)
+	var cur := _music_players[_active_music_idx]
+	if cur.stream == stream and cur.playing:
+		return
+	var next_idx := 1 - _active_music_idx
+	var next_p := _music_players[next_idx]
+	_active_music_idx = next_idx
+
+	# Fade out previous track cleanly
+	if cur.playing:
+		var tw_out := create_tween()
+		tw_out.tween_property(cur, "volume_db", -42.0, fade_sec)
+		tw_out.chain().tween_callback(func():
+			if cur != _music_players[_active_music_idx]:
+				cur.stop()
+		)
+
+	# Crossfade new track in
+	next_p.stream = stream
+	next_p.volume_db = -42.0
+	next_p.play()
+	var tw_in := create_tween()
+	tw_in.tween_property(next_p, "volume_db", _music_target_db(), fade_sec)
 
 func play_ambience(stream: AudioStream, fade_sec: float = 1.5) -> void:
 	if stream == null:

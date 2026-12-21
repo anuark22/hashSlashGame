@@ -32,11 +32,13 @@ func open_menu() -> void:
 	_sync_controls()
 	_refresh_texts("")
 	visible = true
+	AudioManager.set_ducked(true)
 	if get_tree().current_scene != null and not (get_tree().current_scene is TitleScreen) and not (get_tree().current_scene is HeroSelect):
 		get_tree().paused = true
 
 func close_menu() -> void:
 	visible = false
+	AudioManager.set_ducked(false)
 	get_tree().paused = false
 
 func toggle_menu() -> void:

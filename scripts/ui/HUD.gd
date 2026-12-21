@@ -192,6 +192,7 @@ func _toggle_gear_overlay() -> void:
 		return
 	var opening := not _gear_overlay.visible
 	_gear_overlay.visible = opening
+	AudioManager.set_ducked(opening)
 	get_tree().paused = opening
 	if opening:
 		_refresh_gear_cards()

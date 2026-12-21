@@ -52,6 +52,7 @@ var _buffer_timer: float = 0.0
 var _is_air_slamming: bool = false
 var _perfect_dodge_cd: float = 0.0
 var _last_enemy_dodge_check: float = 0.0
+var _footstep_timer: float = 0.0
 
 func _ready() -> void:
 	if GameManager.use_pending_spawn:
@@ -101,6 +102,7 @@ func _ready() -> void:
 	attack_shape.disabled = true
 	slash_arc.visible = false
 	attack_hitbox.hit_landed.connect(_on_attack_hit_landed)
+	combo_system.ultimate_ready.connect(_on_ultimate_ready)
 	health_component.damaged.connect(_on_hero_damaged)
 	health_component.died.connect(_on_died)
 	GameManager.equipment_changed.connect(_apply_equipment_stats)
@@ -211,6 +213,7 @@ func _update_timers(delta: float) -> void:
 func _handle_jump_z(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and z_height <= 0.0:
 		z_velocity = jump_force
+		AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.14, -6.5)
 
 	if z_height > 0.0 or z_velocity > 0.0:
 		z_height += z_velocity * delta
@@ -221,6 +224,8 @@ func _handle_jump_z(delta: float) -> void:
 			if _is_air_slamming:
 				_is_air_slamming = false
 				_detonate_air_slam()
+			else:
+				AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.10, -11.0)
 
 	visual_root.position.y = -z_height
 	var shadow_scale := clampf(1.0 - (z_height / 140.0), 0.45, 1.0)
@@ -244,8 +249,14 @@ func _handle_movement(_delta: float) -> void:
 			speed *= 0.45
 		velocity = facing_dir * speed
 		visual_root.scale.x = -1.0 if facing_dir.x < -0.1 else 1.0
+		if z_height <= 0.0:
+			_footstep_timer -= _delta
+			if _footstep_timer <= 0.0:
+				_footstep_timer = 0.34
+				AudioManager.play_sfx_path("res://assets/audio/sfx/wall_break.ogg", 0.22, -20.0)
 	else:
 		velocity = Vector2.ZERO
+		_footstep_timer = 0.08
 
 	move_and_slide()
 
@@ -648,6 +659,10 @@ func _on_attack_hit_landed(_target: Node2D, final_damage: float, _is_crit: bool)
 	combo_system.register_hit(ult_bonus)
 	if lifesteal_pct > 0.0:
 		health_component.heal(final_damage * lifesteal_pct)
+
+func _on_ultimate_ready() -> void:
+	AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.04, 1.5)
+	_spawn_floating_text("¡ULTIMATE!" if TranslationServer.get_locale().begins_with("es") else "ULTIMATE!", Color(1.0, 0.88, 0.24), 13)
 
 func _on_hero_damaged(amount: float, _is_crit: bool) -> void:
 	_shake_strength = maxf(_shake_strength, 3.5)

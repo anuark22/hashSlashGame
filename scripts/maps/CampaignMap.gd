@@ -125,6 +125,9 @@ func _process(_delta: float) -> void:
 			_boss_triggered = true
 			if boss.has_method("awaken"):
 				boss.awaken()
+			AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.05, 1.5)
+			if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
+				AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"), 1.0)
 			hud.bind_boss(boss_name_key, boss.health_component)
 			hud.show_raw_banner("%s\n%s" % [tr(boss_name_key), tr(boss_lore_key)], 4.5)
 
@@ -133,6 +136,9 @@ func _on_quest_completed() -> void:
 	hud.complete_quest(reward)
 
 func _on_boss_defeated() -> void:
+	var biome_music := _select_biome_music()
+	if ResourceLoader.exists(biome_music):
+		AudioManager.play_music(load(biome_music), 1.6)
 	if is_final_map:
 		hud.show_banner("UI_VICTORY_TITLE", 4.5)
 	else:
