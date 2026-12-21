@@ -35,7 +35,8 @@ func _physics_process(delta: float) -> void:
 		_dash_timer -= delta
 		velocity = _dash_dir * 290.0
 		if dist <= 30.0 and _target.has_node("HealthComponent"):
-			(_target.get_node("HealthComponent") as HealthComponent).take_damage(base_damage)
+			var dmg_mult := GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0
+			(_target.get_node("HealthComponent") as HealthComponent).take_damage(base_damage * dmg_mult)
 			_dash_timer = 0.0
 		move_and_slide()
 		return

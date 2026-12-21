@@ -34,6 +34,16 @@ var perm_upgrades: Dictionary = {
 ## Virtual touch input vector updated by TouchControls on mobile
 var touch_move_vector: Vector2 = Vector2.ZERO
 var is_mobile_ui_visible: bool = true
+var _hitstop_token: int = 0
+
+func trigger_hitstop(scale_val: float = 0.08, duration: float = 0.045) -> void:
+	_hitstop_token += 1
+	var my_token := _hitstop_token
+	Engine.time_scale = clampf(scale_val, 0.05, 1.0)
+	get_tree().create_timer(duration, true, false, true).timeout.connect(func():
+		if _hitstop_token == my_token:
+			Engine.time_scale = 1.0
+	)
 
 func _ready() -> void:
 	difficulty = DifficultyConfig.create_preset(DifficultyConfig.Level.WARRIOR)
@@ -123,13 +133,14 @@ func add_boon(boon: BoonData) -> void:
 	active_boons.append(boon)
 	equipment_changed.emit()
 
-func reset_run_state() -> void:
+func reset_run_state(clear_save: bool = true) -> void:
 	equipped_weapon = null
 	equipped_armor = null
 	equipped_accessory = null
 	active_boons.clear()
 	use_pending_spawn = false
-	clear_run_save()
+	if clear_save:
+		clear_run_save()
 
 func has_saved_run() -> bool:
 	var cfg := ConfigFile.new()
@@ -163,7 +174,7 @@ func continue_saved_run() -> bool:
 	var cfg := ConfigFile.new()
 	if cfg.load(RUN_SAVE_PATH) != OK or not bool(cfg.get_value("run", "active", false)):
 		return false
-	reset_run_state()
+	reset_run_state(false)
 	var hid := str(cfg.get_value("run", "hero_id", "kaelen"))
 	var h_res := load("res://assets/resources/heroes/%s.tres" % hid) as HeroStats
 	if h_res:

@@ -47,8 +47,10 @@ func _physics_process(delta: float) -> void:
 func _do_slam() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 1.0)
 	if _target != null and global_position.distance_to(_target.global_position) <= 92.0:
-		if _target.has_node("HealthComponent"):
-			(_target.get_node("HealthComponent") as HealthComponent).take_damage(base_damage)
+		var target_z := (_target as BaseHero).z_height if _target is BaseHero else 0.0
+		if target_z < 12.0 and _target.has_node("HealthComponent"):
+			var dmg_mult := GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0
+			(_target.get_node("HealthComponent") as HealthComponent).take_damage(base_damage * dmg_mult)
 	var vfx_path := "res://assets/sprites/vfx/ult_vfx_thrain.png"
 	if ResourceLoader.exists(vfx_path) and get_parent() != null:
 		var spr := Sprite2D.new()

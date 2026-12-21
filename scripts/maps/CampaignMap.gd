@@ -384,12 +384,12 @@ func _build_winding_route() -> void:
 				right_w.position = Vector2(_route_max.x - 12.0, cy)
 				right_w.shape = vs
 
-	# Clear old straight-line placeholder trees/houses/rocks in Props
+	# Clear ALL old straight-line placeholder sprites in Props across all 10 maps
 	var props_root := get_node_or_null("Props") as Node2D
 	if props_root != null:
 		for ch in props_root.get_children():
 			var n := String(ch.name)
-			if n.begins_with("Tree") or n.begins_with("House") or n.begins_with("Rock"):
+			if n.begins_with("Tree") or n.begins_with("House") or n.begins_with("Rock") or n.begins_with("Pillar") or n.begins_with("Crystal") or n.begins_with("Obelisk"):
 				ch.queue_free()
 
 	# Render the winding main road (border + tiled texture)
@@ -442,7 +442,11 @@ func _build_winding_route() -> void:
 
 	# Update Camera2D limits on the hero so climbing vertically works smoothly
 	if hero != null:
-		hero.position = _route_points[0]
+		if GameManager.use_pending_spawn:
+			hero.position = GameManager.pending_spawn_pos
+			GameManager.use_pending_spawn = false
+		else:
+			hero.position = _route_points[0]
 		var cam := hero.get_node_or_null("Camera2D") as Camera2D
 		if cam != null:
 			cam.limit_left = int(_route_min.x)
@@ -479,7 +483,8 @@ func _build_winding_route() -> void:
 		secret.position = _secret_pos
 	var hwall := get_node_or_null("HiddenWall1") as Node2D
 	if hwall != null:
-		hwall.position = sec_anchor + sec_norm * 165.0
+		# SecretChamber opens on its left side (x = -60)
+		hwall.position = _secret_pos + Vector2(-60.0, 0.0)
 	if lore_scroll != null:
 		lore_scroll.position = _secret_pos
 

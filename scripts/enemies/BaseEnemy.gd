@@ -11,6 +11,8 @@ const LOOT_SCENE := preload("res://scenes/interactables/LootDrop.tscn")
 @export var soul_reward: int = 10
 @export var drop_chance: float = 0.35
 @export var is_boss_enemy: bool = false
+@export var aggro_range: float = 310.0
+@export var melee_attack_range: float = 30.0
 
 @onready var health_component: HealthComponent = $HealthComponent
 @onready var hurtbox: HurtboxComponent = $HurtboxComponent
@@ -25,6 +27,9 @@ var _attack_anim_timer: float = 0.0
 var _has_anim_sheet: bool = false
 var _base_sprite_pos: Vector2 = Vector2.ZERO
 var _base_sprite_scale: Vector2 = Vector2.ONE
+var _is_aggroed: bool = false
+var _hp_bar_bg: ColorRect = null
+var _hp_bar_fill: ColorRect = null
 
 func _ready() -> void:
 	_base_sprite_pos = sprite_poly.position
@@ -45,12 +50,37 @@ func _ready() -> void:
 			_has_anim_sheet = true
 	var hp_mult := GameManager.difficulty.enemy_hp_mult if GameManager.difficulty else 1.0
 	health_component.setup(base_max_hp * hp_mult, 4.0)
+	health_component.health_changed.connect(_on_enemy_hp_bar_changed)
 	hurtbox.hit_received.connect(_on_hit_received)
 	health_component.died.connect(_on_died)
+	if not is_boss_enemy:
+		_create_mini_hp_bar()
 
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty():
 		_target = players[0]
+
+func _create_mini_hp_bar() -> void:
+	_hp_bar_bg = ColorRect.new()
+	_hp_bar_bg.color = Color(0.08, 0.06, 0.08, 0.85)
+	_hp_bar_bg.size = Vector2(28.0, 4.0)
+	_hp_bar_bg.position = Vector2(-14.0, -40.0)
+	_hp_bar_bg.z_index = 30
+	_hp_bar_bg.visible = false
+	add_child(_hp_bar_bg)
+
+	_hp_bar_fill = ColorRect.new()
+	_hp_bar_fill.color = Color(0.88, 0.18, 0.22, 0.96)
+	_hp_bar_fill.size = Vector2(26.0, 2.0)
+	_hp_bar_fill.position = Vector2(1.0, 1.0)
+	_hp_bar_bg.add_child(_hp_bar_fill)
+
+func _on_enemy_hp_bar_changed(current: float, maximum: float) -> void:
+	if _hp_bar_bg == null or _hp_bar_fill == null or maximum <= 0.0:
+		return
+	var ratio := clampf(current / maximum, 0.0, 1.0)
+	_hp_bar_bg.visible = ratio < 0.999 and ratio > 0.0
+	_hp_bar_fill.size.x = 26.0 * ratio
 
 func _physics_process(delta: float) -> void:
 	if _flash_timer > 0.0:
@@ -63,21 +93,38 @@ func _physics_process(delta: float) -> void:
 		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, 500.0 * delta)
 	elif _target != null:
 		var dist := global_position.distance_to(_target.global_position)
+		if is_boss_enemy or dist <= aggro_range:
+			_is_aggroed = true
+		if not _is_aggroed:
+			velocity = Vector2.ZERO
+			_animate_enemy(delta, 0.0)
+			move_and_slide()
+			return
 		var dir := (_target.global_position - global_position).normalized()
 		var spd := base_speed * (GameManager.difficulty.enemy_speed_mult if GameManager.difficulty else 1.0)
 		velocity = dir * spd if dist > 22.0 else Vector2.ZERO
 		if _attack_sfx_cd > 0.0:
 			_attack_sfx_cd -= delta
-		elif dist <= 28.0 and not is_boss_enemy:
+		elif dist <= melee_attack_range and not is_boss_enemy:
 			AudioManager.play_sfx_path("res://assets/audio/sfx/enemy_attack.wav", 0.14, -4.0)
-			_attack_sfx_cd = 1.35
+			_attack_sfx_cd = 1.25
 			_attack_anim_timer = 0.36
+			_deal_melee_damage_to_target()
 		_animate_enemy(delta, dir.x)
 	else:
 		velocity = Vector2.ZERO
 		_animate_enemy(delta, 0.0)
 
 	move_and_slide()
+
+func _deal_melee_damage_to_target() -> void:
+	if _target == null or not (_target is BaseHero):
+		return
+	var hero := _target as BaseHero
+	if hero.z_height >= 12.0:
+		return
+	var dmg_mult := GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0
+	hero.health_component.take_damage(base_damage * dmg_mult, false)
 
 func _animate_enemy(delta: float, facing_x: float) -> void:
 	if sprite_poly is Sprite2D and absf(facing_x) > 0.08:
@@ -105,6 +152,7 @@ func _animate_enemy(delta: float, facing_x: float) -> void:
 		sprite_poly.scale = Vector2(_base_sprite_scale.x, _base_sprite_scale.y * (1.0 + sin(_anim_timer * 3.5) * 0.025))
 
 func _on_hit_received(attack_data: Dictionary) -> void:
+	_is_aggroed = true
 	_flash_timer = 0.10
 	sprite_poly.modulate = Color(3.0, 3.0, 3.0)
 	var push_dir := (global_position - (attack_data.origin as Vector2)).normalized()
@@ -114,8 +162,7 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	_spawn_damage_number(dmg_val, is_crit)
 	_spawn_hit_sparks(is_crit)
 	if is_crit:
-		Engine.time_scale = 0.08
-		get_tree().create_timer(0.045, true, false, true).timeout.connect(func(): Engine.time_scale = 1.0)
+		GameManager.trigger_hitstop(0.08, 0.045)
 
 func _spawn_damage_number(amount: int, is_crit: bool) -> void:
 	var lbl := Label.new()

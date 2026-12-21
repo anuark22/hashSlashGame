@@ -54,7 +54,8 @@ func _detonate() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.1, -1.5)
 	if _target != null and global_position.distance_to(_target.global_position) <= 82.0:
 		if _target.has_node("HealthComponent"):
-			(_target.get_node("HealthComponent") as HealthComponent).take_damage(base_damage)
+			var dmg_mult := GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0
+			(_target.get_node("HealthComponent") as HealthComponent).take_damage(base_damage * dmg_mult)
 	var vfx_path := "res://assets/sprites/vfx/skill_vfx_fire.png"
 	if ResourceLoader.exists(vfx_path) and get_parent() != null:
 		var spr := Sprite2D.new()
@@ -70,5 +71,7 @@ func _detonate() -> void:
 		tw.tween_property(spr, "scale", Vector2(1.15, 1.15), 0.35)
 		tw.tween_property(spr, "modulate:a", 0.0, 0.35)
 		tw.chain().tween_callback(spr.queue_free)
+	AudioManager.play_sfx_path("res://assets/audio/sfx/death_enemy.wav", 0.12, -2.0)
 	GameManager.add_souls(soul_reward)
+	_try_spawn_loot()
 	queue_free()
