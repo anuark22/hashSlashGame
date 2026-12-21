@@ -29,6 +29,7 @@ func _ready() -> void:
 	soul_reward = 120
 	is_boss_enemy = true
 	super._ready()
+	_load_boss_sheet("vorlag", 0.78, -28.0)
 	attack_shape.disabled = true
 	telegraph_ring.visible = false
 	health_component.health_changed.connect(_on_boss_health_changed)
@@ -81,6 +82,7 @@ func _physics_process(delta: float) -> void:
 		_action_timer = shockwave_cooldown * (0.65 if extra else (0.75 if _phase_2 else 1.0))
 
 func _start_shockwave_telegraph() -> void:
+	_attack_anim_timer = 0.45
 	_telegraph_timer = 0.65
 	telegraph_ring.visible = true
 
@@ -97,6 +99,7 @@ func _detonate_shockwave() -> void:
 		(_target as BaseHero).health_component.take_damage(base_damage * dmg_mult, false)
 
 func _start_whirlwind() -> void:
+	_attack_anim_timer = 0.65
 	_is_spinning = true
 	_spin_timer = 2.0
 	attack_hitbox.damage = base_damage * 0.75 * (GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0)
@@ -106,10 +109,7 @@ func _on_boss_health_changed(current: float, maximum: float) -> void:
 	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
 		_phase_2 = true
 		base_speed = 92.0
-		var tw := create_tween()
-		tw.tween_property(self, "scale", Vector2(1.35, 1.35), 0.35)
-		sprite_poly.modulate = Color(1.3, 0.45, 0.25)
+		_trigger_boss_phase_transform(2, Color(1.0, 0.38, 0.14))
 
 func _on_died() -> void:
-	boss_defeated.emit()
-	super._on_died()
+	_play_boss_death_and_finish(func(): boss_defeated.emit())

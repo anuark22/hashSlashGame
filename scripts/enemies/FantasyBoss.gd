@@ -55,6 +55,7 @@ func _ready() -> void:
 		elif boss_name_key.contains("VESPERA"):
 			bsheet = "res://assets/sprites/enemies/boss_vespera_sheet.png"
 		if not bsheet.is_empty() and ResourceLoader.exists(bsheet):
+			_boss_slug = bsheet.get_file().replace("boss_", "").replace("_sheet.png", "")
 			spr.region_enabled = false
 			spr.texture = load(bsheet) as Texture2D
 			spr.hframes = 4
@@ -137,11 +138,8 @@ func _on_hp_changed(current: float, maximum: float) -> void:
 	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
 		_phase_2 = true
 		base_speed *= 1.3
-		var tw := create_tween()
-		tw.tween_property(self, "scale", Vector2(1.38, 1.38), 0.35)
-		sprite_poly.modulate = Color(1.35, 0.55, 0.45)
+		_trigger_boss_phase_transform(2, proj_color)
 		_fire_radial(8)
 
 func _on_died() -> void:
-	boss_defeated.emit()
-	super._on_died()
+	_play_boss_death_and_finish(func(): boss_defeated.emit())

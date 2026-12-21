@@ -190,13 +190,20 @@ func _on_quest_completed() -> void:
 func _on_boss_defeated() -> void:
 	var biome_music := _select_biome_music()
 	if ResourceLoader.exists(biome_music):
-		AudioManager.play_music(load(biome_music), 1.6)
-	if is_final_map:
-		hud.show_banner("UI_VICTORY_TITLE", 4.5)
-	else:
-		hud.show_banner("UI_PORTAL_OPEN", 4.0)
-		hud.show_boon_choices()
-	portal.activate()
+		AudioManager.play_music(load(biome_music), 1.8)
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	hud.show_raw_banner("¡JEFE DERROTADO!" if is_es else "BOSS SLAIN!", 2.8)
+	# Give the player a dramatic victory beat after the boss death animation before presenting the reward
+	get_tree().create_timer(1.4).timeout.connect(func():
+		if not is_inside_tree():
+			return
+		if is_final_map:
+			hud.show_banner("UI_VICTORY_TITLE", 4.5)
+		else:
+			hud.show_banner("UI_PORTAL_OPEN", 4.0)
+			hud.show_boon_choices()
+		portal.activate()
+	)
 
 func _get_map_waypoints(map_idx: int) -> Array[Vector2]:
 	match map_idx:

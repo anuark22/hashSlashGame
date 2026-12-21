@@ -26,8 +26,8 @@ func _ready() -> void:
 	soul_reward = 500
 	is_boss_enemy = true
 	super._ready()
+	_load_boss_sheet("malakor", 0.86, -32.0)
 	eclipse_ring.visible = false
-	sprite_poly.modulate = Color(0.85, 0.12, 0.25)
 	health_component.health_changed.connect(_on_malakor_hp)
 
 func awaken() -> void:
@@ -61,6 +61,7 @@ func _physics_process(delta: float) -> void:
 		_timer = action_cooldown * (0.60 if extra else (0.65 if _phase == 3 else (0.82 if _phase == 2 else 1.0)))
 
 func _fire_ring(count: int) -> void:
+	_attack_anim_timer = 0.42
 	AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.06, 0.0)
 	var dmg := base_damage * 0.75 * (GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0)
 	for i in range(count):
@@ -76,6 +77,7 @@ func _summon_guard() -> void:
 	get_parent().add_child(m)
 
 func _start_eclipse_telegraph() -> void:
+	_attack_anim_timer = 0.50
 	_telegraph_timer = 0.65
 	eclipse_ring.visible = true
 
@@ -97,17 +99,12 @@ func _on_malakor_hp(current: float, maximum: float) -> void:
 	if ratio <= 0.30 and _phase < 3:
 		_phase = 3
 		base_speed = 115.0
-		var tw := create_tween()
-		tw.tween_property(self, "scale", Vector2(1.55, 1.55), 0.4)
-		sprite_poly.modulate = Color(1.5, 0.25, 0.15)
+		_trigger_boss_phase_transform(3, Color(1.0, 0.18, 0.16))
 		_fire_ring(12)
 	elif ratio <= 0.65 and _phase < 2:
 		_phase = 2
 		base_speed = 95.0
-		var tw := create_tween()
-		tw.tween_property(self, "scale", Vector2(1.25, 1.25), 0.35)
-		sprite_poly.modulate = Color(1.25, 0.2, 0.45)
+		_trigger_boss_phase_transform(2, Color(0.95, 0.22, 0.58))
 
 func _on_died() -> void:
-	boss_defeated.emit()
-	super._on_died()
+	_play_boss_death_and_finish(func(): boss_defeated.emit())

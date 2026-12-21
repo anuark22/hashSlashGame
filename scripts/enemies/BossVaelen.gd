@@ -25,8 +25,8 @@ func _ready() -> void:
 	soul_reward = 160
 	is_boss_enemy = true
 	super._ready()
+	_load_boss_sheet("vaelen", 0.78, -28.0)
 	pulse_ring.visible = false
-	sprite_poly.modulate = Color(0.65, 0.45, 0.95)
 	health_component.health_changed.connect(_on_vaelen_hp)
 
 func awaken() -> void:
@@ -55,6 +55,7 @@ func _physics_process(delta: float) -> void:
 		_action_timer = pulse_cooldown * (0.68 if extra else (0.75 if _phase_2 else 1.0))
 
 func _start_pulse_telegraph() -> void:
+	_attack_anim_timer = 0.45
 	_telegraph_timer = 0.7
 	pulse_ring.visible = true
 
@@ -77,8 +78,7 @@ func _summon_minion() -> void:
 func _on_vaelen_hp(current: float, maximum: float) -> void:
 	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
 		_phase_2 = true
-		sprite_poly.modulate = Color(0.85, 0.35, 1.0)
+		_trigger_boss_phase_transform(2, Color(0.76, 0.36, 1.0))
 
 func _on_died() -> void:
-	boss_defeated.emit()
-	super._on_died()
+	_play_boss_death_and_finish(func(): boss_defeated.emit())

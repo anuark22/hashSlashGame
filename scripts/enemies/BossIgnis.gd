@@ -27,9 +27,9 @@ func _ready() -> void:
 	soul_reward = 250
 	is_boss_enemy = true
 	super._ready()
+	_load_boss_sheet("ignis", 0.80, -28.0)
 	attack_shape.disabled = true
 	flame_ring.visible = false
-	sprite_poly.modulate = Color(1.0, 0.4, 0.25)
 	health_component.health_changed.connect(_on_ignis_hp)
 
 func awaken() -> void:
@@ -68,6 +68,7 @@ func _physics_process(delta: float) -> void:
 func _start_dash_charge() -> void:
 	if _target == null:
 		return
+	_attack_anim_timer = 0.40
 	_dash_dir = (_target.global_position - global_position).normalized()
 	_dash_timer = 0.28
 	attack_hitbox.damage = base_damage * (GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0)
@@ -75,6 +76,7 @@ func _start_dash_charge() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.08, 0.0)
 
 func _start_flame_telegraph() -> void:
+	_attack_anim_timer = 0.45
 	_blast_timer = 0.6
 	flame_ring.visible = true
 
@@ -93,8 +95,7 @@ func _on_ignis_hp(current: float, maximum: float) -> void:
 	if not _phase_2 and maximum > 0.0 and (current / maximum) <= 0.5:
 		_phase_2 = true
 		base_speed = 115.0
-		sprite_poly.modulate = Color(1.0, 0.65, 0.2)
+		_trigger_boss_phase_transform(2, Color(1.0, 0.58, 0.14))
 
 func _on_died() -> void:
-	boss_defeated.emit()
-	super._on_died()
+	_play_boss_death_and_finish(func(): boss_defeated.emit())

@@ -37,6 +37,168 @@ var _status_slow_t: float = 0.0
 var _status_stun_t: float = 0.0
 var _status_mark_t: float = 0.0
 var _status_tick_t: float = 0.0
+var _boss_slug: String = ""
+var _is_dying: bool = false
+var _phase_aura_ring: Line2D = null
+var _phase_aura_particles: CPUParticles2D = null
+
+func _load_boss_sheet(slug: String, spr_scale: float = 0.78, y_off: float = -28.0) -> void:
+	_boss_slug = slug
+	if not (sprite_poly is Sprite2D):
+		return
+	var spr := sprite_poly as Sprite2D
+	var bsheet := "res://assets/sprites/enemies/boss_%s_sheet.png" % slug
+	if ResourceLoader.exists(bsheet):
+		spr.region_enabled = false
+		spr.texture = load(bsheet) as Texture2D
+		spr.hframes = 4
+		spr.vframes = 2
+		spr.frame = 0
+		spr.scale = Vector2(spr_scale, spr_scale)
+		spr.position = Vector2(0.0, y_off)
+		_base_sprite_pos = spr.position
+		_base_sprite_scale = spr.scale
+		_has_anim_sheet = true
+
+func _trigger_boss_phase_transform(phase_num: int, aura_col: Color) -> void:
+	AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.04, 2.5)
+	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.06, 1.5)
+	GameManager.trigger_hitstop(0.28, 0.22)
+
+	# Auto-swap to bespoke SDXL Phase-2 sprite if generated
+	var p2_path := "res://assets/sprites/enemies/boss_%s_p2.png" % _boss_slug
+	if not _boss_slug.is_empty() and ResourceLoader.exists(p2_path) and sprite_poly is Sprite2D:
+		var spr := sprite_poly as Sprite2D
+		spr.texture = load(p2_path) as Texture2D
+		spr.hframes = 1
+		spr.vframes = 1
+		_has_anim_sheet = false
+
+	# Flash & dramatic scale pulse
+	sprite_poly.modulate = Color(2.4, 1.6, 1.2)
+	_flash_timer = 0.28
+	var target_sc := 1.24 if phase_num == 2 else 1.42
+	var tw := create_tween()
+	tw.tween_property(self, "scale", Vector2(target_sc, target_sc), 0.38).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+
+	# Rotating elemental rune ring under boss
+	if _phase_aura_ring == null:
+		_phase_aura_ring = Line2D.new()
+		_phase_aura_ring.z_index = -1
+		_phase_aura_ring.width = 3.0
+		var pts := PackedVector2Array()
+		for i in range(25):
+			var a := float(i) * TAU / 24.0
+			pts.append(Vector2(cos(a) * 38.0, sin(a) * 18.0))
+		_phase_aura_ring.points = pts
+		add_child(_phase_aura_ring)
+	_phase_aura_ring.default_color = Color(aura_col.r, aura_col.g, aura_col.b, 0.78)
+	_phase_aura_ring.visible = true
+
+	# Continuous elemental rising aura particles
+	if _phase_aura_particles == null:
+		_phase_aura_particles = CPUParticles2D.new()
+		_phase_aura_particles.z_index = 2
+		_phase_aura_particles.amount = 22
+		_phase_aura_particles.lifetime = 0.9
+		_phase_aura_particles.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+		_phase_aura_particles.emission_rect_extents = Vector2(26.0, 10.0)
+		_phase_aura_particles.direction = Vector2(0.0, -1.0)
+		_phase_aura_particles.spread = 28.0
+		_phase_aura_particles.gravity = Vector2(0.0, -55.0)
+		_phase_aura_particles.initial_velocity_min = 24.0
+		_phase_aura_particles.initial_velocity_max = 58.0
+		_phase_aura_particles.scale_amount_min = 2.5
+		_phase_aura_particles.scale_amount_max = 4.8
+		add_child(_phase_aura_particles)
+	_phase_aura_particles.color = Color(aura_col.r, aura_col.g, aura_col.b, 0.85)
+
+	# Floating Phase banner above boss
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	var roman := "II" if phase_num == 2 else "III"
+	var lbl := Label.new()
+	lbl.text = ("%s %s" % ["FASE" if is_es else "PHASE", roman])
+	lbl.z_index = 60
+	lbl.global_position = global_position + Vector2(-28.0, -68.0)
+	lbl.add_theme_font_size_override("font_size", 16)
+	lbl.add_theme_color_override("font_color", aura_col.lerp(Color.WHITE, 0.35))
+	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.02, 0.02))
+	lbl.add_theme_constant_override("outline_size", 3)
+	if get_parent() != null:
+		get_parent().add_child(lbl)
+		var ltw := lbl.create_tween().set_parallel(true)
+		ltw.tween_property(lbl, "position:y", lbl.position.y - 34.0, 1.35)
+		ltw.tween_property(lbl, "modulate:a", 0.0, 1.35)
+		ltw.chain().tween_callback(lbl.queue_free)
+
+func _play_boss_death_and_finish(on_defeated_cb: Callable) -> void:
+	if _is_dying:
+		return
+	_is_dying = true
+	set_physics_process(false)
+	collision_layer = 0
+	collision_mask = 0
+	if hurtbox != null:
+		hurtbox.set_deferred("monitoring", false)
+		hurtbox.set_deferred("monitorable", false)
+	if _phase_aura_ring != null:
+		_phase_aura_ring.visible = false
+	if _phase_aura_particles != null:
+		_phase_aura_particles.emitting = false
+
+	# Swap to bespoke SDXL death sprite if available
+	var d_path := "res://assets/sprites/enemies/boss_%s_death.png" % _boss_slug
+	if not _boss_slug.is_empty() and ResourceLoader.exists(d_path) and sprite_poly is Sprite2D:
+		var spr := sprite_poly as Sprite2D
+		spr.texture = load(d_path) as Texture2D
+		spr.hframes = 1
+		spr.vframes = 1
+		_has_anim_sheet = false
+
+	AudioManager.play_sfx_path("res://assets/audio/sfx/death_boss.wav", 0.04, 2.5)
+	GameManager.trigger_hitstop(0.18, 0.28)
+	GameManager.run_kills += 1
+	GameManager.run_bosses += 1
+	GameManager.unlock_achievement("first_blood")
+	GameManager.unlock_achievement("boss_slayer")
+
+	# Staggered collapse explosions over 1.35s
+	for i in range(4):
+		var delay := float(i) * 0.30
+		get_tree().create_timer(delay).timeout.connect(func():
+			if not is_instance_valid(self) or get_parent() == null:
+				return
+			AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.14, 0.5)
+			var sp := CPUParticles2D.new()
+			sp.global_position = global_position + Vector2(randf_range(-24.0, 24.0), randf_range(-34.0, 8.0))
+			sp.z_index = 42
+			sp.one_shot = true
+			sp.explosiveness = 1.0
+			sp.amount = 18
+			sp.lifetime = 0.55
+			sp.spread = 180.0
+			sp.initial_velocity_min = 35.0
+			sp.initial_velocity_max = 120.0
+			sp.gravity = Vector2(0.0, 60.0)
+			sp.scale_amount_min = 3.0
+			sp.scale_amount_max = 6.5
+			sp.color = Color(1.0, 0.45, 0.16, 0.92) if (i % 2 == 0) else Color(0.88, 0.78, 0.62, 0.85)
+			get_parent().add_child(sp)
+			sp.emitting = true
+			get_tree().create_timer(0.7).timeout.connect(sp.queue_free)
+		)
+
+	var dtw := create_tween().set_parallel(true)
+	dtw.tween_property(sprite_poly, "modulate", Color(1.6, 0.55, 0.25, 0.0), 1.45).set_ease(Tween.EASE_IN)
+	dtw.tween_property(sprite_poly, "position:y", sprite_poly.position.y + 18.0, 1.45)
+	dtw.tween_property(sprite_poly, "scale", Vector2(_base_sprite_scale.x * 1.15, _base_sprite_scale.y * 0.45), 1.45)
+	dtw.chain().tween_callback(func():
+		GameManager.add_souls(soul_reward)
+		_try_spawn_loot()
+		if on_defeated_cb.is_valid():
+			on_defeated_cb.call()
+		queue_free()
+	)
 
 func apply_status(kind: String, duration: float) -> void:
 	if is_boss_enemy and kind == "stun":
@@ -73,10 +235,24 @@ func _ready() -> void:
 	health_component.died.connect(_on_died)
 	if not is_boss_enemy:
 		_create_mini_hp_bar()
+	_create_ground_shadow()
 
 	var players := get_tree().get_nodes_in_group("player")
 	if not players.is_empty():
 		_target = players[0]
+
+func _create_ground_shadow() -> void:
+	var sh := Polygon2D.new()
+	sh.z_index = -2
+	var rx := 24.0 if is_boss_enemy else 12.0
+	var ry := 8.0 if is_boss_enemy else 4.5
+	var pts := PackedVector2Array()
+	for i in range(12):
+		var a := float(i) * TAU / 12.0
+		pts.append(Vector2(cos(a) * rx, sin(a) * ry + 2.0))
+	sh.polygon = pts
+	sh.color = Color(0.0, 0.0, 0.0, 0.42 if is_boss_enemy else 0.34)
+	add_child(sh)
 
 func _create_mini_hp_bar() -> void:
 	_hp_bar_bg = ColorRect.new()
@@ -101,6 +277,10 @@ func _on_enemy_hp_bar_changed(current: float, maximum: float) -> void:
 	_hp_bar_fill.size.x = 26.0 * ratio
 
 func _physics_process(delta: float) -> void:
+	if _is_dying:
+		return
+	if _phase_aura_ring != null and _phase_aura_ring.visible:
+		_phase_aura_ring.rotation += 2.2 * delta
 	if _flash_timer > 0.0:
 		_flash_timer -= delta
 		if _flash_timer <= 0.0:
