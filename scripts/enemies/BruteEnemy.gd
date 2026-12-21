@@ -5,6 +5,7 @@ extends BaseEnemy
 
 var _slam_cd: float = 3.2
 var _slam_windup: float = 0.0
+var _slam_ring: Polygon2D = null
 
 func _ready() -> void:
 	base_max_hp = 165.0
@@ -33,7 +34,21 @@ func _physics_process(delta: float) -> void:
 			_slam_windup -= delta
 			velocity = Vector2.ZERO
 			sprite_poly.modulate = Color(1.4, 0.7, 0.35)
+			if _slam_ring == null:
+				_slam_ring = Polygon2D.new()
+				_slam_ring.z_index = -2
+				var pts := PackedVector2Array()
+				for i in range(20):
+					var a := float(i) * TAU / 20.0
+					pts.append(Vector2(cos(a) * 74.0, sin(a) * 74.0))
+				_slam_ring.polygon = pts
+				_slam_ring.color = Color(1.0, 0.42, 0.14, 0.28)
+				add_child(_slam_ring)
+			_slam_ring.visible = true
+			var prog := clampf(1.0 - (_slam_windup / 0.58), 0.25, 1.0)
+			_slam_ring.scale = Vector2(prog, prog)
 			if _slam_windup <= 0.0:
+				_slam_ring.visible = false
 				sprite_poly.modulate = Color.WHITE
 				_do_slam()
 			return

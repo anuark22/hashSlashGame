@@ -20,6 +20,7 @@ var _action_timer: float = 2.0
 var _is_spinning: bool = false
 var _spin_timer: float = 0.0
 var _telegraph_timer: float = 0.0
+var _whirl_vfx: Line2D = null
 
 func _ready() -> void:
 	base_max_hp = 380.0
@@ -44,10 +45,23 @@ func _physics_process(delta: float) -> void:
 
 	if _is_spinning:
 		_spin_timer -= delta
-		rotation += 14.0 * delta
+		if _whirl_vfx == null:
+			_whirl_vfx = Line2D.new()
+			_whirl_vfx.width = 5.0
+			_whirl_vfx.default_color = Color(1.0, 0.45, 0.16, 0.85)
+			_whirl_vfx.z_index = 2
+			var pts := PackedVector2Array()
+			for i in range(18):
+				var a := float(i) * TAU / 16.0
+				pts.append(Vector2(cos(a) * 52.0, sin(a) * 40.0))
+			_whirl_vfx.points = pts
+			add_child(_whirl_vfx)
+		_whirl_vfx.visible = true
+		_whirl_vfx.rotation += 16.0 * delta
 		if _spin_timer <= 0.0:
 			_is_spinning = false
-			rotation = 0.0
+			if _whirl_vfx != null:
+				_whirl_vfx.visible = false
 			attack_shape.disabled = true
 		return
 

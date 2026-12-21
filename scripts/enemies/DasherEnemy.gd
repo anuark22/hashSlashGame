@@ -7,6 +7,7 @@ var _dash_cd: float = 2.6
 var _windup: float = 0.0
 var _dash_timer: float = 0.0
 var _dash_dir: Vector2 = Vector2.RIGHT
+var _telegraph_line: Line2D = null
 
 func _ready() -> void:
 	base_max_hp = 68.0
@@ -44,7 +45,17 @@ func _physics_process(delta: float) -> void:
 		_windup -= delta
 		velocity = Vector2.ZERO
 		sprite_poly.modulate = Color(1.3, 0.55, 1.3)
+		if _telegraph_line == null:
+			_telegraph_line = Line2D.new()
+			_telegraph_line.width = 4.0
+			_telegraph_line.default_color = Color(1.0, 0.22, 0.55, 0.72)
+			_telegraph_line.z_index = -1
+			add_child(_telegraph_line)
+		_telegraph_line.visible = true
+		_telegraph_line.points = PackedVector2Array([Vector2.ZERO, _dash_dir * 86.0])
 		if _windup <= 0.0:
+			if _telegraph_line != null:
+				_telegraph_line.visible = false
 			_dash_timer = 0.28
 			_dash_cd = 3.0
 			sprite_poly.modulate = Color.WHITE if not _has_anim_sheet else Color(0.76, 0.58, 1.0)

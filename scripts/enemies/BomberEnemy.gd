@@ -5,6 +5,7 @@ extends BaseEnemy
 
 var _exploded: bool = false
 var _fuse: float = -1.0
+var _fuse_ring: Polygon2D = null
 
 func _ready() -> void:
 	base_max_hp = 52.0
@@ -36,7 +37,21 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 			var blink := sin(_fuse * 42.0) > 0.0
 			sprite_poly.modulate = Color(1.6, 0.9, 0.3) if blink else Color(1.0, 0.35, 0.15)
+			if _fuse_ring == null:
+				_fuse_ring = Polygon2D.new()
+				_fuse_ring.z_index = -2
+				var pts := PackedVector2Array()
+				for i in range(20):
+					var a := float(i) * TAU / 20.0
+					pts.append(Vector2(cos(a) * 82.0, sin(a) * 82.0))
+				_fuse_ring.polygon = pts
+				add_child(_fuse_ring)
+			_fuse_ring.visible = true
+			_fuse_ring.color = Color(1.0, 0.32, 0.12, 0.32 if blink else 0.14)
+			var p := clampf(1.0 - (_fuse / 0.48), 0.2, 1.0)
+			_fuse_ring.scale = Vector2(p, p)
 			if _fuse <= 0.0:
+				_fuse_ring.visible = false
 				_detonate()
 			return
 	super._physics_process(delta)

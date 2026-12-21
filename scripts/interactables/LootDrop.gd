@@ -16,6 +16,7 @@ const TEX_ACCESSORY_RARE := preload("res://assets/sprites/props/relic_cursed_cro
 @onready var item_spr: Sprite2D = $Sprite2D
 
 var _bob_timer: float = 0.0
+var _beam: Polygon2D = null
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered)
@@ -41,10 +42,27 @@ func _apply_visual() -> void:
 			item_spr.texture = TEX_ACCESSORY_RARE if is_rare else TEX_ACCESSORY
 	item_spr.scale = Vector2(0.55, 0.55) if is_rare else Vector2(0.75, 0.75)
 
+	# Vertical rarity light beam for Rare / Epic / Legendary drops
+	if is_rare and _beam == null:
+		_beam = Polygon2D.new()
+		_beam.z_index = -1
+		var beam_h := 56.0 + float(item_data.rarity) * 18.0
+		_beam.polygon = PackedVector2Array([
+			Vector2(-7.0, 4.0), Vector2(7.0, 4.0),
+			Vector2(14.0, -beam_h), Vector2(-14.0, -beam_h)
+		])
+		_beam.color = Color(col.r, col.g, col.b, 0.24)
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		_beam.material = mat
+		add_child(_beam)
+
 func _process(delta: float) -> void:
 	_bob_timer += delta * 4.0
 	item_spr.position.y = sin(_bob_timer) * 3.0
 	glow_spr.scale = Vector2(0.28 + sin(_bob_timer * 1.3) * 0.03, 0.28 + sin(_bob_timer * 1.3) * 0.03)
+	if _beam != null:
+		_beam.color.a = 0.20 + sin(_bob_timer * 1.5) * 0.08
 
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player") and item_data != null:

@@ -32,6 +32,11 @@ var _gear_btn: Button = null
 var _gear_overlay: ColorRect = null
 var _gear_cards_box: VBoxContainer = null
 var _gear_title: Label = null
+var _hp_ghost_bar: ColorRect = null
+var _hp_ghost_ratio: float = 1.0
+var _hp_target_ratio: float = 1.0
+var _low_hp_vignette: ColorRect = null
+var _vignette_t: float = 0.0
 
 func _ready() -> void:
 	boss_box.visible = false
@@ -39,6 +44,7 @@ func _ready() -> void:
 	settings_btn.pressed.connect(func(): settings_menu.open_menu())
 	menu_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/HeroSelect.tscn"))
 	_setup_gear_overlay()
+	_setup_hp_feedback()
 	LocalizationManager.language_changed.connect(_on_language_changed)
 	_on_language_changed("")
 
@@ -53,6 +59,41 @@ func _process(delta: float) -> void:
 		_banner_timer -= delta
 		if _banner_timer <= 0.0:
 			banner_label.visible = false
+
+	# Smooth ghost HP bar trailing damage
+	if _hp_ghost_bar != null and hp_bar != null:
+		if _hp_ghost_ratio > _hp_target_ratio:
+			_hp_ghost_ratio = move_toward(_hp_ghost_ratio, _hp_target_ratio, 0.45 * delta)
+		else:
+			_hp_ghost_ratio = _hp_target_ratio
+		_hp_ghost_bar.size = Vector2(hp_bar.size.x * _hp_ghost_ratio, hp_bar.size.y)
+
+	# Pulsing crimson vignette when HP < 25%
+	if _low_hp_vignette != null:
+		if _hp_target_ratio > 0.0 and _hp_target_ratio <= 0.25:
+			_vignette_t += delta * 5.0
+			_low_hp_vignette.visible = true
+			_low_hp_vignette.color.a = 0.12 + absf(sin(_vignette_t)) * 0.14
+		else:
+			_low_hp_vignette.visible = false
+
+func _setup_hp_feedback() -> void:
+	_low_hp_vignette = ColorRect.new()
+	_low_hp_vignette.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_low_hp_vignette.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_low_hp_vignette.color = Color(0.85, 0.06, 0.08, 0.0)
+	_low_hp_vignette.visible = false
+	add_child(_low_hp_vignette)
+	move_child(_low_hp_vignette, 0)
+
+	if hp_bar != null:
+		_hp_ghost_bar = ColorRect.new()
+		_hp_ghost_bar.color = Color(1.0, 0.88, 0.42, 0.65)
+		_hp_ghost_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hp_ghost_bar.show_behind_parent = true
+		_hp_ghost_bar.position = Vector2.ZERO
+		_hp_ghost_bar.size = hp_bar.size
+		hp_bar.add_child(_hp_ghost_bar)
 
 func bind_hero(hero: BaseHero) -> void:
 	_bound_hero = hero
@@ -227,14 +268,41 @@ func _refresh_gear_cards() -> void:
 	var c_col := acc.get_rarity_color() if acc != null else Color(0.65, 0.65, 0.70)
 	_add_gear_card("ACCESORIO" if is_es else "ACCESSORY", c_name, c_stats, c_tex, c_col)
 
+	# 4. Live Total Stats + Active Boons summary
+	if _bound_hero != null:
+		var tot_lbl := Label.new()
+		tot_lbl.text = "HP %d  |  ATK %d  |  DEF %d  |  CRIT %d%%  |  SPD %d" % [
+			int(round(_bound_hero.health_component.max_hp)),
+			int(round(_bound_hero._get_total_attack())),
+			int(round(_bound_hero.health_component.defense)),
+			int(round(_bound_hero._get_total_crit() * 100.0)),
+			int(round(_bound_hero._get_total_speed()))
+		]
+		tot_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tot_lbl.add_theme_font_size_override("font_size", 11)
+		tot_lbl.add_theme_color_override("font_color", Color(0.95, 0.86, 0.56))
+		_gear_cards_box.add_child(tot_lbl)
+
+	if not GameManager.active_boons.is_empty():
+		var b_names: Array[String] = []
+		for b in GameManager.active_boons:
+			b_names.append(tr(b.title_key))
+		var b_lbl := Label.new()
+		b_lbl.text = ("%s: %s" % ["Bendiciones" if is_es else "Boons", ", ".join(b_names)])
+		b_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		b_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b_lbl.add_theme_font_size_override("font_size", 10)
+		b_lbl.add_theme_color_override("font_color", Color(0.76, 0.88, 1.0))
+		_gear_cards_box.add_child(b_lbl)
+
 func _add_gear_card(slot_label: String, item_name: String, stats_text: String, icon_path: String, border_col: Color) -> void:
 	var card := PanelContainer.new()
 	var st := StyleBoxFlat.new()
-	st.bg_color = Color(0.15, 0.13, 0.18, 0.95)
-	st.border_color = border_col
+	st.bg_color = Color(0.11, 0.09, 0.07, 0.94)
+	st.border_color = border_col.lerp(Color(0.68, 0.54, 0.24), 0.35)
 	st.set_border_width_all(2)
-	st.set_corner_radius_all(6)
-	st.set_content_margin_all(10)
+	st.set_corner_radius_all(3)
+	st.set_content_margin_all(8)
 	card.add_theme_stylebox_override("panel", st)
 
 	var hbox := HBoxContainer.new()
@@ -277,6 +345,7 @@ func _add_gear_card(slot_label: String, item_name: String, stats_text: String, i
 func _on_health_changed(current: float, maximum: float) -> void:
 	hp_bar.max_value = maximum
 	hp_bar.value = current
+	_hp_target_ratio = clampf(current / maxf(maximum, 1.0), 0.0, 1.0)
 
 func _on_boss_hp_changed(current: float, maximum: float) -> void:
 	boss_hp_bar.max_value = maximum

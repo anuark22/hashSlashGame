@@ -129,7 +129,8 @@ func _process(_delta: float) -> void:
 			if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
 				AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"), 1.0)
 			hud.bind_boss(boss_name_key, boss.health_component)
-			hud.show_raw_banner("%s\n%s" % [tr(boss_name_key), tr(boss_lore_key)], 4.5)
+			# Show only lore in the banner so the boss name isn't duplicated with BossBox
+			hud.show_raw_banner(tr(boss_lore_key), 4.2)
 
 func _on_quest_completed() -> void:
 	var reward := WeaponData.create_weapon(weapon_id, weapon_key, weapon_atk, weapon_crit)
@@ -330,9 +331,26 @@ func _dist_to_route(pos: Vector2) -> float:
 		best = minf(best, pos.distance_to(closest))
 	return best
 
+func _smooth_route(raw_pts: Array[Vector2]) -> Array[Vector2]:
+	if raw_pts.size() < 3:
+		return raw_pts
+	var curve := Curve2D.new()
+	curve.bake_interval = 42.0
+	for i in range(raw_pts.size()):
+		var p := raw_pts[i]
+		var prev := raw_pts[maxi(0, i - 1)]
+		var nxt := raw_pts[mini(raw_pts.size() - 1, i + 1)]
+		var handle := (nxt - prev) * 0.22
+		curve.add_point(p, -handle if i > 0 else Vector2.ZERO, handle if i < raw_pts.size() - 1 else Vector2.ZERO)
+	var baked := curve.get_baked_points()
+	var out: Array[Vector2] = []
+	for pt in baked:
+		out.append(pt)
+	return out if out.size() >= 2 else raw_pts
+
 func _build_winding_route() -> void:
 	var map_idx := _parse_map_index()
-	_route_points = _get_map_waypoints(map_idx)
+	_route_points = _smooth_route(_get_map_waypoints(map_idx))
 
 	var min_x := _route_points[0].x
 	var max_x := _route_points[0].x
@@ -445,6 +463,23 @@ func _build_winding_route() -> void:
 		p_pts.append(boss_pos + Vector2(cos(a) * 280.0, sin(a) * 210.0))
 	plaza.polygon = p_pts
 	add_child(plaza)
+
+	# Frame the Boss Arena plaza perimeter so its edge blends naturally with the terrain
+	var props_for_ring := get_node_or_null("Props") as Node2D
+	if props_for_ring == null:
+		props_for_ring = Node2D.new()
+		props_for_ring.name = "Props"
+		props_for_ring.y_sort_enabled = true
+		add_child(props_for_ring)
+	for i in range(8):
+		var a := float(i) * TAU / 8.0
+		var ring_p := boss_pos + Vector2(cos(a) * 282.0, sin(a) * 212.0)
+		if ring_p.distance_to(portal.position if portal != null else boss_pos + Vector2(235, 0)) < 75.0:
+			continue
+		if i % 2 == 0:
+			_spawn_glow_prop(props_for_ring, "res://assets/sprites/props/iron_brazier_lit.png", ring_p, 0.85, Color(1.0, 0.56, 0.16), 0.95, 0.56)
+		else:
+			_spawn_obstacle_prop(props_for_ring, "res://assets/sprites/props/broken_pillar.png" if map_idx not in [1, 2, 5] else "res://assets/sprites/props/moss_rock.png", ring_p, Vector2(0.95, 0.95), Vector2(22.0, 14.0), false)
 
 	# Update Camera2D limits on the hero so climbing vertically works smoothly
 	if hero != null:
