@@ -288,7 +288,12 @@ func _on_ult_changed(current: float, required: float) -> void:
 func _on_combo_changed(count: int) -> void:
 	_last_combo = count
 	combo_label.visible = count > 0
-	combo_label.text = tr("HUD_COMBO") % count
+	if count > 0 and _bound_hero != null and _bound_hero.combo_system != null:
+		var rank := _bound_hero.combo_system.get_combo_rank()
+		combo_label.text = "%s  [%s]" % [tr("HUD_COMBO") % count, rank]
+		combo_label.add_theme_color_override("font_color", _bound_hero.combo_system.get_rank_color())
+	else:
+		combo_label.text = tr("HUD_COMBO") % count
 
 func _on_souls_changed(amount: int) -> void:
 	souls_label.text = tr("HUD_SOULS") % amount

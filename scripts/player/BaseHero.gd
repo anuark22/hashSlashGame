@@ -47,6 +47,11 @@ var _has_anim_sheet: bool = false
 var _attack_duration: float = 0.18
 var _idle_texture: Texture2D = null
 var _anim_texture: Texture2D = null
+var _buffered_action: String = ""
+var _buffer_timer: float = 0.0
+var _is_air_slamming: bool = false
+var _perfect_dodge_cd: float = 0.0
+var _last_enemy_dodge_check: float = 0.0
 
 func _ready() -> void:
 	if GameManager.use_pending_spawn:
@@ -195,6 +200,14 @@ func _update_timers(delta: float) -> void:
 	elif cam.offset != Vector2.ZERO:
 		cam.offset = Vector2.ZERO
 
+	if _buffer_timer > 0.0:
+		_buffer_timer = maxf(0.0, _buffer_timer - delta)
+		if _buffer_timer <= 0.0:
+			_buffered_action = ""
+
+	if _perfect_dodge_cd > 0.0:
+		_perfect_dodge_cd = maxf(0.0, _perfect_dodge_cd - delta)
+
 func _handle_jump_z(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and z_height <= 0.0:
 		z_velocity = jump_force
@@ -205,6 +218,9 @@ func _handle_jump_z(delta: float) -> void:
 		if z_height <= 0.0:
 			z_height = 0.0
 			z_velocity = 0.0
+			if _is_air_slamming:
+				_is_air_slamming = false
+				_detonate_air_slam()
 
 	visual_root.position.y = -z_height
 	var shadow_scale := clampf(1.0 - (z_height / 140.0), 0.45, 1.0)
@@ -214,6 +230,7 @@ func _handle_movement(_delta: float) -> void:
 	if _dash_timer > 0.0:
 		velocity = facing_dir * dash_speed
 		move_and_slide()
+		_check_perfect_dodge()
 		return
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -233,14 +250,132 @@ func _handle_movement(_delta: float) -> void:
 	move_and_slide()
 
 func _handle_actions() -> void:
-	if Input.is_action_just_pressed("dash") and _dash_cd_timer <= 0.0:
+	# Input buffering so rapid mobile taps execute as soon as recovery ends
+	if Input.is_action_just_pressed("dash"):
+		_buffered_action = "dash"
+		_buffer_timer = 0.12
+	elif Input.is_action_just_pressed("attack"):
+		_buffered_action = "attack"
+		_buffer_timer = 0.12
+	elif Input.is_action_just_pressed("skill_1"):
+		_buffered_action = "skill_1"
+		_buffer_timer = 0.12
+	elif Input.is_action_just_pressed("ultimate"):
+		_buffered_action = "ultimate"
+		_buffer_timer = 0.12
+
+	if _buffered_action == "dash" and _dash_cd_timer <= 0.0:
+		_buffered_action = ""
+		_buffer_timer = 0.0
 		_perform_dash()
-	elif Input.is_action_just_pressed("attack") and _attack_timer <= 0.08:
-		_perform_basic_attack()
-	elif Input.is_action_just_pressed("skill_1") and _skill_1_cd_timer <= 0.0:
+	elif _buffered_action == "attack":
+		if z_height > 10.0 and not _is_air_slamming:
+			_buffered_action = ""
+			_buffer_timer = 0.0
+			_is_air_slamming = true
+			z_velocity = -420.0
+			AudioManager.play_sfx_path("res://assets/audio/sfx/dash_whoosh.ogg", 0.12, -1.0)
+		elif _attack_timer <= 0.08:
+			_buffered_action = ""
+			_buffer_timer = 0.0
+			_perform_basic_attack()
+	elif _buffered_action == "skill_1" and _skill_1_cd_timer <= 0.0:
+		_buffered_action = ""
+		_buffer_timer = 0.0
 		_perform_skill_1()
-	elif Input.is_action_just_pressed("ultimate") and combo_system.is_ultimate_ready():
+	elif _buffered_action == "ultimate" and combo_system.is_ultimate_ready():
+		_buffered_action = ""
+		_buffer_timer = 0.0
 		_perform_ultimate()
+
+func _apply_soft_auto_aim(max_range: float = 175.0) -> void:
+	var best_enemy: Node2D = null
+	var best_dist := max_range
+	for n in get_parent().get_children():
+		if n is BaseEnemy and is_instance_valid(n):
+			var d := global_position.distance_to((n as Node2D).global_position)
+			if d < best_dist:
+				best_dist = d
+				best_enemy = n as Node2D
+	if best_enemy != null:
+		var dir := (best_enemy.global_position - global_position).normalized()
+		if dir.length_squared() > 0.01:
+			facing_dir = dir
+			visual_root.scale.x = -1.0 if facing_dir.x < -0.1 else 1.0
+
+func _check_perfect_dodge() -> void:
+	if _perfect_dodge_cd > 0.0 or get_parent() == null:
+		return
+	for n in get_parent().get_children():
+		if n is Projectile and not (n as Projectile).is_player_projectile:
+			if global_position.distance_to((n as Node2D).global_position) <= 28.0:
+				_trigger_perfect_dodge()
+				return
+		elif n is BaseEnemy:
+			var e := n as BaseEnemy
+			if not e.is_boss_enemy and e._attack_anim_timer > 0.0 and global_position.distance_to(e.global_position) <= 36.0:
+				_trigger_perfect_dodge()
+				return
+
+func _trigger_perfect_dodge() -> void:
+	_perfect_dodge_cd = 0.75
+	combo_system.add_bonus_charge(15.0)
+	GameManager.trigger_hitstop(0.32, 0.09)
+	_shake_strength = maxf(_shake_strength, 2.5)
+	body_poly.modulate = Color(0.45, 1.35, 1.55)
+	get_tree().create_timer(0.18).timeout.connect(func():
+		if is_instance_valid(body_poly):
+			body_poly.modulate = Color.WHITE
+	)
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	_spawn_floating_text("¡ESQUIVA!" if is_es else "DODGE!", Color(0.38, 0.94, 1.0), 13)
+
+func _detonate_air_slam() -> void:
+	_shake_strength = maxf(_shake_strength, 5.2)
+	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 1.0)
+	var sp := CPUParticles2D.new()
+	sp.global_position = global_position
+	sp.z_index = 22
+	sp.one_shot = true
+	sp.explosiveness = 1.0
+	sp.amount = 16
+	sp.lifetime = 0.38
+	sp.spread = 180.0
+	sp.initial_velocity_min = 45.0
+	sp.initial_velocity_max = 120.0
+	sp.gravity = Vector2(0.0, 140.0)
+	sp.scale_amount_min = 2.5
+	sp.scale_amount_max = 5.0
+	sp.color = Color(0.95, 0.85, 0.55, 0.92)
+	get_parent().add_child(sp)
+	sp.emitting = true
+	get_tree().create_timer(0.55).timeout.connect(sp.queue_free)
+
+	var slam_dmg := _get_total_attack() * 1.65
+	var crit_ch := _get_total_crit()
+	for n in get_parent().get_children():
+		if n is BaseEnemy and global_position.distance_to((n as Node2D).global_position) <= 80.0:
+			var e := n as BaseEnemy
+			var is_crit := randf() <= crit_ch
+			var dmg := slam_dmg * (1.8 if is_crit else 1.0)
+			e.health_component.take_damage(dmg, is_crit)
+			e._on_hit_received({"damage": dmg, "is_crit": is_crit, "origin": global_position, "knockback": 190.0})
+			combo_system.register_hit(4.0)
+
+func _spawn_floating_text(txt: String, col: Color, font_sz: int = 12) -> void:
+	var lbl := Label.new()
+	lbl.text = txt
+	lbl.z_index = 58
+	lbl.global_position = global_position + Vector2(-18.0, -44.0)
+	lbl.add_theme_font_size_override("font_size", font_sz)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_color_override("font_outline_color", Color(0.04, 0.04, 0.06))
+	lbl.add_theme_constant_override("outline_size", 2)
+	get_parent().add_child(lbl)
+	var tw := lbl.create_tween().set_parallel(true)
+	tw.tween_property(lbl, "position:y", lbl.position.y - 26.0, 0.65)
+	tw.tween_property(lbl, "modulate:a", 0.0, 0.65)
+	tw.chain().tween_callback(lbl.queue_free)
 
 func _hero_id() -> String:
 	return stats.hero_id if stats else "kaelen"
@@ -256,6 +391,7 @@ func _perform_dash() -> void:
 		_spawn_projectile(facing_dir * -1.0 if false else facing_dir, _get_total_attack() * 0.7, Color(0.4, 0.95, 0.45), 310.0, 0)
 
 func _perform_basic_attack() -> void:
+	_apply_soft_auto_aim(175.0)
 	_combo_step = (_combo_step % 3) + 1
 	_combo_reset_timer = 0.75
 	_attack_duration = 0.18
@@ -343,6 +479,7 @@ func _spawn_skill_vfx(hid: String, is_ult: bool) -> void:
 	tw.chain().tween_callback(spr.queue_free)
 
 func _perform_skill_1() -> void:
+	_apply_soft_auto_aim(220.0)
 	_skill_1_cd_timer = skill_1_cooldown
 	_attack_duration = 0.22
 	_attack_timer = _attack_duration
@@ -489,6 +626,8 @@ func _get_total_crit() -> float:
 		base_crit += GameManager.equipped_accessory.bonus_crit
 	for b in GameManager.active_boons:
 		base_crit += b.add_crit
+	if combo_system != null:
+		base_crit += combo_system.get_crit_bonus()
 	return clampf(base_crit, 0.0, 1.0)
 
 func _get_total_speed() -> float:

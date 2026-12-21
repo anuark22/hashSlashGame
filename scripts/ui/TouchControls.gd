@@ -17,6 +17,10 @@ extends Control
 
 var _joy_touch_index: int = -1
 var _joy_origin: Vector2 = Vector2.ZERO
+var _cd_skill_label: Label = null
+var _cd_dash_label: Label = null
+var _ult_ready: bool = false
+var _ult_pulse_t: float = 0.0
 
 func _ready() -> void:
 	add_to_group("touch_controls")
@@ -28,6 +32,8 @@ func _ready() -> void:
 	_bind_action_button(btn_dash, "dash")
 	_bind_action_button(btn_jump, "jump")
 	_bind_action_button(btn_ultimate, "ultimate")
+	_cd_skill_label = _create_cd_label(btn_skill1)
+	_cd_dash_label = _create_cd_label(btn_dash)
 
 	await get_tree().process_frame
 	var players := get_tree().get_nodes_in_group("player")
@@ -60,15 +66,44 @@ func _bind_action_button(btn: TextureButton, action_name: String) -> void:
 		tw.tween_property(btn, "scale", Vector2(1.0, 1.0), 0.08)
 	)
 
+func _create_cd_label(btn: TextureButton) -> Label:
+	var lbl := Label.new()
+	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lbl.visible = false
+	lbl.add_theme_font_size_override("font_size", 14)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.96, 0.80))
+	lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.03, 0.04))
+	lbl.add_theme_constant_override("outline_size", 3)
+	btn.add_child(lbl)
+	return lbl
+
+func _process(delta: float) -> void:
+	if _ult_ready and btn_ultimate != null:
+		_ult_pulse_t += delta * 6.5
+		var s := 1.0 + sin(_ult_pulse_t) * 0.075
+		btn_ultimate.scale = Vector2(s, s)
+		btn_ultimate.modulate = Color(1.22 + sin(_ult_pulse_t) * 0.12, 1.08, 0.68, 1.0)
+
 func _on_cooldown_updated(skill_name: String, remaining: float, _total: float) -> void:
 	if skill_name == "skill_1":
-		btn_skill1.modulate.a = 0.42 if remaining > 0.0 else 1.0
+		btn_skill1.modulate.a = 0.48 if remaining > 0.0 else 1.0
+		if _cd_skill_label != null:
+			_cd_skill_label.visible = remaining > 0.05
+			_cd_skill_label.text = "%.1f" % remaining
 	elif skill_name == "dash":
-		btn_dash.modulate.a = 0.42 if remaining > 0.0 else 1.0
+		btn_dash.modulate.a = 0.48 if remaining > 0.0 else 1.0
+		if _cd_dash_label != null:
+			_cd_dash_label.visible = remaining > 0.05
+			_cd_dash_label.text = "%.1f" % remaining
 
 func _on_ult_charge_changed(current: float, required: float) -> void:
-	var ready := current >= required
-	btn_ultimate.modulate = Color(1.2, 1.1, 0.7, 1.0) if ready else Color(0.7, 0.7, 0.7, 0.45)
+	_ult_ready = current >= required
+	if not _ult_ready:
+		btn_ultimate.scale = Vector2.ONE
+		btn_ultimate.modulate = Color(0.7, 0.7, 0.7, 0.45)
 
 func _input(event: InputEvent) -> void:
 	if not visible:

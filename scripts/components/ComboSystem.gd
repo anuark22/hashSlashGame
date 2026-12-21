@@ -38,6 +38,48 @@ func register_hit(bonus_charge: float = 0.0) -> void:
 func is_ultimate_ready() -> bool:
 	return ultimate_charge >= charge_required
 
+func get_combo_rank() -> String:
+	if combo_count >= 25:
+		return "S"
+	elif combo_count >= 16:
+		return "A"
+	elif combo_count >= 10:
+		return "B"
+	elif combo_count >= 5:
+		return "C"
+	return "D"
+
+func get_rank_color() -> Color:
+	match get_combo_rank():
+		"S": return Color(1.0, 0.84, 0.20)
+		"A": return Color(0.84, 0.42, 1.0)
+		"B": return Color(0.32, 0.88, 1.0)
+		"C": return Color(0.45, 0.96, 0.52)
+		_: return Color(0.88, 0.86, 0.82)
+
+func get_crit_bonus() -> float:
+	match get_combo_rank():
+		"S": return 0.15
+		"A": return 0.09
+		"B": return 0.05
+		"C": return 0.02
+		_: return 0.0
+
+func get_soul_mult() -> float:
+	match get_combo_rank():
+		"S": return 1.50
+		"A": return 1.30
+		"B": return 1.20
+		"C": return 1.10
+		_: return 1.0
+
+func add_bonus_charge(amount: float) -> void:
+	if ultimate_charge < charge_required:
+		ultimate_charge = minf(charge_required, ultimate_charge + amount)
+		ultimate_charge_changed.emit(ultimate_charge, charge_required)
+		if ultimate_charge >= charge_required:
+			ultimate_ready.emit()
+
 func consume_ultimate() -> bool:
 	if not is_ultimate_ready():
 		return false
