@@ -117,6 +117,57 @@ func _apply_biome_atmosphere() -> void:
 		amb.color = p_color
 		hero.add_child(amb)
 
+		# Live Biome Weather Layer (Rain / Ash / Fog / Lightning)
+		if idx == 2 or idx == 8:
+			var rain := CPUParticles2D.new()
+			rain.z_index = 24
+			rain.amount = 85
+			rain.lifetime = 0.85
+			rain.preprocess = 0.6
+			rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			rain.emission_rect_extents = Vector2(360.0, 210.0)
+			rain.direction = Vector2(-0.28, 1.0)
+			rain.spread = 4.0
+			rain.gravity = Vector2(-40.0, 320.0)
+			rain.initial_velocity_min = 240.0
+			rain.initial_velocity_max = 320.0
+			rain.scale_amount_min = 1.2
+			rain.scale_amount_max = 2.0
+			rain.color = Color(0.68, 0.82, 1.0, 0.42)
+			hero.add_child(rain)
+		elif idx == 9 or idx == 10:
+			var ash := CPUParticles2D.new()
+			ash.z_index = 22
+			ash.amount = 50
+			ash.lifetime = 3.6
+			ash.preprocess = 1.2
+			ash.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			ash.emission_rect_extents = Vector2(340.0, 200.0)
+			ash.direction = Vector2(-0.2, 1.0)
+			ash.gravity = Vector2(-12.0, 26.0)
+			ash.initial_velocity_min = 12.0
+			ash.initial_velocity_max = 28.0
+			ash.scale_amount_min = 1.8
+			ash.scale_amount_max = 3.2
+			ash.color = Color(0.86, 0.84, 0.88, 0.65)
+			hero.add_child(ash)
+		elif idx == 3 or idx == 4:
+			var fog := CPUParticles2D.new()
+			fog.z_index = 18
+			fog.amount = 18
+			fog.lifetime = 5.0
+			fog.preprocess = 2.0
+			fog.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+			fog.emission_rect_extents = Vector2(340.0, 190.0)
+			fog.direction = Vector2(1.0, 0.0)
+			fog.gravity = Vector2(6.0, 0.0)
+			fog.initial_velocity_min = 8.0
+			fog.initial_velocity_max = 16.0
+			fog.scale_amount_min = 14.0
+			fog.scale_amount_max = 24.0
+			fog.color = Color(0.45, 0.56, 0.68, 0.10)
+			hero.add_child(fog)
+
 func _process(_delta: float) -> void:
 	if not _boss_triggered and hero != null and boss != null:
 		var near_trigger := hero.global_position.distance_to(_boss_trigger_pos) <= 210.0
@@ -511,6 +562,17 @@ func _build_winding_route() -> void:
 		var chk_tan := _sample_route_tangent(chk_t)
 		var chk_norm := Vector2(-chk_tan.y, chk_tan.x)
 		chk.position = _sample_route(chk_t) + chk_norm * 58.0
+		_spawn_wandering_merchant(chk.position + Vector2(64.0, 6.0))
+
+	# Spawn 3 explosive barrels & 1 optional Cursed Altar along the route
+	for bt in [0.28, 0.52, 0.66]:
+		var bp := _sample_route(bt)
+		var btan := _sample_route_tangent(bt)
+		var bnrm := Vector2(-btan.y, btan.x)
+		_spawn_explosive_barrel(bp + bnrm * 38.0)
+
+	var altar_pos := _sample_route(0.42) + Vector2(0.0, -56.0)
+	_spawn_cursed_altar(altar_pos)
 
 	# Secret chamber branches off ~48% along the route
 	var sec_anchor := _sample_route(0.48)
@@ -710,6 +772,155 @@ func _populate_world_richly() -> void:
 						_spawn_prop_sprite(props_root, grave if rng.randf() < 0.5 else log_prop, p, 0.92)
 			x_cur += step_x
 		y_cur += step_y
+
+func _spawn_explosive_barrel(pos: Vector2) -> void:
+	var tex_path := "res://assets/sprites/props/barrel_explosive.png"
+	if not ResourceLoader.exists(tex_path):
+		tex_path = "res://assets/sprites/props/barrel_wood.png"
+	if not ResourceLoader.exists(tex_path):
+		return
+	var area := Area2D.new()
+	area.position = pos
+	area.collision_layer = 16
+	area.collision_mask = 8
+	var spr := Sprite2D.new()
+	spr.texture = load(tex_path) as Texture2D
+	spr.scale = Vector2(0.58, 0.58)
+	spr.modulate = Color(1.25, 0.52, 0.42)
+	area.add_child(spr)
+	var shape := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = 16.0
+	shape.shape = c
+	area.add_child(shape)
+	var done := {"flag": false}
+	area.area_entered.connect(func(other: Area2D):
+		if done["flag"] or not (other is HitboxComponent):
+			return
+		done["flag"] = true
+		AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.08, 1.5)
+		var sp := CPUParticles2D.new()
+		sp.global_position = area.global_position
+		sp.z_index = 32
+		sp.one_shot = true
+		sp.explosiveness = 1.0
+		sp.amount = 22
+		sp.lifetime = 0.45
+		sp.spread = 180.0
+		sp.initial_velocity_min = 45.0
+		sp.initial_velocity_max = 135.0
+		sp.scale_amount_min = 3.0
+		sp.scale_amount_max = 6.0
+		sp.color = Color(1.0, 0.48, 0.12)
+		get_parent().add_child(sp)
+		sp.emitting = true
+		get_tree().create_timer(0.6).timeout.connect(sp.queue_free)
+		for n in get_children():
+			if n is BaseEnemy and area.global_position.distance_to((n as Node2D).global_position) <= 105.0:
+				var e := n as BaseEnemy
+				e.health_component.take_damage(55.0, true)
+				e.apply_status("burn", 3.0)
+				e._on_hit_received({"damage": 55.0, "is_crit": true, "origin": area.global_position, "knockback": 180.0})
+		area.queue_free()
+	)
+	add_child(area)
+
+func _spawn_cursed_altar(pos: Vector2) -> void:
+	var tex_path := "res://assets/sprites/props/altar_cursed.png"
+	if not ResourceLoader.exists(tex_path):
+		tex_path = "res://assets/sprites/props/altar_blood.png"
+	if not ResourceLoader.exists(tex_path):
+		return
+	var area := Area2D.new()
+	area.position = pos
+	area.collision_layer = 32
+	area.collision_mask = 2
+	var glow := Sprite2D.new()
+	glow.texture = LIGHT_TEX
+	glow.scale = Vector2(0.55, 0.55)
+	glow.modulate = Color(0.95, 0.18, 0.32, 0.50)
+	area.add_child(glow)
+	var spr := Sprite2D.new()
+	spr.texture = load(tex_path) as Texture2D
+	spr.scale = Vector2(0.75, 0.75)
+	area.add_child(spr)
+	var col := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = 26.0
+	col.shape = c
+	area.add_child(col)
+	var used := {"flag": false}
+	area.body_entered.connect(func(body: Node2D):
+		if used["flag"] or not (body is BaseHero):
+			return
+		used["flag"] = true
+		var h := body as BaseHero
+		h.health_component.current_hp = maxf(1.0, h.health_component.current_hp * 0.80)
+		h.health_component.health_changed.emit(h.health_component.current_hp, h.health_component.max_hp)
+		var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
+		drop.global_position = area.global_position + Vector2(0.0, 26.0)
+		drop.setup(EquipmentData.roll_random_drop(true, 1.35))
+		call_deferred("add_child", drop)
+		glow.modulate = Color(0.35, 0.35, 0.35, 0.25)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.14, -4.0)
+		var is_es := TranslationServer.get_locale().begins_with("es")
+		GameManager.loot_notification.emit("Altar Maldito: -20% HP → ¡Reliquia Rara+!" if is_es else "Cursed Altar: -20% HP → Rare+ Relic!")
+	)
+	add_child(area)
+
+func _spawn_wandering_merchant(pos: Vector2) -> void:
+	var tex_path := "res://assets/sprites/props/npc_merchant.png"
+	if not ResourceLoader.exists(tex_path):
+		tex_path = "res://assets/sprites/props/knight_statue.png"
+	if not ResourceLoader.exists(tex_path):
+		return
+	var area := Area2D.new()
+	area.position = pos
+	area.collision_layer = 32
+	area.collision_mask = 2
+	var glow := Sprite2D.new()
+	glow.texture = LIGHT_TEX
+	glow.scale = Vector2(0.55, 0.55)
+	glow.modulate = Color(1.0, 0.82, 0.28, 0.45)
+	area.add_child(glow)
+	var spr := Sprite2D.new()
+	spr.texture = load(tex_path) as Texture2D
+	spr.scale = Vector2(0.75, 0.75)
+	area.add_child(spr)
+	var lbl := Label.new()
+	lbl.text = "Herrero (-40)" if TranslationServer.get_locale().begins_with("es") else "Smith (-40)"
+	lbl.position = Vector2(-34.0, -44.0)
+	lbl.add_theme_font_size_override("font_size", 9)
+	lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.36))
+	area.add_child(lbl)
+	var col := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = 28.0
+	col.shape = c
+	area.add_child(col)
+	var bought := {"flag": false}
+	area.body_entered.connect(func(body: Node2D):
+		if bought["flag"] or not (body is BaseHero):
+			return
+		if GameManager.souls < 40:
+			var is_es := TranslationServer.get_locale().begins_with("es")
+			GameManager.loot_notification.emit("Herrero: necesitas 40 Almas para templar tu arma." if is_es else "Smith: need 40 Souls to temper your weapon.")
+			return
+		bought["flag"] = true
+		GameManager.souls -= 40
+		GameManager.souls_changed.emit(GameManager.souls)
+		GameManager._save_data()
+		var cur_w := GameManager.equipped_weapon
+		var new_atk := (cur_w.bonus_attack if cur_w != null else 0.0) + 5.0
+		var new_crit := (cur_w.bonus_crit if cur_w != null else 0.0) + 0.03
+		GameManager.equip_weapon(WeaponData.create_weapon("tempered", cur_w.name_key if cur_w != null else "WPN_ASHEN_FANG", new_atk, new_crit))
+		(body as BaseHero).health_component.heal((body as BaseHero).health_component.max_hp * 0.35)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.0)
+		lbl.visible = false
+		var is_es := TranslationServer.get_locale().begins_with("es")
+		GameManager.loot_notification.emit("¡Arma templada (+5 ATK, +3% CRIT) y +35% HP!" if is_es else "Weapon tempered (+5 ATK, +3% CRIT) & +35% HP!")
+	)
+	add_child(area)
 
 func _spawn_side_path_segment(from_pos: Vector2, to_pos: Vector2) -> void:
 	var branch := Line2D.new()

@@ -19,6 +19,7 @@ func _ready() -> void:
 	new_game_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/HeroSelect.tscn"))
 	settings_btn.pressed.connect(func(): settings_menu.open_menu())
 	quit_btn.pressed.connect(func(): get_tree().quit())
+	_setup_achievements_btn()
 
 	LocalizationManager.language_changed.connect(func(_l): _refresh_texts())
 	_refresh_texts()
@@ -28,10 +29,68 @@ func _ready() -> void:
 	if ResourceLoader.exists("res://assets/audio/ambience/forest_oakhaven.mp3"):
 		AudioManager.play_ambience(load("res://assets/audio/ambience/forest_oakhaven.mp3"))
 
+var _ach_btn: Button = null
+var _ach_overlay: ColorRect = null
+
+func _setup_achievements_btn() -> void:
+	var menu_box := settings_btn.get_parent()
+	if menu_box == null:
+		return
+	_ach_btn = Button.new()
+	_ach_btn.pressed.connect(_open_achievements)
+	menu_box.add_child(_ach_btn)
+	menu_box.move_child(_ach_btn, quit_btn.get_index())
+
+func _open_achievements() -> void:
+	if _ach_overlay != null:
+		_ach_overlay.queue_free()
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	_ach_overlay = ColorRect.new()
+	_ach_overlay.color = Color(0.03, 0.02, 0.04, 0.84)
+	_ach_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_ach_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ach_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(400, 290)
+	panel.theme = load("res://assets/ui/game_theme.tres") as Theme
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "LOGROS" if is_es else "ACHIEVEMENTS"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 18)
+	title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.28))
+	vbox.add_child(title)
+
+	for aid in GameManager.ACHIEVEMENT_DEFS.keys():
+		var info: Dictionary = GameManager.ACHIEVEMENT_DEFS[aid]
+		var unlocked := bool(GameManager.unlocked_achievements.get(aid, false))
+		var lbl := Label.new()
+		var mark := "★" if unlocked else "☆"
+		lbl.text = "%s  %s  (+%d)" % [mark, String(info["es" if is_es else "en"]), int(info["reward"])]
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_color_override("font_color", Color(0.45, 0.96, 0.56) if unlocked else Color(0.68, 0.66, 0.62))
+		vbox.add_child(lbl)
+
+	var close_btn := Button.new()
+	close_btn.text = tr("UI_CLOSE")
+	close_btn.pressed.connect(func(): _ach_overlay.queue_free(); _ach_overlay = null)
+	vbox.add_child(close_btn)
+
 func _refresh_texts() -> void:
 	sub_label.text = tr("UI_TITLE_SUB")
 	continue_btn.text = tr("UI_CONTINUE")
 	continue_btn.disabled = not GameManager.has_saved_run()
 	new_game_btn.text = tr("UI_NEW_GAME")
 	settings_btn.text = tr("UI_SETTINGS")
+	if _ach_btn != null:
+		_ach_btn.text = "LOGROS" if TranslationServer.get_locale().begins_with("es") else "TROPHIES"
 	quit_btn.text = tr("UI_QUIT")

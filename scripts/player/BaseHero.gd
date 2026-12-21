@@ -254,6 +254,7 @@ func _handle_movement(_delta: float) -> void:
 			if _footstep_timer <= 0.0:
 				_footstep_timer = 0.34
 				AudioManager.play_sfx_path("res://assets/audio/sfx/wall_break.ogg", 0.22, -20.0)
+				_spawn_dust_puff(global_position + Vector2(0.0, 4.0), 3)
 	else:
 		velocity = Vector2.ZERO
 		_footstep_timer = 0.08
@@ -653,7 +654,44 @@ func _get_total_speed() -> float:
 		pct += b.add_spd_pct
 	return base_spd * pct
 
+func _spawn_dust_puff(pos: Vector2, amt: int = 4) -> void:
+	if get_parent() == null:
+		return
+	var d := CPUParticles2D.new()
+	d.global_position = pos
+	d.z_index = -1
+	d.one_shot = true
+	d.explosiveness = 1.0
+	d.amount = amt
+	d.lifetime = 0.32
+	d.spread = 180.0
+	d.initial_velocity_min = 12.0
+	d.initial_velocity_max = 30.0
+	d.gravity = Vector2(0.0, -14.0)
+	d.scale_amount_min = 2.0
+	d.scale_amount_max = 3.5
+	d.color = Color(0.76, 0.70, 0.58, 0.52)
+	get_parent().add_child(d)
+	d.emitting = true
+	get_tree().create_timer(0.45).timeout.connect(d.queue_free)
+
+func _apply_hero_status_to_target(target: Node2D) -> void:
+	if not (target is BaseEnemy):
+		return
+	var e := target as BaseEnemy
+	match _hero_id():
+		"kaelen": e.apply_status("burn", 3.2)
+		"seraphina": e.apply_status("slow", 2.8)
+		"sylvan": e.apply_status("poison", 3.5)
+		"valeria": e.apply_status("bleed", 3.2)
+		"thrain":
+			if randf() < 0.35 or _combo_step == 3:
+				e.apply_status("stun", 0.55)
+		"lyra": e.apply_status("mark", 3.5)
+		"eldrin": e.apply_status("slow", 3.0)
+
 func _on_attack_hit_landed(_target: Node2D, final_damage: float, _is_crit: bool) -> void:
+	_apply_hero_status_to_target(_target)
 	var ult_bonus := 0.0
 	var lifesteal_pct := 0.15 if _lifesteal_timer > 0.0 else 0.0
 	for b in GameManager.active_boons:

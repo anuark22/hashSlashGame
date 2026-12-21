@@ -30,6 +30,24 @@ var _base_sprite_scale: Vector2 = Vector2.ONE
 var _is_aggroed: bool = false
 var _hp_bar_bg: ColorRect = null
 var _hp_bar_fill: ColorRect = null
+var _status_burn_t: float = 0.0
+var _status_poison_t: float = 0.0
+var _status_bleed_t: float = 0.0
+var _status_slow_t: float = 0.0
+var _status_stun_t: float = 0.0
+var _status_mark_t: float = 0.0
+var _status_tick_t: float = 0.0
+
+func apply_status(kind: String, duration: float) -> void:
+	if is_boss_enemy and kind == "stun":
+		duration *= 0.35
+	match kind:
+		"burn": _status_burn_t = maxf(_status_burn_t, duration)
+		"poison": _status_poison_t = maxf(_status_poison_t, duration)
+		"bleed": _status_bleed_t = maxf(_status_bleed_t, duration)
+		"slow": _status_slow_t = maxf(_status_slow_t, duration)
+		"stun": _status_stun_t = maxf(_status_stun_t, duration)
+		"mark": _status_mark_t = maxf(_status_mark_t, duration)
 
 func _ready() -> void:
 	_base_sprite_pos = sprite_poly.position
@@ -88,6 +106,49 @@ func _physics_process(delta: float) -> void:
 		if _flash_timer <= 0.0:
 			sprite_poly.modulate = Color(1.0, 1.0, 1.0)
 
+	# Process elemental status effects (Burn / Poison / Bleed / Slow / Stun / Mark)
+	if _status_burn_t > 0.0: _status_burn_t = maxf(0.0, _status_burn_t - delta)
+	if _status_poison_t > 0.0: _status_poison_t = maxf(0.0, _status_poison_t - delta)
+	if _status_bleed_t > 0.0: _status_bleed_t = maxf(0.0, _status_bleed_t - delta)
+	if _status_slow_t > 0.0: _status_slow_t = maxf(0.0, _status_slow_t - delta)
+	if _status_stun_t > 0.0: _status_stun_t = maxf(0.0, _status_stun_t - delta)
+	if _status_mark_t > 0.0: _status_mark_t = maxf(0.0, _status_mark_t - delta)
+
+	if _status_burn_t > 0.0 or _status_poison_t > 0.0 or _status_bleed_t > 0.0:
+		_status_tick_t -= delta
+		if _status_tick_t <= 0.0:
+			_status_tick_t = 0.65
+			var dot := 0.0
+			var dot_col := Color(1.0, 0.45, 0.12)
+			if _status_burn_t > 0.0:
+				dot += 6.0; dot_col = Color(1.0, 0.48, 0.14)
+			if _status_poison_t > 0.0:
+				dot += 5.0; dot_col = Color(0.32, 0.96, 0.42)
+			if _status_bleed_t > 0.0:
+				dot += 6.0; dot_col = Color(0.95, 0.18, 0.24)
+			if dot > 0.0:
+				health_component.take_damage(dot, false)
+				_spawn_status_tick_vfx(dot_col)
+
+	if _flash_timer <= 0.0:
+		if _status_stun_t > 0.0:
+			sprite_poly.modulate = Color(1.15, 1.05, 0.55)
+		elif _status_slow_t > 0.0:
+			sprite_poly.modulate = Color(0.58, 0.86, 1.25)
+		elif _status_mark_t > 0.0:
+			sprite_poly.modulate = Color(0.95, 0.58, 1.25)
+		elif _status_burn_t > 0.0:
+			sprite_poly.modulate = Color(1.22, 0.72, 0.48)
+		elif _status_poison_t > 0.0:
+			sprite_poly.modulate = Color(0.62, 1.15, 0.65)
+		elif _status_bleed_t > 0.0:
+			sprite_poly.modulate = Color(1.22, 0.62, 0.62)
+
+	if _status_stun_t > 0.0:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+
 	if _knockback_velocity.length() > 5.0:
 		velocity = _knockback_velocity
 		_knockback_velocity = _knockback_velocity.move_toward(Vector2.ZERO, 500.0 * delta)
@@ -101,7 +162,8 @@ func _physics_process(delta: float) -> void:
 			move_and_slide()
 			return
 		var dir := (_target.global_position - global_position).normalized()
-		var spd := base_speed * (GameManager.difficulty.enemy_speed_mult if GameManager.difficulty else 1.0)
+		var slow_mult := 0.55 if _status_slow_t > 0.0 else 1.0
+		var spd := base_speed * slow_mult * (GameManager.difficulty.enemy_speed_mult if GameManager.difficulty else 1.0)
 		velocity = dir * spd if dist > 22.0 else Vector2.ZERO
 		if _attack_sfx_cd > 0.0:
 			_attack_sfx_cd -= delta
@@ -151,6 +213,48 @@ func _animate_enemy(delta: float, facing_x: float) -> void:
 		sprite_poly.position = _base_sprite_pos
 		sprite_poly.scale = Vector2(_base_sprite_scale.x, _base_sprite_scale.y * (1.0 + sin(_anim_timer * 3.5) * 0.025))
 
+func _spawn_status_tick_vfx(col: Color) -> void:
+	if get_parent() == null:
+		return
+	var sp := CPUParticles2D.new()
+	sp.global_position = global_position + Vector2(0.0, -22.0)
+	sp.z_index = 40
+	sp.one_shot = true
+	sp.explosiveness = 1.0
+	sp.amount = 4
+	sp.lifetime = 0.25
+	sp.spread = 180.0
+	sp.initial_velocity_min = 18.0
+	sp.initial_velocity_max = 42.0
+	sp.gravity = Vector2(0.0, -30.0)
+	sp.scale_amount_min = 2.0
+	sp.scale_amount_max = 3.5
+	sp.color = col
+	get_parent().add_child(sp)
+	sp.emitting = true
+	get_tree().create_timer(0.35).timeout.connect(sp.queue_free)
+
+func _spawn_death_vfx() -> void:
+	if get_parent() == null:
+		return
+	var sp := CPUParticles2D.new()
+	sp.global_position = global_position + Vector2(0.0, -16.0)
+	sp.z_index = 38
+	sp.one_shot = true
+	sp.explosiveness = 1.0
+	sp.amount = 26 if is_boss_enemy else 14
+	sp.lifetime = 0.65 if is_boss_enemy else 0.45
+	sp.spread = 180.0
+	sp.initial_velocity_min = 35.0
+	sp.initial_velocity_max = 125.0 if is_boss_enemy else 85.0
+	sp.gravity = Vector2(0.0, 90.0)
+	sp.scale_amount_min = 3.0
+	sp.scale_amount_max = 6.0 if is_boss_enemy else 4.5
+	sp.color = Color(1.0, 0.45, 0.16, 0.92) if is_boss_enemy else Color(0.55, 0.50, 0.56, 0.85)
+	get_parent().add_child(sp)
+	sp.emitting = true
+	get_tree().create_timer(0.8).timeout.connect(sp.queue_free)
+
 func _on_hit_received(attack_data: Dictionary) -> void:
 	_is_aggroed = true
 	_flash_timer = 0.10
@@ -158,6 +262,9 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	var push_dir := (global_position - (attack_data.origin as Vector2)).normalized()
 	_knockback_velocity = push_dir * float(attack_data.knockback)
 	var dmg_val: int = maxi(1, int(round(float(attack_data.get("damage", 10.0)))))
+	if _status_mark_t > 0.0:
+		dmg_val = int(round(float(dmg_val) * 1.25))
+		health_component.take_damage(float(dmg_val) * 0.25, false)
 	var is_crit: bool = bool(attack_data.get("is_crit", false))
 	_spawn_damage_number(dmg_val, is_crit)
 	_spawn_hit_sparks(is_crit)
@@ -202,6 +309,7 @@ func _spawn_hit_sparks(is_crit: bool) -> void:
 
 func _on_died() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/death_boss.wav" if is_boss_enemy else "res://assets/audio/sfx/death_enemy.wav", 0.10, 1.5 if is_boss_enemy else -1.5)
+	_spawn_death_vfx()
 	GameManager.run_kills += 1
 	GameManager.unlock_achievement("first_blood")
 	if is_boss_enemy:
