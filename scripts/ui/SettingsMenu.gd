@@ -25,8 +25,27 @@ func _ready() -> void:
 	sfx_slider.value_changed.connect(func(val: float): AudioManager.set_sfx_volume(val))
 	touch_check.toggled.connect(_on_touch_toggled)
 	close_btn.pressed.connect(close_menu)
+	_add_tutorial_reset_btn()
 	LocalizationManager.language_changed.connect(_refresh_texts)
 	_refresh_texts("")
+
+func _add_tutorial_reset_btn() -> void:
+	var vbox := close_btn.get_parent()
+	if vbox == null:
+		return
+	var btn := Button.new()
+	btn.name = "ResetTutBtn"
+	btn.text = "VER CONSEJOS" if TranslationServer.get_locale().begins_with("es") else "SHOW TIPS"
+	btn.pressed.connect(func():
+		var cfg := ConfigFile.new()
+		cfg.load("user://settings.cfg")
+		cfg.set_value("tutorial", "seen", false)
+		cfg.save("user://settings.cfg")
+		AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, -2.0)
+		btn.text = "✓"
+	)
+	vbox.add_child(btn)
+	vbox.move_child(btn, close_btn.get_index())
 
 func open_menu() -> void:
 	_sync_controls()

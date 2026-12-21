@@ -51,11 +51,17 @@ func _on_canvas_draw() -> void:
 		if node is BaseEnemy:
 			var p := _world_to_map(node.global_position)
 			var is_boss := (node as BaseEnemy).is_boss_enemy
-			canvas.draw_rect(Rect2(p - Vector2(2, 2), Vector2(5, 5) if is_boss else Vector2(2.5, 2.5)), Color(1.0, 0.2, 0.2) if is_boss else Color(0.9, 0.45, 0.25))
+			if is_boss:
+				canvas.draw_rect(Rect2(p - Vector2(3.5, 3.5), Vector2(7, 7)), Color(1.0, 0.84, 0.25))
+				canvas.draw_rect(Rect2(p - Vector2(2.5, 2.5), Vector2(5, 5)), Color(1.0, 0.16, 0.20))
+			else:
+				canvas.draw_rect(Rect2(p - Vector2(1.5, 1.5), Vector2(3, 3)), Color(0.95, 0.45, 0.25))
+		elif node.name.begins_with("PortalGate") and node.visible:
+			canvas.draw_circle(_world_to_map(node.global_position), 3.2, Color(0.75, 0.42, 1.0))
 		elif node.name.begins_with("Checkpoint"):
-			canvas.draw_circle(_world_to_map(node.global_position), 2.5, Color(0.35, 0.95, 0.75))
+			canvas.draw_circle(_world_to_map(node.global_position), 2.8, Color(0.30, 0.96, 0.72))
 		elif node.name.begins_with("LoreScroll"):
-			canvas.draw_circle(_world_to_map(node.global_position), 2.0, Color(0.95, 0.85, 0.35))
+			canvas.draw_circle(_world_to_map(node.global_position), 2.5, Color(1.0, 0.88, 0.28))
 
 	# Player
 	if _hero != null:

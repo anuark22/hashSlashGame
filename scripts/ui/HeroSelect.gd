@@ -32,6 +32,7 @@ const INTRO_SCENE := "res://scenes/ui/IntroCinematic.tscn"
 
 var _heroes: Array[HeroStats] = []
 var _selected_index: int = 0
+var _kit_row: HBoxContainer = null
 
 func _ready() -> void:
 	_load_heroes()
@@ -42,8 +43,59 @@ func _ready() -> void:
 	diff_option.item_selected.connect(_on_difficulty_selected)
 	LocalizationManager.language_changed.connect(_refresh_all_texts)
 
+	_setup_kit_strip()
 	_select_hero(0)
 	_refresh_all_texts("")
+
+func _setup_kit_strip() -> void:
+	var details_vbox := lore_label.get_parent()
+	if details_vbox == null:
+		return
+	_kit_row = HBoxContainer.new()
+	_kit_row.add_theme_constant_override("separation", 6)
+	_kit_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	details_vbox.add_child(_kit_row)
+
+func _refresh_kit_strip(hero_id: String) -> void:
+	if _kit_row == null:
+		return
+	for ch in _kit_row.get_children():
+		ch.queue_free()
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	var kit_desc := {
+		"kaelen": ["Corte 3x", "Tajo Ígneo", "Dash", "Furia Solar"] if is_es else ["3x Slash", "Fire Cleave", "Dash", "Solar Fury"],
+		"lyra": ["Dagas", "Abanico x5", "Dash", "Tormenta"] if is_es else ["Daggers", "5x Fan", "Dash", "Storm"],
+		"seraphina": ["Orbe Gélido", "Nova Hielo", "Dash", "Ventisca"] if is_es else ["Frost Orb", "Ice Nova", "Dash", "Blizzard"],
+		"thrain": ["Martillo", "Escudo+Cura", "Dash", "Seísmo"] if is_es else ["Hammer", "Heal Slam", "Dash", "Quake"],
+		"sylvan": ["Arco", "Flecha Raíz", "Disparo+Dash", "Tiro Solar"] if is_es else ["Bow", "Root Shot", "Dash Shot", "Sunbeam"],
+		"valeria": ["Látigo", "Pacto Sangre", "Dash", "Eclipse"] if is_es else ["Whip", "Blood Pact", "Dash", "Eclipse"],
+		"eldrin": ["Rayo", "Onda Cronos", "Dash", "Paradoja"] if is_es else ["Bolt", "Time Wave", "Dash", "Paradox"]
+	}
+	var names: Array = kit_desc.get(hero_id, ["Ataque", "Habilidad", "Dash", "Ultimate"])
+	var icons := [
+		"res://assets/sprites/ui/icon_attack_%s.png" % hero_id,
+		"res://assets/sprites/ui/icon_skill_%s.png" % hero_id,
+		"res://assets/sprites/ui/icon_dash.png",
+		"res://assets/sprites/ui/icon_ult_%s.png" % hero_id
+	]
+	for i in range(4):
+		var slot := VBoxContainer.new()
+		slot.alignment = BoxContainer.ALIGNMENT_CENTER
+		var tex_r := TextureRect.new()
+		tex_r.custom_minimum_size = Vector2(28, 28)
+		tex_r.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex_r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var ip: String = icons[i]
+		if ResourceLoader.exists(ip):
+			tex_r.texture = load(ip) as Texture2D
+		slot.add_child(tex_r)
+		var lbl := Label.new()
+		lbl.text = str(names[i])
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_size_override("font_size", 9)
+		lbl.add_theme_color_override("font_color", Color(0.95, 0.88, 0.66))
+		slot.add_child(lbl)
+		_kit_row.add_child(slot)
 
 func _load_heroes() -> void:
 	_heroes.clear()
@@ -89,6 +141,7 @@ func _update_hero_details() -> void:
 		tr("STAT_CRIT"), int(round(h.crit_chance * 100.0))
 	]
 	lore_label.text = tr(h.backstory)
+	_refresh_kit_strip(h.hero_id)
 
 func _refresh_all_texts(_locale: String) -> void:
 	header_label.text = tr("UI_SELECT_HERO")

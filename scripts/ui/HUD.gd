@@ -37,6 +37,10 @@ var _hp_ghost_ratio: float = 1.0
 var _hp_target_ratio: float = 1.0
 var _low_hp_vignette: ColorRect = null
 var _vignette_t: float = 0.0
+var _compass_label: Label = null
+var _tut_step: int = 0
+var _tut_timer: float = 0.0
+var _tut_active: bool = false
 
 func _ready() -> void:
 	boss_box.visible = false
@@ -45,6 +49,8 @@ func _ready() -> void:
 	menu_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://scenes/ui/HeroSelect.tscn"))
 	_setup_gear_overlay()
 	_setup_hp_feedback()
+	_setup_compass()
+	_maybe_start_tutorial()
 	LocalizationManager.language_changed.connect(_on_language_changed)
 	_on_language_changed("")
 
@@ -76,6 +82,96 @@ func _process(delta: float) -> void:
 			_low_hp_vignette.color.a = 0.12 + absf(sin(_vignette_t)) * 0.14
 		else:
 			_low_hp_vignette.visible = false
+
+	_update_compass()
+	_update_tutorial(delta)
+
+func _setup_compass() -> void:
+	_compass_label = Label.new()
+	_compass_label.z_index = 18
+	_compass_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_compass_label.add_theme_font_size_override("font_size", 14)
+	_compass_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.34, 0.92))
+	_compass_label.add_theme_color_override("font_outline_color", Color(0.06, 0.04, 0.02))
+	_compass_label.add_theme_constant_override("outline_size", 3)
+	_compass_label.visible = false
+	add_child(_compass_label)
+
+func _update_compass() -> void:
+	if _compass_label == null or _bound_hero == null:
+		return
+	var scene := get_tree().current_scene
+	if scene == null:
+		_compass_label.visible = false
+		return
+	var target_node: Node2D = null
+	var tag := ""
+	var portal := scene.get_node_or_null("PortalGate") as Node2D
+	if portal != null and portal.visible:
+		target_node = portal
+		tag = "PORTAL"
+	else:
+		var boss_n := scene.get_node_or_null("Boss") as Node2D
+		if boss_n != null and is_instance_valid(boss_n):
+			target_node = boss_n
+			tag = "BOSS"
+	if target_node == null:
+		_compass_label.visible = false
+		return
+	var dist := _bound_hero.global_position.distance_to(target_node.global_position)
+	if dist < 240.0:
+		_compass_label.visible = false
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var dir := (target_node.global_position - _bound_hero.global_position).normalized()
+	var arrow := "→"
+	if absf(dir.y) > absf(dir.x) * 1.2:
+		arrow = "↑" if dir.y < 0.0 else "↓"
+	elif dir.x < 0.0:
+		arrow = "←"
+	_compass_label.visible = true
+	_compass_label.text = "%s %s %dm" % [tag, arrow, int(round(dist / 24.0))]
+	_compass_label.position = Vector2(vp.x * 0.5 - 42.0, 56.0) + dir * 22.0
+
+func _maybe_start_tutorial() -> void:
+	var scene := get_tree().current_scene
+	if scene == null or not String(scene.name).begins_with("Map1"):
+		return
+	var cfg := ConfigFile.new()
+	if cfg.load("user://settings.cfg") == OK and bool(cfg.get_value("tutorial", "seen", false)):
+		return
+	_tut_active = true
+	_tut_step = 0
+	_tut_timer = 0.8
+
+func _update_tutorial(delta: float) -> void:
+	if not _tut_active:
+		return
+	_tut_timer -= delta
+	if _tut_timer > 0.0:
+		return
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	var tips_es := [
+		"CONSEJO 1/3: Muévete y encadena combos de 3 golpes para subir Rango (D→S).",
+		"CONSEJO 2/3: Haz DASH para esquivas perfectas y SALTA + ATACA para golpe en picado.",
+		"CONSEJO 3/3: Rompe muros agrietados para Pergaminos y usa los Santuarios para guardar."
+	]
+	var tips_en := [
+		"TIP 1/3: Move & chain 3-hit combos to raise your Rank (D→S) for extra Crit & Souls.",
+		"TIP 2/3: DASH through attacks for Perfect Dodge, and JUMP + ATTACK for Air Slam.",
+		"TIP 3/3: Break cracked walls for Lore Scrolls & touch Shrines to save your run."
+	]
+	var tips := tips_es if is_es else tips_en
+	if _tut_step < tips.size():
+		show_raw_banner(tips[_tut_step], 4.8)
+		_tut_step += 1
+		_tut_timer = 5.4
+	else:
+		_tut_active = false
+		var cfg := ConfigFile.new()
+		cfg.load("user://settings.cfg")
+		cfg.set_value("tutorial", "seen", true)
+		cfg.save("user://settings.cfg")
 
 func _setup_hp_feedback() -> void:
 	_low_hp_vignette = ColorRect.new()
