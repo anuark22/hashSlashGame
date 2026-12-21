@@ -20,6 +20,7 @@ func _ready() -> void:
 	_test_state_machine_and_pool()
 	_test_audio_assets()
 	_test_scene_instantiation()
+	_test_new_phase_systems()
 
 	_log("=== RESULT: %d PASSED, %d FAILED ===" % [_passed, _failed])
 	var f := FileAccess.open("res://tests/audit_report.txt", FileAccess.WRITE)
@@ -203,3 +204,41 @@ func _test_scene_instantiation() -> void:
 	]:
 		var scr := load(es) as Script
 		_assert(scr != null and scr.can_instantiate(), "Enemy script valid: %s" % es.get_file())
+
+func _test_new_phase_systems() -> void:
+	# ComboSystem ranks & scaling
+	var cs := ComboSystem.new()
+	add_child(cs)
+	cs.combo_count = 0
+	_assert(cs.get_combo_rank() == "D", "Combo rank D at 0 hits")
+	cs.combo_count = 10
+	_assert(cs.get_combo_rank() == "B" and cs.get_crit_bonus() > 0.0, "Combo rank B grants crit bonus")
+	cs.combo_count = 25
+	_assert(cs.get_combo_rank() == "S" and cs.get_soul_mult() >= 1.5, "Combo rank S grants 1.5x soul mult")
+	cs.queue_free()
+
+	# Equipment fantasy display names
+	var eq := EquipmentData.roll_random_drop(true, 1.0)
+	_assert(not eq.get_display_name().is_empty(), "EquipmentData generates display name")
+
+	# Achievement unlock once + Soul reward
+	var prev_souls := GameManager.souls
+	var had_ach := bool(GameManager.unlocked_achievements.get("first_blood", false))
+	GameManager.unlocked_achievements["first_blood"] = false
+	GameManager.unlock_achievement("first_blood")
+	var after_first := GameManager.souls
+	GameManager.unlock_achievement("first_blood")
+	_assert(after_first == prev_souls + 20 and GameManager.souls == after_first, "Achievement unlocks once and rewards Souls")
+	GameManager.souls = prev_souls
+	GameManager.unlocked_achievements["first_blood"] = had_ach
+	GameManager._save_data()
+
+	# BossVaelen is flagged as boss
+	var vp := load("res://scenes/enemies/BossVaelen.tscn") as PackedScene
+	var vi := vp.instantiate() as BossVaelen
+	add_child(vi)
+	_assert(vi.is_boss_enemy, "BossVaelen has is_boss_enemy=true")
+	vi.queue_free()
+
+	# Run summary string works
+	_assert(not GameManager.format_run_summary().is_empty(), "GameManager formats run summary")
