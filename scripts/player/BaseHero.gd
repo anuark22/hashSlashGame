@@ -529,6 +529,32 @@ func _spawn_skill_vfx(hid: String, is_ult: bool) -> void:
 	tw.tween_property(spr, "modulate:a", 0.0, dur).set_ease(Tween.EASE_IN)
 	tw.chain().tween_callback(spr.queue_free)
 
+	# Secondary crisp SDXL burst layer for richer skill & ultimate animation
+	var burst_map := {
+		"seraphina": "res://assets/sprites/vfx/vfx_impact_frost.png",
+		"thrain": "res://assets/sprites/vfx/vfx_slash_holy.png",
+		"eldrin": "res://assets/sprites/vfx/vfx_shockwave_arcane.png"
+	}
+	var burst_path := String(burst_map.get(hid, "res://assets/sprites/vfx/vfx_shockwave_arcane.png" if is_ult else ""))
+	if not burst_path.is_empty() and ResourceLoader.exists(burst_path):
+		var bspr := Sprite2D.new()
+		bspr.texture = load(burst_path) as Texture2D
+		bspr.z_index = 26
+		bspr.global_position = global_position + (facing_dir * 20.0 if not is_ult else Vector2.ZERO)
+		bspr.scale = Vector2(0.28, 0.28)
+		bspr.modulate = Color(1.0, 1.0, 1.0, 0.90)
+		var bmat := CanvasItemMaterial.new()
+		bmat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		bspr.material = bmat
+		get_parent().add_child(bspr)
+		var b_dur := 0.44 if is_ult else 0.32
+		var b_end := 1.55 if is_ult else 0.95
+		var btw := bspr.create_tween().set_parallel(true)
+		btw.tween_property(bspr, "scale", Vector2(b_end, b_end), b_dur).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		btw.tween_property(bspr, "rotation", bspr.rotation - (0.85 if is_ult else 0.40), b_dur)
+		btw.tween_property(bspr, "modulate:a", 0.0, b_dur).set_ease(Tween.EASE_IN)
+		btw.chain().tween_callback(bspr.queue_free)
+
 func _perform_skill_1() -> void:
 	_apply_soft_auto_aim(220.0)
 	_skill_1_cd_timer = skill_1_cooldown

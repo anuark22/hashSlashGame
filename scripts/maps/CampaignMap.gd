@@ -712,6 +712,12 @@ func _populate_world_richly() -> void:
 			var ap := _sample_route(lerpf(0.14, 0.78, float(ai) / 4.0)) + Vector2(0.0, -140.0 if ai % 2 == 0 else 140.0)
 			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/ash_dead_tree.png", ap, Vector2(1.2, 1.2), Vector2(22.0, 14.0), false)
 
+	# Warm campfire near start + interactive Healing Shrine mid-route
+	if ResourceLoader.exists("res://assets/sprites/props/campfire_warm.png"):
+		_spawn_glow_prop(props_root, "res://assets/sprites/props/campfire_warm.png", _sample_route(0.05) + Vector2(58.0, -44.0), 0.78, Color(1.0, 0.58, 0.18), 1.15, 0.72)
+	if ResourceLoader.exists("res://assets/sprites/props/altar_healing.png"):
+		_spawn_healing_shrine(props_root, _sample_route(0.50) + Vector2(0.0, -78.0))
+
 	# Atmospheric banners, ruined gothic arch, soul lanterns, blood fountain & candles framing Boss Arena entry
 	var gate_pos := _boss_trigger_pos
 	var gate_tan := _sample_route_tangent(0.85)
@@ -722,8 +728,10 @@ func _populate_world_richly() -> void:
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", gate_pos + gate_tan * 45.0 + gate_nrm * 96.0, 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/soul_lantern.png", gate_pos + gate_tan * 45.0 - gate_nrm * 96.0, 0.95, Color(0.25, 1.0, 0.58), 1.1, 0.65)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/ritual_candle.png", gate_pos - gate_tan * 28.0 + gate_nrm * 32.0, 0.72, Color(1.0, 0.62, 0.24), 0.75, 0.55)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", gate_pos - gate_tan * 42.0 + gate_nrm * 82.0, 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
-	_spawn_glow_prop(props_root, "res://assets/sprites/props/iron_brazier_lit.png", gate_pos - gate_tan * 42.0 - gate_nrm * 82.0, 0.92, Color(1.0, 0.56, 0.16), 1.15, 0.68)
+	var brazier_tex := "res://assets/sprites/props/brazier_blue.png" if (map_idx in [3, 4, 6, 8, 10] and ResourceLoader.exists("res://assets/sprites/props/brazier_blue.png")) else "res://assets/sprites/props/iron_brazier_lit.png"
+	var brazier_col := Color(0.30, 0.78, 1.0) if brazier_tex.ends_with("brazier_blue.png") else Color(1.0, 0.56, 0.16)
+	_spawn_glow_prop(props_root, brazier_tex, gate_pos - gate_tan * 42.0 + gate_nrm * 82.0, 0.92, brazier_col, 1.15, 0.68)
+	_spawn_glow_prop(props_root, brazier_tex, gate_pos - gate_tan * 42.0 - gate_nrm * 82.0, 0.92, brazier_col, 1.15, 0.68)
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/blood_fountain.png", boss_pos + Vector2(-145.0, 145.0), 0.85, Color(1.0, 0.18, 0.22), 0.95, 0.58)
 	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", boss_pos + Vector2(-145.0, -145.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
 
@@ -1247,6 +1255,54 @@ func _check_side_quest() -> void:
 		drop.global_position = hero.global_position + Vector2(28.0, 0.0)
 		drop.setup(EquipmentData.roll_random_drop(true, 1.8))
 		call_deferred("add_child", drop)
+
+func _spawn_healing_shrine(parent: Node2D, pos: Vector2) -> void:
+	var area := Area2D.new()
+	area.position = pos
+	area.collision_layer = 32
+	area.collision_mask = 2
+
+	var spr := Sprite2D.new()
+	spr.texture = load("res://assets/sprites/props/altar_healing.png") as Texture2D
+	spr.scale = Vector2(0.88, 0.88)
+	area.add_child(spr)
+
+	var glow := PointLight2D.new()
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0.32, 0.85, 1.0, 0.85))
+	grad.set_color(1, Color(0.32, 0.85, 1.0, 0.0))
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.fill = GradientTexture2D.FILL_RADIAL
+	gtex.fill_from = Vector2(0.5, 0.5)
+	gtex.fill_to = Vector2(1.0, 0.5)
+	gtex.width = 64
+	gtex.height = 64
+	glow.texture = gtex
+	glow.energy = 1.25
+	glow.texture_scale = 1.8
+	area.add_child(glow)
+
+	var shape := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = 28.0
+	shape.shape = c
+	area.add_child(shape)
+
+	var state := {"used": false}
+	area.body_entered.connect(func(body: Node2D):
+		if not state["used"] and body.is_in_group("player"):
+			state["used"] = true
+			if "health_component" in body and body.health_component != null:
+				var heal_amt: float = float(body.health_component.max_hp) * 0.35
+				body.health_component.heal(heal_amt)
+			glow.energy = 0.25
+			spr.modulate = Color(0.68, 0.72, 0.78)
+			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.35)
+			if body.has_method("spawn_floating_text"):
+				body.spawn_floating_text("+35% HP", Color(0.45, 0.95, 1.0))
+	)
+	parent.add_child(area)
 
 func _spawn_treasure_chest(parent: Node2D, pos: Vector2, chest_kind: String = "normal") -> void:
 	var area := Area2D.new()
