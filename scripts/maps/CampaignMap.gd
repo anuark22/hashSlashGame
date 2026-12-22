@@ -50,6 +50,7 @@ func _ready() -> void:
 	_populate_world_richly()
 	_apply_biome_atmosphere()
 	_setup_side_quest(_parse_map_index())
+	ChapterBanner.show_for_map(self, _parse_map_index())
 	hud.bind_hero(hero)
 	if hud.minimap != null and hud.minimap.has_method("set_route"):
 		hud.minimap.set_route(_route_points, _route_min, _route_max)
