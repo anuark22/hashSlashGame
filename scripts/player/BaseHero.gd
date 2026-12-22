@@ -53,6 +53,7 @@ var _is_air_slamming: bool = false
 var _perfect_dodge_cd: float = 0.0
 var _last_enemy_dodge_check: float = 0.0
 var _footstep_timer: float = 0.0
+var _ult_aura_ring: Line2D = null
 
 func _ready() -> void:
 	if GameManager.use_pending_spawn:
@@ -195,6 +196,25 @@ func _update_timers(delta: float) -> void:
 
 	if _lifesteal_timer > 0.0:
 		_lifesteal_timer -= delta
+
+	# Rotating elemental aura ring during Ultimate / Blood Pact buff
+	var buff_active := (_ultimate_buff_timer > 0.0 or _lifesteal_timer > 0.0)
+	if buff_active:
+		if _ult_aura_ring == null:
+			_ult_aura_ring = Line2D.new()
+			_ult_aura_ring.z_index = -1
+			_ult_aura_ring.width = 2.6
+			var pts := PackedVector2Array()
+			for i in range(19):
+				var a := float(i) * TAU / 18.0
+				pts.append(Vector2(cos(a) * 24.0, sin(a) * 11.0))
+			_ult_aura_ring.points = pts
+			add_child(_ult_aura_ring)
+		_ult_aura_ring.visible = true
+		_ult_aura_ring.rotation += 4.5 * delta
+		_ult_aura_ring.default_color = Color(1.0, 0.20, 0.30, 0.78) if _lifesteal_timer > 0.0 else Color(1.0, 0.80, 0.22, 0.82)
+	elif _ult_aura_ring != null:
+		_ult_aura_ring.visible = false
 
 	if _shake_strength > 0.1:
 		cam.offset = Vector2(randf_range(-_shake_strength, _shake_strength), randf_range(-_shake_strength, _shake_strength))
@@ -348,6 +368,22 @@ func _trigger_perfect_dodge() -> void:
 func _detonate_air_slam() -> void:
 	_shake_strength = maxf(_shake_strength, 5.2)
 	AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 1.0)
+	# Persistent fading scorch crater on the ground
+	if get_parent() != null:
+		var cr := Polygon2D.new()
+		cr.global_position = global_position + Vector2(0.0, 4.0)
+		cr.z_index = -8
+		var cpts := PackedVector2Array()
+		for i in range(12):
+			var a := float(i) * TAU / 12.0
+			cpts.append(Vector2(cos(a) * 34.0, sin(a) * 15.0))
+		cr.polygon = cpts
+		cr.color = Color(0.08, 0.06, 0.05, 0.55)
+		get_parent().add_child(cr)
+		var ctw := cr.create_tween()
+		ctw.tween_interval(8.0)
+		ctw.tween_property(cr, "modulate:a", 0.0, 4.0)
+		ctw.chain().tween_callback(cr.queue_free)
 	var sp := CPUParticles2D.new()
 	sp.global_position = global_position
 	sp.z_index = 22

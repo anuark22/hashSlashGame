@@ -30,6 +30,8 @@ const LOOT_DROP_SCENE := preload("res://scenes/interactables/LootDrop.tscn")
 @onready var portal: PortalGate = $PortalGate
 
 var _boss_triggered: bool = false
+var _lightning_timer: float = 7.5
+var _lightning_overlay: ColorRect = null
 var _route_points: Array[Vector2] = []
 var _route_min: Vector2 = Vector2(-900.0, -560.0)
 var _route_max: Vector2 = Vector2(4900.0, 560.0)
@@ -135,6 +137,14 @@ func _apply_biome_atmosphere() -> void:
 			rain.scale_amount_max = 2.0
 			rain.color = Color(0.68, 0.82, 1.0, 0.42)
 			hero.add_child(rain)
+			var l_layer := CanvasLayer.new()
+			l_layer.layer = 5
+			_lightning_overlay = ColorRect.new()
+			_lightning_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+			_lightning_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_lightning_overlay.color = Color(0.86, 0.92, 1.0, 0.0)
+			l_layer.add_child(_lightning_overlay)
+			add_child(l_layer)
 		elif idx == 9 or idx == 10:
 			var ash := CPUParticles2D.new()
 			ash.z_index = 22
@@ -168,7 +178,15 @@ func _apply_biome_atmosphere() -> void:
 			fog.color = Color(0.45, 0.56, 0.68, 0.10)
 			hero.add_child(fog)
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _lightning_overlay != null:
+		_lightning_timer -= delta
+		if _lightning_timer <= 0.0:
+			_lightning_timer = randf_range(6.5, 13.0)
+			_lightning_overlay.color.a = 0.28
+			var tw := _lightning_overlay.create_tween()
+			tw.tween_property(_lightning_overlay, "color:a", 0.0, 0.28)
+			AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.18, -14.0)
 	if not _boss_triggered and hero != null and boss != null:
 		var near_trigger := hero.global_position.distance_to(_boss_trigger_pos) <= 210.0
 		var near_boss := hero.global_position.distance_to(boss.global_position) <= 270.0
@@ -683,6 +701,34 @@ func _populate_world_richly() -> void:
 	_spawn_glow_prop(props_root, "res://assets/sprites/props/blood_fountain.png", boss_pos + Vector2(-145.0, 145.0), 0.85, Color(1.0, 0.18, 0.22), 0.95, 0.58)
 	_spawn_obstacle_prop(props_root, "res://assets/sprites/props/altar_blood.png", boss_pos + Vector2(-145.0, -145.0), Vector2(0.85, 0.85), Vector2(44.0, 20.0), true)
 
+	# Scatter biome-appropriate ground decals along the winding route (breaks tile repetition)
+	var decal_pool: Array[String] = []
+	if map_idx in [1, 2, 5]:
+		decal_pool = ["res://assets/sprites/props/decal_autumn_leaves.png", "res://assets/sprites/props/decal_bones.png", "res://assets/sprites/props/decal_broken_shield.png"]
+	elif map_idx in [7, 9, 10]:
+		decal_pool = ["res://assets/sprites/props/decal_lava_crack.png", "res://assets/sprites/props/decal_bones.png", "res://assets/sprites/props/decal_blood_pool.png"]
+	else:
+		decal_pool = ["res://assets/sprites/props/decal_blood_pool.png", "res://assets/sprites/props/decal_bones.png", "res://assets/sprites/props/decal_broken_shield.png"]
+	var valid_decals: Array[String] = []
+	for dp in decal_pool:
+		if ResourceLoader.exists(dp):
+			valid_decals.append(dp)
+	if not valid_decals.is_empty():
+		for di in range(28):
+			var dt := rng.randf_range(0.04, 0.96)
+			var base_p := _sample_route(dt)
+			var dtang := _sample_route_tangent(dt)
+			var dnrm := Vector2(-dtang.y, dtang.x)
+			var dspr := Sprite2D.new()
+			dspr.texture = load(valid_decals[di % valid_decals.size()]) as Texture2D
+			dspr.position = base_p + dnrm * rng.randf_range(-58.0, 58.0)
+			dspr.z_index = -8
+			dspr.rotation = rng.randf_range(-0.35, 0.35)
+			var dsc := rng.randf_range(0.45, 0.72)
+			dspr.scale = Vector2(dsc, dsc)
+			dspr.modulate = Color(1.0, 1.0, 1.0, 0.88)
+			add_child(dspr)
+
 	# Keep clear list (spawn, boss arena, secret chamber, detours, checkpoint, portal)
 	var keep_clear: Array[Vector2] = [boss_pos, _secret_pos, _boss_trigger_pos]
 	if not _route_points.is_empty():
@@ -822,6 +868,20 @@ func _spawn_explosive_barrel(pos: Vector2) -> void:
 		get_parent().add_child(sp)
 		sp.emitting = true
 		get_tree().create_timer(0.6).timeout.connect(sp.queue_free)
+		var cr := Polygon2D.new()
+		cr.global_position = area.global_position
+		cr.z_index = -8
+		var cpts := PackedVector2Array()
+		for i in range(12):
+			var a := float(i) * TAU / 12.0
+			cpts.append(Vector2(cos(a) * 42.0, sin(a) * 22.0))
+		cr.polygon = cpts
+		cr.color = Color(0.06, 0.04, 0.04, 0.58)
+		get_parent().add_child(cr)
+		var ctw := cr.create_tween()
+		ctw.tween_interval(10.0)
+		ctw.tween_property(cr, "modulate:a", 0.0, 4.0)
+		ctw.chain().tween_callback(cr.queue_free)
 		for n in get_children():
 			if n is BaseEnemy and area.global_position.distance_to((n as Node2D).global_position) <= 105.0:
 				var e := n as BaseEnemy

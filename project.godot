@@ -18,7 +18,7 @@ config/name="Ashes of Vaeloria"
 config/description="Action RPG Hack & Slash Pixel Art de Fantasia Medieval Oscura"
 run/main_scene="res://scenes/ui/TitleScreen.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://icon.png"
 
 [autoload]
 
@@ -33,11 +33,6 @@ window/size/viewport_height=360
 window/size/window_width_override=1280
 window/size/window_height_override=720
 window/stretch/mode="canvas_items"
-window/stretch/aspect="expand"
-
-[rendering]
-
-textures/vram_compression/import_etc2_astc=true
 window/stretch/aspect="expand"
 
 [gui]
@@ -113,4 +108,6 @@ ultimate={
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0.03, 0.02, 0.04, 1)
+window/stretch/aspect="expand"
