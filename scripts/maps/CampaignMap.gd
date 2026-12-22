@@ -686,7 +686,12 @@ func _populate_world_richly() -> void:
 		_detour_centers.append(dpos)
 		_spawn_side_path_segment(anchor, dpos)
 		_spawn_detour_pack(dpos, map_idx, rng)
-		_spawn_treasure_chest(props_root, dpos + nrm * (side * 34.0))
+		var chest_kind := "normal"
+		if idx_d == detour_ts.size() - 1:
+			chest_kind = "legendary"
+		elif idx_d == 1:
+			chest_kind = "cursed"
+		_spawn_treasure_chest(props_root, dpos + nrm * (side * 34.0), chest_kind)
 
 	# Living crows perched along the route that scatter & fly away when the hero approaches
 	if ResourceLoader.exists("res://assets/sprites/props/spectral_crow.png"):
@@ -1198,16 +1203,47 @@ func _attach_fire_vfx(target: Node2D, offset_pos: Vector2) -> void:
 	smoke.color = Color(0.18, 0.16, 0.16, 0.55)
 	target.add_child(smoke)
 
-func _spawn_treasure_chest(parent: Node2D, pos: Vector2) -> void:
+func _spawn_treasure_chest(parent: Node2D, pos: Vector2, chest_kind: String = "normal") -> void:
 	var area := Area2D.new()
 	area.position = pos
 	area.collision_layer = 32
 	area.collision_mask = 2
 
+	var tex_path := "res://assets/sprites/props/chest_closed.png"
+	var base_scale := 0.65
+	if chest_kind == "legendary" and ResourceLoader.exists("res://assets/sprites/props/chest_legendary.png"):
+		tex_path = "res://assets/sprites/props/chest_legendary.png"
+		base_scale = 0.72
+	elif chest_kind == "cursed" and ResourceLoader.exists("res://assets/sprites/props/chest_cursed.png"):
+		tex_path = "res://assets/sprites/props/chest_cursed.png"
+		base_scale = 0.72
+
 	var spr := Sprite2D.new()
-	spr.texture = load("res://assets/sprites/props/chest_closed.png") as Texture2D
-	spr.scale = Vector2(0.65, 0.65)
+	spr.texture = load(tex_path) as Texture2D
+	spr.scale = Vector2(base_scale, base_scale)
 	area.add_child(spr)
+
+	# Subtle aura glow for special chests
+	if chest_kind == "legendary" or chest_kind == "cursed":
+		var glow := PointLight2D.new()
+		var grad := Gradient.new()
+		var gcol := Color(1.0, 0.85, 0.25, 0.85) if chest_kind == "legendary" else Color(0.75, 0.25, 1.0, 0.85)
+		grad.set_color(0, gcol)
+		grad.set_color(1, Color(gcol.r, gcol.g, gcol.b, 0.0))
+		var gtex := GradientTexture2D.new()
+		gtex.gradient = grad
+		gtex.fill = GradientTexture2D.FILL_RADIAL
+		gtex.fill_from = Vector2(0.5, 0.5)
+		gtex.fill_to = Vector2(1.0, 0.5)
+		gtex.width = 64
+		gtex.height = 64
+		glow.texture = gtex
+		glow.energy = 1.15
+		glow.texture_scale = 1.6
+		area.add_child(glow)
+		var gtw := area.create_tween().set_loops()
+		gtw.tween_property(glow, "energy", 1.7, 0.9)
+		gtw.tween_property(glow, "energy", 0.85, 0.9)
 
 	var shape := CollisionShape2D.new()
 	var c := CircleShape2D.new()
@@ -1219,13 +1255,39 @@ func _spawn_treasure_chest(parent: Node2D, pos: Vector2) -> void:
 	area.body_entered.connect(func(body: Node2D):
 		if not state["opened"] and body.is_in_group("player"):
 			state["opened"] = true
-			spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
-			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.08, 1.0)
-			GameManager.add_souls(20)
-			var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
-			drop.global_position = area.global_position + Vector2(0.0, 18.0)
-			drop.setup(EquipmentData.roll_random_drop(true, 1.25))
-			call_deferred("add_child", drop)
+			if chest_kind == "normal":
+				spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
+				AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.08, 1.0)
+				GameManager.add_souls(20)
+				var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
+				drop.global_position = area.global_position + Vector2(0.0, 18.0)
+				drop.setup(EquipmentData.roll_random_drop(true, 1.25))
+				call_deferred("add_child", drop)
+			elif chest_kind == "legendary":
+				spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
+				spr.modulate = Color(1.35, 1.15, 0.55)
+				AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.2)
+				GameManager.add_souls(55)
+				if body.has_method("spawn_floating_text"):
+					body.spawn_floating_text("+55 ALMAS", Color(1.0, 0.9, 0.35))
+				var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
+				drop.global_position = area.global_position + Vector2(0.0, 18.0)
+				drop.setup(EquipmentData.roll_random_drop(true, 2.4))
+				call_deferred("add_child", drop)
+			else:
+				spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
+				spr.modulate = Color(0.85, 0.45, 1.25)
+				AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 0.8)
+				GameManager.add_souls(65)
+				if "current_hp" in body and "max_hp" in body:
+					var curse_dmg := maxi(1, int(float(body.max_hp) * 0.12))
+					body.current_hp = maxi(1, body.current_hp - curse_dmg)
+				if body.has_method("spawn_floating_text"):
+					body.spawn_floating_text("COFRE MALDITO! +65", Color(0.85, 0.45, 1.0))
+				var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
+				drop.global_position = area.global_position + Vector2(0.0, 18.0)
+				drop.setup(EquipmentData.roll_random_drop(true, 2.8))
+				call_deferred("add_child", drop)
 	)
 	parent.add_child(area)
 
