@@ -26,8 +26,34 @@ func _ready() -> void:
 	touch_check.toggled.connect(_on_touch_toggled)
 	close_btn.pressed.connect(close_menu)
 	_add_tutorial_reset_btn()
+	_add_pause_nav_buttons()
 	LocalizationManager.language_changed.connect(_refresh_texts)
 	_refresh_texts("")
+
+func _add_pause_nav_buttons() -> void:
+	var vbox := close_btn.get_parent()
+	if vbox == null:
+		return
+	var is_es := TranslationServer.get_locale().begins_with("es")
+
+	var main_menu_btn := Button.new()
+	main_menu_btn.name = "MainMenuBtn"
+	main_menu_btn.text = "MENÚ PRINCIPAL" if is_es else "MAIN MENU"
+	main_menu_btn.pressed.connect(func():
+		visible = false
+		AudioManager.set_ducked(false)
+		get_tree().paused = false
+		get_tree().change_scene_to_file("res://scenes/ui/TitleScreen.tscn")
+	)
+	vbox.add_child(main_menu_btn)
+
+	var quit_btn := Button.new()
+	quit_btn.name = "QuitGameBtn"
+	quit_btn.text = "SALIR DEL JUEGO" if is_es else "QUIT GAME"
+	quit_btn.pressed.connect(func():
+		get_tree().quit()
+	)
+	vbox.add_child(quit_btn)
 
 func _add_tutorial_reset_btn() -> void:
 	var vbox := close_btn.get_parent()
@@ -98,6 +124,20 @@ func _refresh_texts(_locale: String) -> void:
 	sfx_label.text = tr("UI_SFX_VOL")
 	touch_check.text = tr("UI_TOUCH_CONTROLS")
 	close_btn.text = tr("UI_CLOSE")
+	var vbox := close_btn.get_parent()
+	if vbox != null:
+		var is_es := TranslationServer.get_locale().begins_with("es")
+		var mm := vbox.get_node_or_null("MainMenuBtn") as Button
+		if mm != null:
+			mm.text = "MENÚ PRINCIPAL" if is_es else "MAIN MENU"
+			var cur := get_tree().current_scene
+			mm.visible = cur != null and not (cur is TitleScreen)
+		var qb := vbox.get_node_or_null("QuitGameBtn") as Button
+		if qb != null:
+			qb.text = "SALIR DEL JUEGO" if is_es else "QUIT GAME"
+		var rt := vbox.get_node_or_null("ResetTutBtn") as Button
+		if rt != null:
+			rt.text = "VER CONSEJOS" if is_es else "SHOW TIPS"
 
 	var prev := lang_option.selected
 	lang_option.clear()
