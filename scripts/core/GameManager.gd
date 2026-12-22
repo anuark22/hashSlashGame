@@ -32,6 +32,13 @@ var perm_upgrades: Dictionary = {
 	"fortune": 0
 }
 var unlocked_achievements: Dictionary = {}
+var defeated_bosses: Dictionary = {}
+
+func mark_boss_defeated(slug: String) -> void:
+	if slug.is_empty():
+		return
+	defeated_bosses[slug] = true
+	_save_data()
 var run_kills: int = 0
 var run_bosses: int = 0
 var run_max_combo: int = 0
@@ -143,6 +150,9 @@ func _load_save_data() -> void:
 		if cfg.has_section("achievements"):
 			for aid in cfg.get_section_keys("achievements"):
 				unlocked_achievements[aid] = bool(cfg.get_value("achievements", aid, false))
+		if cfg.has_section("codex"):
+			for slug in cfg.get_section_keys("codex"):
+				defeated_bosses[slug] = bool(cfg.get_value("codex", slug, false))
 
 func _save_data() -> void:
 	var cfg := ConfigFile.new()
@@ -152,6 +162,8 @@ func _save_data() -> void:
 		cfg.set_value("upgrades", k, perm_upgrades[k])
 	for aid in unlocked_achievements.keys():
 		cfg.set_value("achievements", aid, bool(unlocked_achievements[aid]))
+	for slug in defeated_bosses.keys():
+		cfg.set_value("codex", slug, bool(defeated_bosses[slug]))
 	cfg.save(SAVE_PATH)
 
 func equip_weapon(weapon: WeaponData) -> void:

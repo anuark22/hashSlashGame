@@ -1062,6 +1062,9 @@ func _spawn_detour_pack(center: Vector2, map_idx: int, rng: RandomNumberGenerato
 		enemy.base_max_hp *= (1.0 + float(map_idx - 1) * 0.18)
 		enemy.base_damage *= (1.0 + float(map_idx - 1) * 0.12)
 		add_child(enemy)
+		if i == 0 and rng.randf() < 0.55:
+			var affixes := ["swift", "fiery", "vampiric", "armored"]
+			enemy.apply_elite_affix(affixes[rng.randi() % affixes.size()])
 		if not elite_tex.is_empty() and ResourceLoader.exists(elite_tex):
 			var spr := enemy.get_node_or_null("Polygon2D") as Sprite2D
 			if spr != null:

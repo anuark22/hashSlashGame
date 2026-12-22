@@ -24,6 +24,16 @@ static func get_all_boons() -> Array[BoonData]:
 		_make("crimson_thirst", "BOON_VAMP_TITLE", "BOON_VAMP_DESC", Color(0.88, 0.18, 0.30), 0.0, 0.0, 0.0, 0.0, 0.0, 0.08)
 	]
 
+static func get_duo_boons(owned_ids: Array[String]) -> Array[BoonData]:
+	var duos: Array[BoonData] = []
+	if "flame_brand" in owned_ids and "deadly_focus" in owned_ids and not ("duo_inferno_crit" in owned_ids):
+		duos.append(_make("duo_inferno_crit", "DUO: Llamas Críticas", "+30% ATK & +15% CRIT", Color(1.0, 0.72, 0.15), 0.30, 0.0, 0.15, 0.0, 0.0, 0.0))
+	if "titan_heart" in owned_ids and "crimson_thirst" in owned_ids and not ("duo_blood_titan" in owned_ids):
+		duos.append(_make("duo_blood_titan", "DUO: Titán Inmortal", "+80 HP & +12% Robo de Vida", Color(1.0, 0.25, 0.42), 0.0, 80.0, 0.0, 0.0, 0.0, 0.12))
+	if "wind_stride" in owned_ids and "chrono_surge" in owned_ids and not ("duo_tempest_chrono" in owned_ids):
+		duos.append(_make("duo_tempest_chrono", "DUO: Tormenta Temporal", "+25% SPD & +50% Carga Ult", Color(0.45, 0.92, 1.0), 0.0, 0.0, 0.0, 0.25, 0.50, 0.0))
+	return duos
+
 static func _make(id: String, t_key: String, d_key: String, col: Color, atk_pct: float, hp: float, crit: float, spd_pct: float, ult_mult: float, vamp: float) -> BoonData:
 	var b := BoonData.new()
 	b.boon_id = id

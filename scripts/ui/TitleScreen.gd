@@ -31,6 +31,7 @@ func _ready() -> void:
 
 var _ach_btn: Button = null
 var _ach_overlay: ColorRect = null
+var _codex_btn: Button = null
 
 func _setup_achievements_btn() -> void:
 	var menu_box := settings_btn.get_parent()
@@ -40,6 +41,79 @@ func _setup_achievements_btn() -> void:
 	_ach_btn.pressed.connect(_open_achievements)
 	menu_box.add_child(_ach_btn)
 	menu_box.move_child(_ach_btn, quit_btn.get_index())
+
+	_codex_btn = Button.new()
+	_codex_btn.pressed.connect(_open_bestiary)
+	menu_box.add_child(_codex_btn)
+	menu_box.move_child(_codex_btn, quit_btn.get_index())
+
+func _open_bestiary() -> void:
+	if _ach_overlay != null:
+		_ach_overlay.queue_free()
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	_ach_overlay = ColorRect.new()
+	_ach_overlay.color = Color(0.03, 0.02, 0.04, 0.86)
+	_ach_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_ach_overlay)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_ach_overlay.add_child(center)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(460, 300)
+	panel.theme = load("res://assets/ui/game_theme.tres") as Theme
+	center.add_child(panel)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 6)
+	panel.add_child(vbox)
+
+	var title := Label.new()
+	title.text = "BESTIARIO — 10 JEFES" if is_es else "BESTIARY — 10 BOSSES"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_color_override("font_color", Color(1.0, 0.84, 0.28))
+	vbox.add_child(title)
+
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 4)
+	vbox.add_child(grid)
+
+	var bosses := [
+		["vorlag", "I. Vorlag"], ["morwen", "II. Morwen"],
+		["vaelen", "III. Vaelen"], ["korgath", "IV. Korgath"],
+		["thornmaw", "V. Thornmaw"], ["chronoshusk", "VI. Chronos-Husk"],
+		["gorgar", "VII. Gorgar"], ["ignis", "VIII. Ignis"],
+		["vespera", "IX. Lady Vespera"], ["malakor", "X. Malakor"]
+	]
+	for b in bosses:
+		var slug: String = b[0]
+		var slain := bool(GameManager.defeated_bosses.get(slug, false))
+		var row := HBoxContainer.new()
+		var tex := TextureRect.new()
+		tex.custom_minimum_size = Vector2(28, 28)
+		tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var p_path := "res://assets/sprites/enemies/boss_%s%s.png" % [slug, "_p2" if slain else ""]
+		if ResourceLoader.exists(p_path):
+			tex.texture = load(p_path) as Texture2D
+		if not slain:
+			tex.modulate = Color(0.25, 0.25, 0.30, 0.85)
+		row.add_child(tex)
+		var lbl := Label.new()
+		lbl.text = "%s %s" % [b[1], "✓" if slain else "🔒"]
+		lbl.add_theme_font_size_override("font_size", 11)
+		lbl.add_theme_color_override("font_color", Color(0.45, 0.96, 0.56) if slain else Color(0.65, 0.62, 0.58))
+		row.add_child(lbl)
+		grid.add_child(row)
+
+	var close_btn := Button.new()
+	close_btn.text = tr("UI_CLOSE")
+	close_btn.pressed.connect(func(): _ach_overlay.queue_free(); _ach_overlay = null)
+	vbox.add_child(close_btn)
 
 func _open_achievements() -> void:
 	if _ach_overlay != null:
@@ -93,4 +167,6 @@ func _refresh_texts() -> void:
 	settings_btn.text = tr("UI_SETTINGS")
 	if _ach_btn != null:
 		_ach_btn.text = "LOGROS" if TranslationServer.get_locale().begins_with("es") else "TROPHIES"
+	if _codex_btn != null:
+		_codex_btn.text = "BESTIARIO" if TranslationServer.get_locale().begins_with("es") else "BESTIARY"
 	quit_btn.text = tr("UI_QUIT")

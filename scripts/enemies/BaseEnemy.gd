@@ -41,6 +41,49 @@ var _boss_slug: String = ""
 var _is_dying: bool = false
 var _phase_aura_ring: Line2D = null
 var _phase_aura_particles: CPUParticles2D = null
+var elite_affix: String = "" # "", "swift", "fiery", "vampiric", "armored"
+var _affix_label: Label = null
+
+func apply_elite_affix(affix: String) -> void:
+	if is_boss_enemy or affix.is_empty():
+		return
+	elite_affix = affix
+	var is_es := TranslationServer.get_locale().begins_with("es")
+	var col := Color.WHITE
+	var tag := ""
+	match affix:
+		"swift":
+			base_speed *= 1.35
+			soul_reward += 10
+			col = Color(0.32, 0.90, 1.0)
+			tag = "VELOZ" if is_es else "SWIFT"
+		"fiery":
+			soul_reward += 12
+			col = Color(1.0, 0.45, 0.14)
+			tag = "ÍGNEO" if is_es else "FIERY"
+		"vampiric":
+			soul_reward += 12
+			col = Color(0.96, 0.18, 0.34)
+			tag = "VAMPÍRICO" if is_es else "VAMPIRIC"
+		"armored":
+			health_component.max_hp *= 1.45
+			health_component.current_hp = health_component.max_hp
+			drop_chance = 1.0
+			soul_reward += 15
+			col = Color(1.0, 0.84, 0.25)
+			tag = "ACORAZADO" if is_es else "ARMORED"
+	if sprite_poly != null:
+		sprite_poly.modulate = col.lerp(Color.WHITE, 0.35)
+	if _affix_label == null:
+		_affix_label = Label.new()
+		_affix_label.z_index = 32
+		_affix_label.position = Vector2(-22.0, -52.0)
+		_affix_label.add_theme_font_size_override("font_size", 7)
+		_affix_label.add_theme_color_override("font_outline_color", Color(0.04, 0.02, 0.04))
+		_affix_label.add_theme_constant_override("outline_size", 2)
+		add_child(_affix_label)
+	_affix_label.text = "★ %s" % tag
+	_affix_label.add_theme_color_override("font_color", col)
 
 func _load_boss_sheet(slug: String, spr_scale: float = 0.78, y_off: float = -28.0) -> void:
 	_boss_slug = slug
@@ -155,6 +198,8 @@ func _play_boss_death_and_finish(on_defeated_cb: Callable) -> void:
 		spr.vframes = 1
 		_has_anim_sheet = false
 
+	if not _boss_slug.is_empty():
+		GameManager.mark_boss_defeated(_boss_slug)
 	AudioManager.play_sfx_path("res://assets/audio/sfx/death_boss.wav", 0.04, 2.5)
 	GameManager.trigger_hitstop(0.18, 0.28)
 	GameManager.run_kills += 1
@@ -367,6 +412,8 @@ func _deal_melee_damage_to_target() -> void:
 		return
 	var dmg_mult := GameManager.difficulty.enemy_damage_mult if GameManager.difficulty else 1.0
 	hero.health_component.take_damage(base_damage * dmg_mult, false)
+	if elite_affix == "vampiric":
+		health_component.heal(12.0)
 
 func _animate_enemy(delta: float, facing_x: float) -> void:
 	if sprite_poly is Sprite2D and absf(facing_x) > 0.08:
@@ -490,6 +537,9 @@ func _spawn_hit_sparks(is_crit: bool) -> void:
 func _on_died() -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/death_boss.wav" if is_boss_enemy else "res://assets/audio/sfx/death_enemy.wav", 0.10, 1.5 if is_boss_enemy else -1.5)
 	_spawn_death_vfx()
+	if elite_affix == "fiery" and _target != null and global_position.distance_to(_target.global_position) <= 68.0:
+		(_target as BaseHero).health_component.take_damage(base_damage * 0.85, false)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.12, -2.5)
 	GameManager.run_kills += 1
 	GameManager.unlock_achievement("first_blood")
 	if is_boss_enemy:

@@ -15,9 +15,19 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 func open_choices() -> void:
+	var owned_ids: Array[String] = []
+	for ob in GameManager.active_boons:
+		owned_ids.append(ob.boon_id)
 	var pool := BoonData.get_all_boons()
 	pool.shuffle()
-	_choices = pool.slice(0, 3)
+	var duos := BoonData.get_duo_boons(owned_ids)
+	_choices = []
+	if not duos.is_empty():
+		_choices.append(duos[0])
+	for b in pool:
+		if _choices.size() >= 3:
+			break
+		_choices.append(b)
 
 	for child in cards_row.get_children():
 		child.queue_free()
@@ -27,8 +37,10 @@ func open_choices() -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(150, 95)
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		btn.text = "%s\n\n%s" % [tr(boon.title_key), tr(boon.desc_key)]
-		btn.modulate = boon.accent_color.lerp(Color.WHITE, 0.35)
+		var title_txt := boon.title_key if boon.boon_id.begins_with("duo_") else tr(boon.title_key)
+		var desc_txt := boon.desc_key if boon.boon_id.begins_with("duo_") else tr(boon.desc_key)
+		btn.text = "%s\n\n%s" % [title_txt, desc_txt]
+		btn.modulate = Color(1.25, 1.05, 0.45) if boon.boon_id.begins_with("duo_") else boon.accent_color.lerp(Color.WHITE, 0.35)
 		btn.pressed.connect(_on_card_picked.bind(boon))
 		cards_row.add_child(btn)
 
