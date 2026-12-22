@@ -33,6 +33,9 @@ var perm_upgrades: Dictionary = {
 }
 var unlocked_achievements: Dictionary = {}
 var defeated_bosses: Dictionary = {}
+var game_mode: String = "campaign" # "campaign", "boss_rush", "horde"
+var best_horde_wave: int = 0
+var best_boss_rush_sec: int = 0
 
 func mark_boss_defeated(slug: String) -> void:
 	if slug.is_empty():
@@ -153,6 +156,8 @@ func _load_save_data() -> void:
 		if cfg.has_section("codex"):
 			for slug in cfg.get_section_keys("codex"):
 				defeated_bosses[slug] = bool(cfg.get_value("codex", slug, false))
+		best_horde_wave = int(cfg.get_value("records", "horde_wave", 0))
+		best_boss_rush_sec = int(cfg.get_value("records", "boss_rush_sec", 0))
 
 func _save_data() -> void:
 	var cfg := ConfigFile.new()
@@ -164,6 +169,8 @@ func _save_data() -> void:
 		cfg.set_value("achievements", aid, bool(unlocked_achievements[aid]))
 	for slug in defeated_bosses.keys():
 		cfg.set_value("codex", slug, bool(defeated_bosses[slug]))
+	cfg.set_value("records", "horde_wave", best_horde_wave)
+	cfg.set_value("records", "boss_rush_sec", best_boss_rush_sec)
 	cfg.save(SAVE_PATH)
 
 func equip_weapon(weapon: WeaponData) -> void:

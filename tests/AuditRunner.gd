@@ -162,6 +162,8 @@ func _test_scene_instantiation() -> void:
 		"res://scenes/maps/Map8_Bastion.tscn",
 		"res://scenes/maps/Map9_AshenRamparts.tscn",
 		"res://scenes/maps/Map10_Citadel.tscn",
+		"res://scenes/maps/HordeArena.tscn",
+		"res://scenes/maps/BossRush.tscn",
 		"res://scenes/player/BaseHero.tscn",
 		"res://scenes/enemies/BaseEnemy.tscn",
 		"res://scenes/enemies/RangedEnemy.tscn",

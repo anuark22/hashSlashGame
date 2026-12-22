@@ -32,11 +32,29 @@ func _ready() -> void:
 var _ach_btn: Button = null
 var _ach_overlay: ColorRect = null
 var _codex_btn: Button = null
+var _horde_btn: Button = null
+var _rush_btn: Button = null
 
 func _setup_achievements_btn() -> void:
 	var menu_box := settings_btn.get_parent()
 	if menu_box == null:
 		return
+	_horde_btn = Button.new()
+	_horde_btn.pressed.connect(func():
+		GameManager.reset_run_state(false)
+		get_tree().change_scene_to_file("res://scenes/maps/HordeArena.tscn")
+	)
+	menu_box.add_child(_horde_btn)
+	menu_box.move_child(_horde_btn, settings_btn.get_index())
+
+	_rush_btn = Button.new()
+	_rush_btn.pressed.connect(func():
+		GameManager.reset_run_state(false)
+		get_tree().change_scene_to_file("res://scenes/maps/BossRush.tscn")
+	)
+	menu_box.add_child(_rush_btn)
+	menu_box.move_child(_rush_btn, settings_btn.get_index())
+
 	_ach_btn = Button.new()
 	_ach_btn.pressed.connect(_open_achievements)
 	menu_box.add_child(_ach_btn)
@@ -165,6 +183,12 @@ func _refresh_texts() -> void:
 	continue_btn.disabled = not GameManager.has_saved_run()
 	new_game_btn.text = tr("UI_NEW_GAME")
 	settings_btn.text = tr("UI_SETTINGS")
+	if _horde_btn != null:
+		var is_es := TranslationServer.get_locale().begins_with("es")
+		_horde_btn.text = ("HORDA (Máx %d)" % GameManager.best_horde_wave) if (GameManager.best_horde_wave > 0 and is_es) else (("HORDE (Best %d)" % GameManager.best_horde_wave) if GameManager.best_horde_wave > 0 else ("ARENA DE HORDAS" if is_es else "HORDE ARENA"))
+	if _rush_btn != null:
+		var br := GameManager.best_boss_rush_sec
+		_rush_btn.text = ("BOSS RUSH (%d:%02d)" % [br / 60, br % 60]) if br > 0 else "BOSS RUSH"
 	if _ach_btn != null:
 		_ach_btn.text = "LOGROS" if TranslationServer.get_locale().begins_with("es") else "TROPHIES"
 	if _codex_btn != null:
