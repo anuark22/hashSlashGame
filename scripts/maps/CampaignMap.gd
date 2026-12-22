@@ -49,6 +49,7 @@ func _ready() -> void:
 	_build_winding_route()
 	_populate_world_richly()
 	_apply_biome_atmosphere()
+	_setup_side_quest(_parse_map_index())
 	hud.bind_hero(hero)
 	if hud.minimap != null and hud.minimap.has_method("set_route"):
 		hud.minimap.set_route(_route_points, _route_min, _route_max)
@@ -179,6 +180,7 @@ func _apply_biome_atmosphere() -> void:
 			hero.add_child(fog)
 
 func _process(delta: float) -> void:
+	_check_side_quest()
 	if _lightning_overlay != null:
 		_lightning_timer -= delta
 		if _lightning_timer <= 0.0:
@@ -1203,6 +1205,49 @@ func _attach_fire_vfx(target: Node2D, offset_pos: Vector2) -> void:
 	smoke.color = Color(0.18, 0.16, 0.16, 0.55)
 	target.add_child(smoke)
 
+var _side_quest_type: String = ""
+var _side_quest_target: int = 8
+var _side_quest_start_kills: int = 0
+var _side_quest_done: bool = false
+var _side_quest_chests_opened: int = 0
+
+func _setup_side_quest(map_idx: int) -> void:
+	_side_quest_done = false
+	_side_quest_start_kills = GameManager.run_kills
+	_side_quest_chests_opened = 0
+	var mode := map_idx % 3
+	if mode == 0:
+		_side_quest_type = "kills"
+		_side_quest_target = 8
+	elif mode == 1:
+		_side_quest_type = "combo"
+		_side_quest_target = 10
+	else:
+		_side_quest_type = "chest"
+		_side_quest_target = 1
+
+func _check_side_quest() -> void:
+	if _side_quest_done or hero == null:
+		return
+	var done := false
+	if _side_quest_type == "kills" and (GameManager.run_kills - _side_quest_start_kills) >= _side_quest_target:
+		done = true
+	elif _side_quest_type == "combo" and GameManager.run_max_combo >= _side_quest_target:
+		done = true
+	elif _side_quest_type == "chest" and _side_quest_chests_opened >= _side_quest_target:
+		done = true
+	if done:
+		_side_quest_done = true
+		GameManager.add_souls(80)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.25)
+		if hero.has_method("spawn_floating_text"):
+			var is_es := TranslationServer.get_locale().begins_with("es")
+			hero.spawn_floating_text("MISIÓN SECUNDARIA +80 ALMAS" if is_es else "SIDE QUEST +80 SOULS", Color(1.0, 0.88, 0.25))
+		var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
+		drop.global_position = hero.global_position + Vector2(28.0, 0.0)
+		drop.setup(EquipmentData.roll_random_drop(true, 1.8))
+		call_deferred("add_child", drop)
+
 func _spawn_treasure_chest(parent: Node2D, pos: Vector2, chest_kind: String = "normal") -> void:
 	var area := Area2D.new()
 	area.position = pos
@@ -1255,6 +1300,8 @@ func _spawn_treasure_chest(parent: Node2D, pos: Vector2, chest_kind: String = "n
 	area.body_entered.connect(func(body: Node2D):
 		if not state["opened"] and body.is_in_group("player"):
 			state["opened"] = true
+			_side_quest_chests_opened += 1
+			_check_side_quest()
 			if chest_kind == "normal":
 				spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
 				AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.08, 1.0)

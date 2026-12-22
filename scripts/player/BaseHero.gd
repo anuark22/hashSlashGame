@@ -644,6 +644,10 @@ func _apply_equipment_stats() -> void:
 		return
 	var bonus_hp := float(GameManager.perm_upgrades.get("vitality", 0)) * 15.0
 	var bonus_def := 0.0
+	var m := GameManager.get_hero_mastery(stats.hero_id)
+	var surv_rank := int(m.get("survival", 0))
+	bonus_hp += float(surv_rank) * 20.0
+	bonus_def += float(surv_rank) * 3.0
 	if GameManager.equipped_armor:
 		bonus_hp += GameManager.equipped_armor.bonus_hp
 		bonus_def += GameManager.equipped_armor.bonus_def
@@ -665,12 +669,18 @@ func _get_total_attack() -> float:
 	if GameManager.equipped_accessory:
 		base_atk += GameManager.equipped_accessory.bonus_atk
 	var pct := 1.0
+	if stats != null:
+		var m := GameManager.get_hero_mastery(stats.hero_id)
+		pct += float(m.get("offense", 0)) * 0.06
 	for b in GameManager.active_boons:
 		pct += b.add_atk_pct
 	return base_atk * pct
 
 func _get_total_crit() -> float:
 	var base_crit := stats.crit_chance if stats else 0.10
+	if stats != null:
+		var m := GameManager.get_hero_mastery(stats.hero_id)
+		base_crit += float(m.get("offense", 0)) * 0.02
 	if GameManager.equipped_weapon:
 		base_crit += GameManager.equipped_weapon.bonus_crit
 	if GameManager.equipped_accessory:
@@ -686,6 +696,9 @@ func _get_total_speed() -> float:
 	if GameManager.equipped_accessory:
 		base_spd += GameManager.equipped_accessory.bonus_spd
 	var pct := 1.0
+	if stats != null:
+		var m := GameManager.get_hero_mastery(stats.hero_id)
+		pct += float(m.get("tech", 0)) * 0.08
 	for b in GameManager.active_boons:
 		pct += b.add_spd_pct
 	return base_spd * pct

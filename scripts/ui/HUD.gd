@@ -396,6 +396,51 @@ func _refresh_gear_cards() -> void:
 		b_lbl.add_theme_color_override("font_color", Color(0.76, 0.88, 1.0))
 		_gear_cards_box.add_child(b_lbl)
 
+	# 5. Advanced Forge row (Reforge weapon / Upgrade rarity with Souls)
+	var forge_row := HBoxContainer.new()
+	forge_row.add_theme_constant_override("separation", 8)
+	forge_row.alignment = BoxContainer.ALIGNMENT_CENTER
+
+	var reforge_btn := Button.new()
+	reforge_btn.text = ("Forjar Arma (+4 ATK, 40 Almas)" if is_es else "Forge Weapon (+4 ATK, 40 Souls)")
+	reforge_btn.disabled = GameManager.souls < 40
+	reforge_btn.pressed.connect(func():
+		if GameManager.souls < 40:
+			return
+		GameManager.souls -= 40
+		GameManager.souls_changed.emit(GameManager.souls)
+		if GameManager.equipped_weapon == null:
+			GameManager.equipped_weapon = WeaponData.create_weapon("forged_blade", "EQ_BLADE_DROP", 6.0, 0.03)
+		else:
+			GameManager.equipped_weapon.bonus_attack += 4.0
+			GameManager.equipped_weapon.bonus_crit = minf(0.50, GameManager.equipped_weapon.bonus_crit + 0.01)
+		GameManager.weapon_equipped.emit(GameManager.equipped_weapon)
+		GameManager.equipment_changed.emit()
+		AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.05, 1.05)
+		_refresh_gear_cards()
+	)
+	forge_row.add_child(reforge_btn)
+
+	if arm != null and arm.rarity < EquipmentData.Rarity.LEGENDARY:
+		var up_arm_btn := Button.new()
+		up_arm_btn.text = ("Mejorar Armadura (50)" if is_es else "Upgrade Armor (50)")
+		up_arm_btn.disabled = GameManager.souls < 50
+		up_arm_btn.pressed.connect(func():
+			if GameManager.souls < 50 or GameManager.equipped_armor == null:
+				return
+			GameManager.souls -= 50
+			GameManager.souls_changed.emit(GameManager.souls)
+			GameManager.equipped_armor.rarity = (int(GameManager.equipped_armor.rarity) + 1) as EquipmentData.Rarity
+			GameManager.equipped_armor.bonus_hp += 14.0
+			GameManager.equipped_armor.bonus_def += 3.0
+			GameManager.equipment_changed.emit()
+			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.15)
+			_refresh_gear_cards()
+		)
+		forge_row.add_child(up_arm_btn)
+
+	_gear_cards_box.add_child(forge_row)
+
 func _add_gear_card(slot_label: String, item_name: String, stats_text: String, icon_path: String, border_col: Color) -> void:
 	var card := PanelContainer.new()
 	var st := StyleBoxFlat.new()

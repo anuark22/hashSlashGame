@@ -33,14 +33,53 @@ var perm_upgrades: Dictionary = {
 }
 var unlocked_achievements: Dictionary = {}
 var defeated_bosses: Dictionary = {}
+var hero_mastery: Dictionary = {}
 var game_mode: String = "campaign" # "campaign", "boss_rush", "horde"
 var best_horde_wave: int = 0
 var best_boss_rush_sec: int = 0
+
+const MAX_MASTERY_RANK := 3
+
+func get_hero_mastery(hero_id: String) -> Dictionary:
+	if hero_id.is_empty():
+		hero_id = "kaelen"
+	if not hero_mastery.has(hero_id):
+		hero_mastery[hero_id] = {"points": 1, "offense": 0, "survival": 0, "tech": 0}
+	return hero_mastery[hero_id]
+
+func get_mastery_points(hero_id: String) -> int:
+	return int(get_hero_mastery(hero_id).get("points", 0))
+
+func award_mastery_point(hero_id: String, amount: int = 1) -> void:
+	if hero_id.is_empty():
+		return
+	var m := get_hero_mastery(hero_id)
+	m["points"] = int(m.get("points", 0)) + amount
+	hero_mastery[hero_id] = m
+	_save_data()
+	upgrades_changed.emit()
+
+func try_spend_mastery(hero_id: String, branch: String) -> bool:
+	if not branch in ["offense", "survival", "tech"]:
+		return false
+	var m := get_hero_mastery(hero_id)
+	var pts := int(m.get("points", 0))
+	var rank := int(m.get(branch, 0))
+	if pts <= 0 or rank >= MAX_MASTERY_RANK:
+		return false
+	m["points"] = pts - 1
+	m[branch] = rank + 1
+	hero_mastery[hero_id] = m
+	upgrades_changed.emit()
+	_save_data()
+	return true
 
 func mark_boss_defeated(slug: String) -> void:
 	if slug.is_empty():
 		return
 	defeated_bosses[slug] = true
+	var hid := selected_hero.hero_id if selected_hero else "kaelen"
+	award_mastery_point(hid, 1)
 	_save_data()
 var run_kills: int = 0
 var run_bosses: int = 0
@@ -156,6 +195,11 @@ func _load_save_data() -> void:
 		if cfg.has_section("codex"):
 			for slug in cfg.get_section_keys("codex"):
 				defeated_bosses[slug] = bool(cfg.get_value("codex", slug, false))
+		if cfg.has_section("mastery"):
+			for hid in cfg.get_section_keys("mastery"):
+				var val = cfg.get_value("mastery", hid, {})
+				if val is Dictionary:
+					hero_mastery[hid] = val
 		best_horde_wave = int(cfg.get_value("records", "horde_wave", 0))
 		best_boss_rush_sec = int(cfg.get_value("records", "boss_rush_sec", 0))
 
@@ -169,6 +213,8 @@ func _save_data() -> void:
 		cfg.set_value("achievements", aid, bool(unlocked_achievements[aid]))
 	for slug in defeated_bosses.keys():
 		cfg.set_value("codex", slug, bool(defeated_bosses[slug]))
+	for hid in hero_mastery.keys():
+		cfg.set_value("mastery", hid, hero_mastery[hid])
 	cfg.set_value("records", "horde_wave", best_horde_wave)
 	cfg.set_value("records", "boss_rush_sec", best_boss_rush_sec)
 	cfg.save(SAVE_PATH)
