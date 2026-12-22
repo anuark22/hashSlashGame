@@ -588,6 +588,8 @@ func _build_winding_route() -> void:
 		var chk_norm := Vector2(-chk_tan.y, chk_tan.x)
 		chk.position = _sample_route(chk_t) + chk_norm * 58.0
 		_spawn_wandering_merchant(chk.position + Vector2(64.0, 6.0))
+		if ResourceLoader.exists("res://assets/sprites/props/campfire_lit.png"):
+			_spawn_glow_prop(self, "res://assets/sprites/props/campfire_lit.png", chk.position + Vector2(-56.0, 12.0), 0.72, Color(1.0, 0.56, 0.16), 1.05, 0.70)
 
 	# Spawn 3 explosive barrels & 1 optional Cursed Altar along the route
 	for bt in [0.28, 0.52, 0.66]:
@@ -685,6 +687,23 @@ func _populate_world_richly() -> void:
 		_spawn_side_path_segment(anchor, dpos)
 		_spawn_detour_pack(dpos, map_idx, rng)
 		_spawn_treasure_chest(props_root, dpos + nrm * (side * 34.0))
+
+	# Living crows perched along the route that scatter & fly away when the hero approaches
+	if ResourceLoader.exists("res://assets/sprites/props/spectral_crow.png"):
+		for ci in range(6):
+			var ct := lerpf(0.12, 0.78, float(ci) / 5.0)
+			var cp := _sample_route(ct) + Vector2(rng.randf_range(-42.0, 42.0), rng.randf_range(-34.0, 34.0))
+			_spawn_living_crow(props_root, cp)
+
+	# Biome-specific monument accents (Clockwork Abbey gears / Volcanic ash trees)
+	if map_idx == 6 and ResourceLoader.exists("res://assets/sprites/props/clockwork_gear_ruin.png"):
+		for gi in range(4):
+			var gp := _sample_route(lerpf(0.16, 0.76, float(gi) / 3.0)) + Vector2(0.0, -135.0 if gi % 2 == 0 else 135.0)
+			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/clockwork_gear_ruin.png", gp, Vector2(1.0, 1.0), Vector2(36.0, 20.0), false)
+	elif map_idx in [7, 9, 10] and ResourceLoader.exists("res://assets/sprites/props/ash_dead_tree.png"):
+		for ai in range(5):
+			var ap := _sample_route(lerpf(0.14, 0.78, float(ai) / 4.0)) + Vector2(0.0, -140.0 if ai % 2 == 0 else 140.0)
+			_spawn_obstacle_prop(props_root, "res://assets/sprites/props/ash_dead_tree.png", ap, Vector2(1.2, 1.2), Vector2(22.0, 14.0), false)
 
 	# Atmospheric banners, ruined gothic arch, soul lanterns, blood fountain & candles framing Boss Arena entry
 	var gate_pos := _boss_trigger_pos
@@ -934,6 +953,34 @@ func _spawn_cursed_altar(pos: Vector2) -> void:
 		GameManager.loot_notification.emit("Altar Maldito: -20% HP → ¡Reliquia Rara+!" if is_es else "Cursed Altar: -20% HP → Rare+ Relic!")
 	)
 	add_child(area)
+
+func _spawn_living_crow(parent: Node2D, pos: Vector2) -> void:
+	var area := Area2D.new()
+	area.position = pos
+	area.collision_layer = 0
+	area.collision_mask = 2
+	var spr := Sprite2D.new()
+	spr.texture = load("res://assets/sprites/props/spectral_crow.png") as Texture2D
+	spr.scale = Vector2(0.42, 0.42)
+	area.add_child(spr)
+	var col := CollisionShape2D.new()
+	var c := CircleShape2D.new()
+	c.radius = 86.0
+	col.shape = c
+	area.add_child(col)
+	var fled := {"flag": false}
+	area.body_entered.connect(func(body: Node2D):
+		if fled["flag"] or not (body is BaseHero):
+			return
+		fled["flag"] = true
+		var dir_x := 1.0 if randf() < 0.5 else -1.0
+		spr.flip_h = dir_x < 0.0
+		var tw := area.create_tween().set_parallel(true)
+		tw.tween_property(area, "position", area.position + Vector2(dir_x * 160.0, -190.0), 1.15).set_ease(Tween.EASE_IN)
+		tw.tween_property(spr, "modulate:a", 0.0, 1.15)
+		tw.chain().tween_callback(area.queue_free)
+	)
+	parent.add_child(area)
 
 func _spawn_wandering_merchant(pos: Vector2) -> void:
 	var tex_path := "res://assets/sprites/props/npc_merchant.png"
