@@ -29,7 +29,10 @@ var _quest_key: String = ""
 var _last_combo: int = 0
 var _banner_timer: float = 0.0
 var _gear_btn: Button = null
+var _gear_layer: CanvasLayer = null
 var _gear_overlay: ColorRect = null
+var _gear_panel: PanelContainer = null
+var _gear_scroll: ScrollContainer = null
 var _gear_cards_box: VBoxContainer = null
 var _gear_title: Label = null
 var _hp_ghost_bar: ColorRect = null
@@ -57,6 +60,13 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_I or event.keycode == KEY_TAB:
+			if _gear_overlay != null and _gear_overlay.visible:
+				_toggle_gear_overlay()
+				get_viewport().set_input_as_handled()
+			elif not get_tree().paused and not settings_menu.visible and not boon_select.visible and not game_over.visible:
+				_toggle_gear_overlay()
+				get_viewport().set_input_as_handled()
+		elif event.keycode == KEY_ESCAPE and _gear_overlay != null and _gear_overlay.visible:
 			_toggle_gear_overlay()
 			get_viewport().set_input_as_handled()
 
@@ -99,6 +109,9 @@ func _setup_compass() -> void:
 
 func _update_compass() -> void:
 	if _compass_label == null or _bound_hero == null:
+		return
+	if get_tree().paused or (_gear_overlay != null and _gear_overlay.visible) or settings_menu.visible or boon_select.visible or game_over.visible:
+		_compass_label.visible = false
 		return
 	var scene := get_tree().current_scene
 	if scene == null:
@@ -290,44 +303,65 @@ func _setup_gear_overlay() -> void:
 	btn_row.add_child(_gear_btn)
 	btn_row.move_child(_gear_btn, 0)
 
+	_gear_layer = CanvasLayer.new()
+	_gear_layer.layer = 40
+	_gear_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_gear_layer)
+
 	_gear_overlay = ColorRect.new()
-	_gear_overlay.color = Color(0.03, 0.02, 0.04, 0.80)
+	_gear_overlay.color = Color(0.03, 0.02, 0.04, 0.84)
 	_gear_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_gear_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
 	_gear_overlay.visible = false
 	_gear_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(_gear_overlay)
+	_gear_layer.add_child(_gear_overlay)
 
 	var center := CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_gear_overlay.add_child(center)
 
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(440, 310)
-	panel.theme = load("res://assets/ui/game_theme.tres") as Theme
-	center.add_child(panel)
+	_gear_panel = PanelContainer.new()
+	_gear_panel.custom_minimum_size = Vector2(460, 220)
+	_gear_panel.theme = load("res://assets/ui/game_theme.tres") as Theme
+	center.add_child(_gear_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 10)
+	margin.add_theme_constant_override("margin_right", 10)
+	margin.add_theme_constant_override("margin_top", 8)
+	margin.add_theme_constant_override("margin_bottom", 8)
+	_gear_panel.add_child(margin)
 
 	var vbox := VBoxContainer.new()
-	vbox.add_theme_constant_override("separation", 12)
-	panel.add_child(vbox)
+	vbox.add_theme_constant_override("separation", 6)
+	margin.add_child(vbox)
 
 	var header := HBoxContainer.new()
 	_gear_title = Label.new()
 	_gear_title.text = "EQUIPMENT"
 	_gear_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_gear_title.add_theme_font_size_override("font_size", 22)
+	_gear_title.add_theme_font_size_override("font_size", 18)
 	_gear_title.add_theme_color_override("font_color", Color(0.96, 0.80, 0.36))
 	header.add_child(_gear_title)
 
 	var close_btn := Button.new()
 	close_btn.text = "X"
-	close_btn.custom_minimum_size = Vector2(36, 36)
+	close_btn.custom_minimum_size = Vector2(32, 32)
 	close_btn.pressed.connect(_toggle_gear_overlay)
 	header.add_child(close_btn)
 	vbox.add_child(header)
 
+	_gear_scroll = ScrollContainer.new()
+	_gear_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_gear_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_gear_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_gear_scroll.custom_minimum_size = Vector2(440, 220)
+	vbox.add_child(_gear_scroll)
+
 	_gear_cards_box = VBoxContainer.new()
-	_gear_cards_box.add_theme_constant_override("separation", 10)
-	vbox.add_child(_gear_cards_box)
+	_gear_cards_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_gear_cards_box.add_theme_constant_override("separation", 6)
+	_gear_scroll.add_child(_gear_cards_box)
 
 func _toggle_gear_overlay() -> void:
 	if _gear_overlay == null:
@@ -336,7 +370,16 @@ func _toggle_gear_overlay() -> void:
 	_gear_overlay.visible = opening
 	AudioManager.set_ducked(opening)
 	get_tree().paused = opening
+	if _compass_label != null and opening:
+		_compass_label.visible = false
 	if opening:
+		if _gear_scroll != null:
+			var vp := get_viewport().get_visible_rect().size
+			var max_h := clampf(vp.y - 84.0, 180.0, 320.0)
+			var max_w := clampf(vp.x - 64.0, 340.0, 500.0)
+			_gear_scroll.custom_minimum_size = Vector2(max_w, max_h)
+			if _gear_panel != null:
+				_gear_panel.custom_minimum_size = Vector2(max_w + 24.0, max_h + 56.0)
 		_refresh_gear_cards()
 
 func _refresh_gear_cards() -> void:
@@ -448,15 +491,15 @@ func _add_gear_card(slot_label: String, item_name: String, stats_text: String, i
 	st.border_color = border_col.lerp(Color(0.68, 0.54, 0.24), 0.35)
 	st.set_border_width_all(2)
 	st.set_corner_radius_all(3)
-	st.set_content_margin_all(8)
+	st.set_content_margin_all(5)
 	card.add_theme_stylebox_override("panel", st)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 14)
+	hbox.add_theme_constant_override("separation", 10)
 	card.add_child(hbox)
 
 	var icon := TextureRect.new()
-	icon.custom_minimum_size = Vector2(48, 48)
+	icon.custom_minimum_size = Vector2(38, 38)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	if ResourceLoader.exists(icon_path):
@@ -465,20 +508,21 @@ func _add_gear_card(slot_label: String, item_name: String, stats_text: String, i
 
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	info.add_theme_constant_override("separation", 0)
 	var l_slot := Label.new()
 	l_slot.text = slot_label
-	l_slot.add_theme_font_size_override("font_size", 11)
+	l_slot.add_theme_font_size_override("font_size", 10)
 	l_slot.add_theme_color_override("font_color", border_col)
 	info.add_child(l_slot)
 
 	var l_name := Label.new()
 	l_name.text = item_name
-	l_name.add_theme_font_size_override("font_size", 16)
+	l_name.add_theme_font_size_override("font_size", 14)
 	info.add_child(l_name)
 
 	var l_stat := Label.new()
 	l_stat.text = stats_text
-	l_stat.add_theme_font_size_override("font_size", 13)
+	l_stat.add_theme_font_size_override("font_size", 11)
 	l_stat.add_theme_color_override("font_color", Color(0.82, 0.92, 0.84))
 	info.add_child(l_stat)
 	hbox.add_child(info)

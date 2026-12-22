@@ -107,7 +107,11 @@ func _can_toggle_pause() -> bool:
 	var cur := get_tree().current_scene
 	if cur == null:
 		return false
-	return visible or (not (cur is TitleScreen) and not (cur is HeroSelect))
+	if visible:
+		return true
+	if get_tree().paused:
+		return false
+	return not (cur is TitleScreen) and not (cur is HeroSelect)
 
 func _sync_controls() -> void:
 	var idx := MODES.find(LocalizationManager.current_mode)

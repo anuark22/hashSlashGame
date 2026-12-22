@@ -24,7 +24,8 @@ var _ult_pulse_t: float = 0.0
 
 func _ready() -> void:
 	add_to_group("touch_controls")
-	visible = GameManager.is_mobile_ui_visible
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = GameManager.is_mobile_ui_visible and not get_tree().paused
 	_reset_joystick()
 	_release_all_actions()
 	_bind_action_button(btn_attack, "attack")
@@ -81,6 +82,14 @@ func _create_cd_label(btn: TextureButton) -> Label:
 	return lbl
 
 func _process(delta: float) -> void:
+	var show_touch := GameManager.is_mobile_ui_visible and not get_tree().paused
+	if visible != show_touch:
+		visible = show_touch
+		if not show_touch:
+			_reset_joystick()
+			_release_all_actions()
+	if not show_touch:
+		return
 	if _ult_ready and btn_ultimate != null:
 		_ult_pulse_t += delta * 6.5
 		var s := 1.0 + sin(_ult_pulse_t) * 0.075
