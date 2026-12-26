@@ -368,6 +368,7 @@ func _toggle_gear_overlay() -> void:
 		return
 	var opening := not _gear_overlay.visible
 	_gear_overlay.visible = opening
+	AudioManager.play_sfx_path("res://assets/audio/sfx/ui_gear_open.ogg" if opening else "res://assets/audio/sfx/ui_gear_close.ogg", 0.05, -2.0)
 	AudioManager.set_ducked(opening)
 	get_tree().paused = opening
 	if _compass_label != null and opening:
@@ -459,7 +460,7 @@ func _refresh_gear_cards() -> void:
 			GameManager.equipped_weapon.bonus_crit = minf(0.50, GameManager.equipped_weapon.bonus_crit + 0.01)
 		GameManager.weapon_equipped.emit(GameManager.equipped_weapon)
 		GameManager.equipment_changed.emit()
-		AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.05, 1.05)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/forge_anvil.ogg", 0.05, 1.2)
 		_refresh_gear_cards()
 	)
 	forge_row.add_child(reforge_btn)
@@ -477,7 +478,7 @@ func _refresh_gear_cards() -> void:
 			GameManager.equipped_armor.bonus_hp += 14.0
 			GameManager.equipped_armor.bonus_def += 3.0
 			GameManager.equipment_changed.emit()
-			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.15)
+			AudioManager.play_sfx_path("res://assets/audio/sfx/equip_armor.ogg", 0.05, 1.2)
 			_refresh_gear_cards()
 		)
 		forge_row.add_child(up_arm_btn)

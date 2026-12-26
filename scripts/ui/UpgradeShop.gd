@@ -107,5 +107,5 @@ func _on_buy_mastery(hero_id: String, branch: String) -> void:
 
 func _on_buy(key: String) -> void:
 	if GameManager.try_buy_upgrade(key):
-		AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, -3.0)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/forge_anvil.ogg", 0.06, -1.0)
 		_refresh()

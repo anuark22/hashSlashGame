@@ -108,9 +108,18 @@ func _trigger_boss_phase_transform(phase_num: int, aura_col: Color) -> void:
 	AudioManager.play_sfx_path("res://assets/audio/sfx/explosion_blast.ogg", 0.06, 1.5)
 	GameManager.trigger_hitstop(0.28, 0.22)
 
-	# Auto-swap to bespoke SDXL Phase-2 sprite if generated
+	# Auto-swap to bespoke SDXL Phase-2 animated 4x2 sheet if available, else static P2 sprite
+	var p2_sheet_path := "res://assets/sprites/enemies/boss_%s_p2_sheet.png" % _boss_slug
 	var p2_path := "res://assets/sprites/enemies/boss_%s_p2.png" % _boss_slug
-	if not _boss_slug.is_empty() and ResourceLoader.exists(p2_path) and sprite_poly is Sprite2D:
+	if not _boss_slug.is_empty() and ResourceLoader.exists(p2_sheet_path) and sprite_poly is Sprite2D:
+		var spr := sprite_poly as Sprite2D
+		spr.region_enabled = false
+		spr.texture = load(p2_sheet_path) as Texture2D
+		spr.hframes = 4
+		spr.vframes = 2
+		spr.frame = 0
+		_has_anim_sheet = true
+	elif not _boss_slug.is_empty() and ResourceLoader.exists(p2_path) and sprite_poly is Sprite2D:
 		var spr := sprite_poly as Sprite2D
 		spr.texture = load(p2_path) as Texture2D
 		spr.hframes = 1
@@ -496,7 +505,8 @@ func _on_hit_received(attack_data: Dictionary) -> void:
 	_spawn_damage_number(dmg_val, is_crit)
 	_spawn_hit_sparks(is_crit)
 	if is_crit:
-		AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, 0.5)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/crit_hit.ogg", 0.08, 1.5)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/impact_heavy.ogg", 0.08, -1.5)
 		GameManager.trigger_hitstop(0.08, 0.045)
 
 func _spawn_damage_number(amount: int, is_crit: bool) -> void:

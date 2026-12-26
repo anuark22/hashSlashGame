@@ -31,7 +31,7 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if is_active and not _transitioning and body.is_in_group("player") and not target_scene.is_empty():
 		_transitioning = true
-		AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.04, 1.0)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/portal_open.ogg", 0.04, 1.0)
 		var layer := CanvasLayer.new()
 		layer.layer = 100
 		var rect := ColorRect.new()

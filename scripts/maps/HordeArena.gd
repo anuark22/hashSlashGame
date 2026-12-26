@@ -20,7 +20,9 @@ func _ready() -> void:
 	hud.bind_hero(hero)
 	var is_es := TranslationServer.get_locale().begins_with("es")
 	hud.show_raw_banner("ARENA DE HORDAS" if is_es else "HORDE ARENA", 2.8)
-	if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
+	if ResourceLoader.exists("res://assets/audio/music/boss_battle_a.ogg"):
+		AudioManager.play_music(load("res://assets/audio/music/boss_battle_a.ogg"), 1.0)
+	elif ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
 		AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"), 1.0)
 	if ResourceLoader.exists("res://assets/audio/ambience/dungeon_catacombs.ogg"):
 		AudioManager.play_ambience(load("res://assets/audio/ambience/dungeon_catacombs.ogg"))

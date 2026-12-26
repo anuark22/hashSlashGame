@@ -61,6 +61,8 @@ func _ready() -> void:
 
 	if ResourceLoader.exists(ambience_path):
 		AudioManager.play_ambience(load(ambience_path))
+	elif _parse_map_index() in [3, 4, 6, 7, 9, 10] and ResourceLoader.exists("res://assets/audio/ambience/dark_citadel_amb.ogg"):
+		AudioManager.play_ambience(load("res://assets/audio/ambience/dark_citadel_amb.ogg"))
 	var chosen_music := _select_biome_music()
 	if ResourceLoader.exists(chosen_music):
 		AudioManager.play_music(load(chosen_music))
@@ -198,8 +200,12 @@ func _process(delta: float) -> void:
 			if boss.has_method("awaken"):
 				boss.awaken()
 			AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.05, 1.5)
-			if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
-				AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"), 1.0)
+			var b_idx := _parse_map_index()
+			var boss_mus := "res://assets/audio/music/boss_epic_colossal.ogg" if b_idx >= 7 else "res://assets/audio/music/boss_battle_a.ogg"
+			if not ResourceLoader.exists(boss_mus):
+				boss_mus = "res://assets/audio/music/boss_tension.ogg"
+			if ResourceLoader.exists(boss_mus):
+				AudioManager.play_music(load(boss_mus), 1.0)
 			hud.bind_boss(boss_name_key, boss.health_component)
 			# Show only lore in the banner so the boss name isn't duplicated with BossBox
 			hud.show_raw_banner(tr(boss_lore_key), 4.2)
@@ -1248,7 +1254,7 @@ func _check_side_quest() -> void:
 	if done:
 		_side_quest_done = true
 		GameManager.add_souls(80)
-		AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.25)
+		AudioManager.play_sfx_path("res://assets/audio/sfx/coins_reward.ogg", 0.06, 1.2)
 		if hero.has_method("spawn_floating_text"):
 			var is_es := TranslationServer.get_locale().begins_with("es")
 			hero.spawn_floating_text("MISIÓN SECUNDARIA +80 ALMAS" if is_es else "SIDE QUEST +80 SOULS", Color(1.0, 0.88, 0.25))
@@ -1361,7 +1367,7 @@ func _spawn_treasure_chest(parent: Node2D, pos: Vector2, chest_kind: String = "n
 			_check_side_quest()
 			if chest_kind == "normal":
 				spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
-				AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.08, 1.0)
+				AudioManager.play_sfx_path("res://assets/audio/sfx/chest_open.ogg", 0.08, 1.0)
 				GameManager.add_souls(20)
 				var drop := LOOT_DROP_SCENE.instantiate() as LootDrop
 				drop.global_position = area.global_position + Vector2(0.0, 18.0)
@@ -1370,7 +1376,8 @@ func _spawn_treasure_chest(parent: Node2D, pos: Vector2, chest_kind: String = "n
 			elif chest_kind == "legendary":
 				spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
 				spr.modulate = Color(1.35, 1.15, 0.55)
-				AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.2)
+				AudioManager.play_sfx_path("res://assets/audio/sfx/chest_open.ogg", 0.05, 2.0)
+				AudioManager.play_sfx_path("res://assets/audio/sfx/coins_reward.ogg", 0.05, 1.5)
 				GameManager.add_souls(55)
 				if body.has_method("spawn_floating_text"):
 					body.spawn_floating_text("+55 ALMAS", Color(1.0, 0.9, 0.35))
@@ -1381,7 +1388,7 @@ func _spawn_treasure_chest(parent: Node2D, pos: Vector2, chest_kind: String = "n
 			else:
 				spr.texture = load("res://assets/sprites/props/chest_open.png") as Texture2D
 				spr.modulate = Color(0.85, 0.45, 1.25)
-				AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 0.8)
+				AudioManager.play_sfx_path("res://assets/audio/sfx/chest_cursed.ogg", 0.05, 1.2)
 				GameManager.add_souls(65)
 				if "current_hp" in body and "max_hp" in body:
 					var curse_dmg := maxi(1, int(float(body.max_hp) * 0.12))

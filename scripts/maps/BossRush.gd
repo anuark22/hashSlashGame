@@ -22,7 +22,9 @@ func _ready() -> void:
 	hud.bind_hero(hero)
 	var is_es := TranslationServer.get_locale().begins_with("es")
 	hud.show_raw_banner("BOSS RUSH — 1/4" if is_es else "BOSS RUSH — 1/4", 2.5)
-	if ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
+	if ResourceLoader.exists("res://assets/audio/music/boss_epic_colossal.ogg"):
+		AudioManager.play_music(load("res://assets/audio/music/boss_epic_colossal.ogg"), 1.0)
+	elif ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
 		AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"), 1.0)
 	if hero != null:
 		var cam := hero.get_node_or_null("Camera2D") as Camera2D

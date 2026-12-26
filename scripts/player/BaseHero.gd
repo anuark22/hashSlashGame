@@ -272,8 +272,15 @@ func _handle_movement(_delta: float) -> void:
 		if z_height <= 0.0:
 			_footstep_timer -= _delta
 			if _footstep_timer <= 0.0:
-				_footstep_timer = 0.34
-				AudioManager.play_sfx_path("res://assets/audio/sfx/wall_break.ogg", 0.22, -20.0)
+				_footstep_timer = 0.30
+				var cur_scene := get_tree().current_scene
+				var sn := String(cur_scene.name) if cur_scene else ""
+				var step_pool: Array[String] = ["res://assets/audio/sfx/step_stone_1.ogg", "res://assets/audio/sfx/step_stone_2.ogg", "res://assets/audio/sfx/step_stone_3.ogg"]
+				if sn.begins_with("Map1") or sn.begins_with("Map2") or sn.begins_with("Map5"):
+					step_pool = ["res://assets/audio/sfx/step_grass_1.ogg", "res://assets/audio/sfx/step_grass_2.ogg"]
+				elif sn.begins_with("Map7") or sn.begins_with("Map9"):
+					step_pool = ["res://assets/audio/sfx/step_ash_1.ogg", "res://assets/audio/sfx/step_ash_2.ogg"]
+				AudioManager.play_sfx_path(step_pool[randi() % step_pool.size()], 0.14, -13.0)
 				_spawn_dust_puff(global_position + Vector2(0.0, 4.0), 3)
 	else:
 		velocity = Vector2.ZERO
@@ -356,6 +363,7 @@ func _trigger_perfect_dodge() -> void:
 		GameManager.unlock_achievement("dodge_master")
 	combo_system.add_bonus_charge(15.0)
 	GameManager.trigger_hitstop(0.32, 0.09)
+	AudioManager.play_sfx_path("res://assets/audio/sfx/perfect_dodge.ogg", 0.08, 1.0)
 	_shake_strength = maxf(_shake_strength, 2.5)
 	body_poly.modulate = Color(0.45, 1.35, 1.55)
 	get_tree().create_timer(0.18).timeout.connect(func():
