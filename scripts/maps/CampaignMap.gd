@@ -215,6 +215,8 @@ func _on_quest_completed() -> void:
 	hud.complete_quest(reward)
 
 func _on_boss_defeated() -> void:
+	if hero != null and hero.has_method("refill_flasks"):
+		hero.refill_flasks()
 	var biome_music := _select_biome_music()
 	if ResourceLoader.exists(biome_music):
 		AudioManager.play_music(load(biome_music), 1.8)
@@ -1303,6 +1305,8 @@ func _spawn_healing_shrine(parent: Node2D, pos: Vector2) -> void:
 			if "health_component" in body and body.health_component != null:
 				var heal_amt: float = float(body.health_component.max_hp) * 0.35
 				body.health_component.heal(heal_amt)
+			if body.has_method("refill_flasks"):
+				body.refill_flasks()
 			glow.energy = 0.25
 			spr.modulate = Color(0.68, 0.72, 0.78)
 			AudioManager.play_sfx_path("res://assets/audio/sfx/loot_pickup.wav", 0.05, 1.35)

@@ -33,6 +33,9 @@ const INTRO_SCENE := "res://scenes/ui/IntroCinematic.tscn"
 var _heroes: Array[HeroStats] = []
 var _selected_index: int = 0
 var _kit_row: HBoxContainer = null
+var _preview_sprite: Sprite2D = null
+var _preview_anim_t: float = 0.0
+var _preview_has_sheet: bool = false
 
 func _ready() -> void:
 	_load_heroes()
@@ -44,8 +47,29 @@ func _ready() -> void:
 	LocalizationManager.language_changed.connect(_refresh_all_texts)
 
 	_setup_kit_strip()
+	_setup_live_preview()
 	_select_hero(0)
 	_refresh_all_texts("")
+
+func _setup_live_preview() -> void:
+	var frame := hero_portrait.get_parent() as Control
+	if frame == null:
+		return
+	var holder := Control.new()
+	holder.custom_minimum_size = Vector2(56, 56)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_preview_sprite = Sprite2D.new()
+	_preview_sprite.position = Vector2(28.0, 32.0)
+	_preview_sprite.scale = Vector2(0.82, 0.82)
+	holder.add_child(_preview_sprite)
+	var hdr := frame.get_parent()
+	if hdr != null:
+		hdr.add_child(holder)
+
+func _process(delta: float) -> void:
+	if _preview_sprite != null and _preview_has_sheet:
+		_preview_anim_t += delta
+		_preview_sprite.frame = int(_preview_anim_t * 7.0) % 4
 
 func _setup_kit_strip() -> void:
 	var details_vbox := lore_label.get_parent()
@@ -122,6 +146,17 @@ func _select_hero(index: int) -> void:
 	_selected_index = index
 	var h := _heroes[index]
 	GameManager.set_hero(h)
+	var sfx_map := {
+		"kaelen": "res://assets/audio/sfx/sword_slash.ogg",
+		"lyra": "res://assets/audio/sfx/dagger_swing.wav",
+		"seraphina": "res://assets/audio/sfx/fire_cast.ogg",
+		"thrain": "res://assets/audio/sfx/hammer_swing.wav",
+		"sylvan": "res://assets/audio/sfx/bow_shot.ogg",
+		"valeria": "res://assets/audio/sfx/whip_slash.wav",
+		"eldrin": "res://assets/audio/sfx/arcane_zap.ogg"
+	}
+	if is_inside_tree():
+		AudioManager.play_sfx_path(String(sfx_map.get(h.hero_id, "res://assets/audio/sfx/ui_click.ogg")), 0.08, -4.0)
 	_update_hero_details()
 
 func _update_hero_details() -> void:
@@ -142,6 +177,16 @@ func _update_hero_details() -> void:
 	]
 	lore_label.text = tr(h.backstory)
 	_refresh_kit_strip(h.hero_id)
+	if _preview_sprite != null:
+		var sheet_path := "res://assets/sprites/heroes/hero_%s_sheet.png" % h.hero_id
+		if ResourceLoader.exists(sheet_path):
+			_preview_sprite.texture = load(sheet_path) as Texture2D
+			_preview_sprite.hframes = 4
+			_preview_sprite.vframes = 2
+			_preview_sprite.frame = 0
+			_preview_has_sheet = true
+		else:
+			_preview_has_sheet = false
 
 func _refresh_all_texts(_locale: String) -> void:
 	header_label.text = tr("UI_SELECT_HERO")

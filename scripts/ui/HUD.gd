@@ -29,6 +29,7 @@ var _quest_key: String = ""
 var _last_combo: int = 0
 var _banner_timer: float = 0.0
 var _gear_btn: Button = null
+var _flask_btn: Button = null
 var _gear_layer: CanvasLayer = null
 var _gear_overlay: ColorRect = null
 var _gear_panel: PanelContainer = null
@@ -68,6 +69,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 		elif event.keycode == KEY_ESCAPE and _gear_overlay != null and _gear_overlay.visible:
 			_toggle_gear_overlay()
+			get_viewport().set_input_as_handled()
+		elif (event.keycode == KEY_Q or event.keycode == KEY_F) and not get_tree().paused and _bound_hero != null:
+			_bound_hero.try_use_flask()
 			get_viewport().set_input_as_handled()
 
 func _process(delta: float) -> void:
@@ -212,6 +216,8 @@ func bind_hero(hero: BaseHero) -> void:
 	hero.health_component.died.connect(func(): game_over.show_game_over())
 	hero.combo_system.combo_changed.connect(_on_combo_changed)
 	hero.combo_system.ultimate_charge_changed.connect(_on_ult_changed)
+	hero.flask_changed.connect(_on_flask_changed)
+	_on_flask_changed(hero.flask_charges, hero.max_flask_charges)
 	GameManager.souls_changed.connect(_on_souls_changed)
 	GameManager.equipment_changed.connect(_update_weapon_label)
 	GameManager.loot_notification.connect(func(msg: String): show_raw_banner(msg, 3.0))
@@ -296,6 +302,20 @@ func _on_language_changed(_locale: String) -> void:
 
 func _setup_gear_overlay() -> void:
 	var btn_row := settings_btn.get_parent()
+	_flask_btn = Button.new()
+	_flask_btn.text = "x3"
+	_flask_btn.focus_mode = Control.FOCUS_NONE
+	if ResourceLoader.exists("res://assets/sprites/props/potion_hp.png"):
+		_flask_btn.icon = load("res://assets/sprites/props/potion_hp.png") as Texture2D
+		_flask_btn.expand_icon = true
+	_flask_btn.custom_minimum_size = Vector2(56, 0)
+	_flask_btn.pressed.connect(func():
+		if _bound_hero != null:
+			_bound_hero.try_use_flask()
+	)
+	btn_row.add_child(_flask_btn)
+	btn_row.move_child(_flask_btn, 0)
+
 	_gear_btn = Button.new()
 	_gear_btn.text = "GEAR"
 	_gear_btn.focus_mode = Control.FOCUS_NONE
@@ -558,3 +578,10 @@ func _on_combo_changed(count: int) -> void:
 
 func _on_souls_changed(amount: int) -> void:
 	souls_label.text = tr("HUD_SOULS") % amount
+
+func _on_flask_changed(charges: int, _max_charges: int) -> void:
+	if _flask_btn == null:
+		return
+	_flask_btn.text = "x%d" % charges
+	_flask_btn.disabled = charges <= 0
+	_flask_btn.modulate = Color(1.0, 1.0, 1.0, 1.0) if charges > 0 else Color(0.55, 0.55, 0.60, 0.72)

@@ -16,6 +16,7 @@ extends Area2D
 var direction: Vector2 = Vector2.RIGHT
 var _hits_left: int = 1
 var _timer: float = 0.0
+var _trail: CPUParticles2D = null
 
 signal hit_target(target: Node2D)
 
@@ -40,7 +41,23 @@ func setup(dir: Vector2, dmg: float, crit: float, color: Color, spd: float = 260
 	_hits_left = 1 + pierce_count
 	rotation = direction.angle()
 	if visual_poly:
-		visual_poly.modulate = color
+		visual_poly.modulate = color.lerp(Color.WHITE, 0.25)
+		visual_poly.scale = Vector2(1.18, 1.18) if not is_player_projectile else Vector2(1.05, 1.05)
+	if _trail == null:
+		_trail = CPUParticles2D.new()
+		_trail.z_index = -1
+		_trail.amount = 10
+		_trail.lifetime = 0.26
+		_trail.local_coords = false
+		_trail.spread = 24.0
+		_trail.direction = Vector2(-1.0, 0.0)
+		_trail.initial_velocity_min = 12.0
+		_trail.initial_velocity_max = 36.0
+		_trail.gravity = Vector2.ZERO
+		_trail.scale_amount_min = 2.0
+		_trail.scale_amount_max = 4.2
+		add_child(_trail)
+	_trail.color = Color(color.r, color.g, color.b, 0.85)
 
 func _process(delta: float) -> void:
 	position += direction * speed * delta

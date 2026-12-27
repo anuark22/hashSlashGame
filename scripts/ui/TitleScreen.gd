@@ -28,6 +28,26 @@ func _ready() -> void:
 		AudioManager.play_music(load("res://assets/audio/music/forest_flute.ogg"))
 	if ResourceLoader.exists("res://assets/audio/ambience/forest_oakhaven.mp3"):
 		AudioManager.play_ambience(load("res://assets/audio/ambience/forest_oakhaven.mp3"))
+	_spawn_title_embers()
+
+func _spawn_title_embers() -> void:
+	var p := CPUParticles2D.new()
+	p.position = Vector2(360.0, 420.0)
+	p.amount = 34
+	p.lifetime = 5.5
+	p.preprocess = 2.0
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(460.0, 40.0)
+	p.direction = Vector2(0.18, -1.0)
+	p.spread = 22.0
+	p.gravity = Vector2(8.0, -18.0)
+	p.initial_velocity_min = 18.0
+	p.initial_velocity_max = 46.0
+	p.scale_amount_min = 1.6
+	p.scale_amount_max = 3.4
+	p.color = Color(1.0, 0.62, 0.22, 0.72)
+	add_child(p)
+	move_child(p, 1)
 
 var _ach_btn: Button = null
 var _ach_overlay: ColorRect = null

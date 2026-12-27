@@ -5,6 +5,7 @@ extends CharacterBody2D
 ## dash afterimages, and hero-specific 4-ability kits + Combo-charged Ultimate.
 
 signal skill_cooldown_updated(skill_name: String, remaining: float, total: float)
+signal flask_changed(charges: int, max_charges: int)
 
 const PROJECTILE_SCENE := preload("res://scenes/combat/Projectile.tscn")
 
@@ -54,6 +55,30 @@ var _perfect_dodge_cd: float = 0.0
 var _last_enemy_dodge_check: float = 0.0
 var _footstep_timer: float = 0.0
 var _ult_aura_ring: Line2D = null
+var flask_charges: int = 3
+var max_flask_charges: int = 3
+
+func try_use_flask() -> bool:
+	if flask_charges <= 0 or health_component == null:
+		return false
+	if health_component.current_hp >= health_component.max_hp - 1.0:
+		return false
+	flask_charges -= 1
+	flask_changed.emit(flask_charges, max_flask_charges)
+	var heal_amt := health_component.max_hp * 0.40
+	health_component.heal(heal_amt)
+	AudioManager.play_sfx_path("res://assets/audio/sfx/coins_reward.ogg", 0.08, 1.5)
+	body_poly.modulate = Color(0.45, 1.45, 0.72)
+	get_tree().create_timer(0.22).timeout.connect(func():
+		if is_instance_valid(body_poly):
+			body_poly.modulate = Color.WHITE
+	)
+	_spawn_floating_text("+%d HP" % int(round(heal_amt)), Color(0.38, 0.96, 0.56), 13)
+	return true
+
+func refill_flasks() -> void:
+	flask_charges = max_flask_charges
+	flask_changed.emit(flask_charges, max_flask_charges)
 
 func _ready() -> void:
 	if GameManager.use_pending_spawn:
@@ -289,6 +314,8 @@ func _handle_movement(_delta: float) -> void:
 	move_and_slide()
 
 func _handle_actions() -> void:
+	if Input.is_action_just_pressed("use_flask") if InputMap.has_action("use_flask") else false:
+		try_use_flask()
 	# Input buffering so rapid mobile taps execute as soon as recovery ends
 	if Input.is_action_just_pressed("dash"):
 		_buffered_action = "dash"
