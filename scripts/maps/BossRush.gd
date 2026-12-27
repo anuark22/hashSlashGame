@@ -4,10 +4,16 @@ extends Node2D
 ## 10-Boss Gauntlet Mode: battle every boss back-to-back with Boon choices & heals between fights.
 
 const BOSS_SCENES := [
-	["res://scenes/enemies/BossVorlag.tscn", "BOSS_VORLAG_NAME"],
-	["res://scenes/enemies/BossVaelen.tscn", "BOSS_VAELEN_NAME"],
-	["res://scenes/enemies/BossIgnis.tscn", "BOSS_IGNIS_NAME"],
-	["res://scenes/enemies/BossMalakor.tscn", "BOSS_MALAKOR_NAME"]
+	["res://scenes/enemies/BossVorlag.tscn", "BOSS_VORLAG_NAME", "vorlag"],
+	["res://scenes/enemies/FantasyBoss.tscn", "BOSS_MORWEN_NAME", "morwen"],
+	["res://scenes/enemies/BossVaelen.tscn", "BOSS_VAELEN_NAME", "vaelen"],
+	["res://scenes/enemies/FantasyBoss.tscn", "BOSS_KORGATH_NAME", "korgath"],
+	["res://scenes/enemies/FantasyBoss.tscn", "BOSS_THORNMAW_NAME", "thornmaw"],
+	["res://scenes/enemies/FantasyBoss.tscn", "BOSS_CHRONOSHUSK_NAME", "chronoshusk"],
+	["res://scenes/enemies/FantasyBoss.tscn", "BOSS_GORGAR_NAME", "gorgar"],
+	["res://scenes/enemies/BossIgnis.tscn", "BOSS_IGNIS_NAME", "ignis"],
+	["res://scenes/enemies/FantasyBoss.tscn", "BOSS_VESPERA_NAME", "vespera"],
+	["res://scenes/enemies/BossMalakor.tscn", "BOSS_MALAKOR_NAME", "malakor"]
 ]
 
 @onready var hero: BaseHero = $BaseHero
@@ -21,9 +27,9 @@ func _ready() -> void:
 	GameManager.reset_run_stats()
 	hud.bind_hero(hero)
 	var is_es := TranslationServer.get_locale().begins_with("es")
-	hud.show_raw_banner("BOSS RUSH — 1/4" if is_es else "BOSS RUSH — 1/4", 2.5)
-	if ResourceLoader.exists("res://assets/audio/music/boss_epic_colossal.ogg"):
-		AudioManager.play_music(load("res://assets/audio/music/boss_epic_colossal.ogg"), 1.0)
+	hud.show_raw_banner("BOSS RUSH — 1/%d" % BOSS_SCENES.size(), 2.5)
+	if ResourceLoader.exists("res://assets/audio/music/boss_battle_a.ogg"):
+		AudioManager.play_music(load("res://assets/audio/music/boss_battle_a.ogg"), 1.0)
 	elif ResourceLoader.exists("res://assets/audio/music/boss_tension.ogg"):
 		AudioManager.play_music(load("res://assets/audio/music/boss_tension.ogg"), 1.0)
 	if hero != null:
@@ -54,10 +60,15 @@ func _spawn_next_boss() -> void:
 		return
 	var b := packed.instantiate() as Node2D
 	b.position = Vector2(210.0, 0.0)
+	if b is FantasyBoss:
+		(b as FantasyBoss).boss_name_key = String(entry[1])
+		(b as FantasyBoss).base_max_hp = 380.0 + float(_index) * 85.0
 	add_child(b)
 	_current_boss = b
 	if b.has_method("awaken"):
 		b.awaken()
+	if _index == 6 and ResourceLoader.exists("res://assets/audio/music/boss_epic_colossal.ogg"):
+		AudioManager.play_music(load("res://assets/audio/music/boss_epic_colossal.ogg"), 1.2)
 	AudioManager.play_sfx_path("res://assets/audio/sfx/boss_roar.wav", 0.05, 1.5)
 	hud.bind_boss(String(entry[1]), b.get_node("HealthComponent") as HealthComponent)
 	hud.show_raw_banner("BOSS RUSH — %d/%d" % [_index + 1, BOSS_SCENES.size()], 2.2)

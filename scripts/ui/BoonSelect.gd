@@ -37,8 +37,9 @@ func open_choices() -> void:
 		var btn := Button.new()
 		btn.custom_minimum_size = Vector2(150, 95)
 		btn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var title_txt := boon.title_key if boon.boon_id.begins_with("duo_") else tr(boon.title_key)
-		var desc_txt := boon.desc_key if boon.boon_id.begins_with("duo_") else tr(boon.desc_key)
+		var is_raw := boon.title_key != boon.title_key.to_upper() or boon.boon_id.begins_with("duo_")
+		var title_txt := boon.title_key if is_raw else tr(boon.title_key)
+		var desc_txt := boon.desc_key if is_raw else tr(boon.desc_key)
 		btn.text = "%s\n\n%s" % [title_txt, desc_txt]
 		btn.modulate = Color(1.25, 1.05, 0.45) if boon.boon_id.begins_with("duo_") else boon.accent_color.lerp(Color.WHITE, 0.35)
 		btn.pressed.connect(_on_card_picked.bind(boon))
