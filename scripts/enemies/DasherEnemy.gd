@@ -17,8 +17,20 @@ func _ready() -> void:
 	super._ready()
 	if sprite_poly != null:
 		sprite_poly.modulate = Color(0.76, 0.58, 1.0)
+	var sheet_tex := "res://assets/sprites/enemies/enemy_dasher_sheet.png"
 	var custom_tex := "res://assets/sprites/enemies/enemy_dasher.png"
-	if ResourceLoader.exists(custom_tex) and sprite_poly is Sprite2D:
+	if ResourceLoader.exists(sheet_tex) and sprite_poly is Sprite2D:
+		var spr := sprite_poly as Sprite2D
+		spr.region_enabled = false
+		spr.texture = load(sheet_tex) as Texture2D
+		spr.hframes = 4
+		spr.vframes = 2
+		spr.frame = 0
+		spr.scale = Vector2(0.66, 0.66)
+		_base_sprite_scale = spr.scale
+		_has_anim_sheet = true
+		sprite_poly.modulate = Color.WHITE
+	elif ResourceLoader.exists(custom_tex) and sprite_poly is Sprite2D:
 		var spr := sprite_poly as Sprite2D
 		spr.texture = load(custom_tex) as Texture2D
 		spr.hframes = 1

@@ -244,3 +244,19 @@ func _test_new_phase_systems() -> void:
 
 	# Run summary string works
 	_assert(not GameManager.format_run_summary().is_empty(), "GameManager formats run summary")
+
+	# Phase 1-5 checks: 10 animated Phase-2 boss sheets, CC0 audio, BossRush 10/10, Boons 2.0
+	for slug in ["vorlag", "morwen", "vaelen", "korgath", "thornmaw", "chronoshusk", "gorgar", "ignis", "vespera", "malakor"]:
+		var p2_sh := "res://assets/sprites/enemies/boss_%s_p2_sheet.png" % slug
+		_assert(ResourceLoader.exists(p2_sh), "Boss P2 animated sheet exists: %s" % slug)
+	for ap in [
+		"res://assets/audio/music/boss_battle_a.ogg",
+		"res://assets/audio/music/boss_epic_colossal.ogg",
+		"res://assets/audio/ambience/dark_citadel_amb.ogg",
+		"res://assets/audio/sfx/step_stone_1.ogg",
+		"res://assets/audio/sfx/crit_hit.ogg",
+		"res://assets/audio/sfx/forge_anvil.ogg"
+	]:
+		_assert(ResourceLoader.exists(ap), "CC0 audio exists: %s" % ap.get_file())
+	_assert(BossRush.BOSS_SCENES.size() == 10, "BossRush has all 10 bosses")
+	_assert(BoonData.get_all_boons().size() >= 12, "Boons 2.0 pool has >= 12 blessings")
