@@ -1136,9 +1136,19 @@ func _spawn_detour_pack(center: Vector2, map_idx: int, rng: RandomNumberGenerato
 		if i == 0 and rng.randf() < 0.55:
 			var affixes := ["swift", "fiery", "vampiric", "armored"]
 			enemy.apply_elite_affix(affixes[rng.randi() % affixes.size()])
-		if not elite_tex.is_empty() and ResourceLoader.exists(elite_tex):
+		if not elite_tex.is_empty():
 			var spr := enemy.get_node_or_null("Polygon2D") as Sprite2D
-			if spr != null:
+			var elite_sheet := elite_tex.replace(".png", "_sheet.png")
+			if spr != null and ResourceLoader.exists(elite_sheet):
+				spr.region_enabled = false
+				spr.texture = load(elite_sheet) as Texture2D
+				spr.hframes = 4
+				spr.vframes = 2
+				spr.frame = 0
+				spr.scale = Vector2(0.66, 0.66)
+				enemy._base_sprite_scale = spr.scale
+				enemy._has_anim_sheet = true
+			elif spr != null and ResourceLoader.exists(elite_tex):
 				spr.region_enabled = false
 				spr.texture = load(elite_tex) as Texture2D
 				spr.hframes = 1
