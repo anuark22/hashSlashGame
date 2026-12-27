@@ -54,6 +54,7 @@ var _ach_overlay: ColorRect = null
 var _codex_btn: Button = null
 var _horde_btn: Button = null
 var _rush_btn: Button = null
+var _daily_btn: Button = null
 
 func _setup_achievements_btn() -> void:
 	var menu_box := settings_btn.get_parent()
@@ -74,6 +75,19 @@ func _setup_achievements_btn() -> void:
 	)
 	menu_box.add_child(_rush_btn)
 	menu_box.move_child(_rush_btn, settings_btn.get_index())
+
+	_daily_btn = Button.new()
+	_daily_btn.pressed.connect(func():
+		var dt := Time.get_date_dict_from_system()
+		var dseed := int(dt.year) * 10000 + int(dt.month) * 100 + int(dt.day)
+		seed(dseed)
+		GameManager.reset_run_state(false)
+		GameManager.set_difficulty((DifficultyConfig.Level.VETERAN if (dseed % 2 == 0) else DifficultyConfig.Level.ABYSS))
+		GameManager.game_mode = "horde"
+		get_tree().change_scene_to_file("res://scenes/maps/HordeArena.tscn")
+	)
+	menu_box.add_child(_daily_btn)
+	menu_box.move_child(_daily_btn, settings_btn.get_index())
 
 	_ach_btn = Button.new()
 	_ach_btn.pressed.connect(_open_achievements)
@@ -209,6 +223,8 @@ func _refresh_texts() -> void:
 	if _rush_btn != null:
 		var br := GameManager.best_boss_rush_sec
 		_rush_btn.text = ("BOSS RUSH (%d:%02d)" % [br / 60, br % 60]) if br > 0 else "BOSS RUSH"
+	if _daily_btn != null:
+		_daily_btn.text = "DESAFÍO DIARIO" if TranslationServer.get_locale().begins_with("es") else "DAILY TRIAL"
 	if _ach_btn != null:
 		_ach_btn.text = "LOGROS" if TranslationServer.get_locale().begins_with("es") else "TROPHIES"
 	if _codex_btn != null:

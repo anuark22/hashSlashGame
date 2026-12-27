@@ -43,6 +43,7 @@ var _phase_aura_ring: Line2D = null
 var _phase_aura_particles: CPUParticles2D = null
 var elite_affix: String = "" # "", "swift", "fiery", "vampiric", "armored"
 var _affix_label: Label = null
+var _status_label: Label = null
 
 func apply_elite_affix(affix: String) -> void:
 	if is_boss_enemy or affix.is_empty():
@@ -377,6 +378,26 @@ func _physics_process(delta: float) -> void:
 			sprite_poly.modulate = Color(0.62, 1.15, 0.65)
 		elif _status_bleed_t > 0.0:
 			sprite_poly.modulate = Color(1.22, 0.62, 0.62)
+
+	# Compact floating status glyph indicator above enemy
+	var glyphs: Array[String] = []
+	if _status_burn_t > 0.0: glyphs.append("🔥")
+	if _status_poison_t > 0.0: glyphs.append("☠")
+	if _status_bleed_t > 0.0: glyphs.append("🩸")
+	if _status_slow_t > 0.0: glyphs.append("❄")
+	if _status_stun_t > 0.0: glyphs.append("⚡")
+	if _status_mark_t > 0.0: glyphs.append("◎")
+	if not glyphs.is_empty():
+		if _status_label == null:
+			_status_label = Label.new()
+			_status_label.z_index = 34
+			_status_label.position = Vector2(-18.0, -60.0 if is_boss_enemy else -49.0)
+			_status_label.add_theme_font_size_override("font_size", 9)
+			add_child(_status_label)
+		_status_label.visible = true
+		_status_label.text = "".join(glyphs)
+	elif _status_label != null:
+		_status_label.visible = false
 
 	if _status_stun_t > 0.0:
 		velocity = Vector2.ZERO

@@ -1471,3 +1471,9 @@ func _spawn_glow_prop(parent: Node2D, tex_path: String, pos: Vector2, sc: float,
 	light.position = Vector2(0.0, -8.0)
 	holder.add_child(light)
 	parent.add_child(holder)
+
+	# Organic breathing flicker for torches, braziers, campfires, and soul lanterns
+	var dur := randf_range(0.55, 0.95)
+	var tw := holder.create_tween().set_loops()
+	tw.tween_property(light, "energy", glow_energy * 1.24, dur).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(light, "energy", glow_energy * 0.82, dur * 0.9).set_ease(Tween.EASE_IN_OUT)
